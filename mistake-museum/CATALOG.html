@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wishsmith AI — Mistake Museum Encyclopedia (146 Live Checks)</title>
+  <title>Wishsmith AI — Mistake Museum Encyclopedia (150 Live Checks)</title>
   <style>
     :root { --bg:#0b1120; --surface:#111827; --surface2:#1e293b; --border:#283548; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
     * { box-sizing:border-box; }
@@ -51,9 +51,9 @@
       <h1>The Mistake Museum</h1>
       <p class="sub">Every bug we caught in Godot 4, HTML5/WebGL, Unity, GLB assets, and Recipes is permanently preserved as an automated regression trap and paired with false-positive guards.</p>
       <div class="stats">
-        <div class="stat"><span>Total Live Checks</span><strong>146</strong></div>
-        <div class="stat"><span>Failure Traps</span><strong>104</strong></div>
-        <div class="stat"><span>Known-Good Guards</span><strong>23</strong></div>
+        <div class="stat"><span>Total Live Checks</span><strong>150</strong></div>
+        <div class="stat"><span>Failure Traps</span><strong>106</strong></div>
+        <div class="stat"><span>Known-Good Guards</span><strong>25</strong></div>
         <div class="stat"><span>Auto-Fix Proofs</span><strong>19</strong></div>
         <div class="stat"><span>Auto-Fixable Cases</span><strong>45</strong></div>
       </div>
@@ -71,7 +71,7 @@
         <button class="pill-btn" id="btn-fix" onclick="toggleFlag('autofix', this)">Auto-Fixable Only</button>
         <input id="q" type="search" class="search" placeholder="Search ID, error code (e.g. FC-RT-SUNK, FC-WEB), or bug description..." oninput="renderFilter()" />
       </div>
-      <div class="count-note" id="count-note">Showing 146 of 146 checks</div>
+      <div class="count-note" id="count-note">Showing 150 of 150 checks</div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>ID</th><th>Type</th><th>Engine</th><th>Expected Code</th><th>Tier</th><th>Auto-Fix</th><th>Description</th></tr></thead>
@@ -1011,6 +1011,21 @@
           data-cat="failure"
           data-autofix="0"
           data-tier="static"
+          data-search="mm-063_godot4_fileaccess_new_abstract real oss bug: fileaccess.new() fails in godot 4 because fileaccess is abstract (use fileaccess.open) fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-063_godot4_fileaccess_new_abstract</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Real OSS bug: FileAccess.new() fails in Godot 4 because FileAccess is abstract (use FileAccess.open)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
           data-search="mm-ast-001_godot_corrupt_png godot 4 project contains corrupt png texture triggering fc-tex-01 fc-tex-01 godot4 failure static">
         <td><code class="id-tag">MM-AST-001_godot_corrupt_png</code></td>
         <td><span class="badge fail">FAILURE</span></td>
@@ -1637,6 +1652,21 @@
       </tr>
 
       <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-024_top_level_illegal_return llm-harvested bug: top-level return statement passes commonjs node --check but crashes browsers with syntaxerror: illegal return statement (fc-web-syntax) fc-web-syntax web failure static">
+        <td><code class="id-tag">MM-WEB-024_top_level_illegal_return</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-WEB-SYNTAX</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>LLM-harvested bug: Top-level return statement passes CommonJS node --check but crashes browsers with SyntaxError: Illegal return statement (FC-WEB-SYNTAX)</td>
+      </tr>
+
+      <tr class="cat-row"
           data-engine="godot4"
           data-cat="known-good"
           data-autofix="0"
@@ -1802,6 +1832,21 @@
       </tr>
 
       <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-12_godot45_tscn_format_4 godot 4.5+ project declaring config/features=4.5 with format=4 .tscn scene passes cleanly expect_pass (0 findings) godot4 known-good static">
+        <td><code class="id-tag">MM-GOOD-12_godot45_tscn_format_4</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Godot 4.5+ project declaring config/features=4.5 with format=4 .tscn scene passes cleanly</td>
+      </tr>
+
+      <tr class="cat-row"
           data-engine="pantry"
           data-cat="known-good"
           data-autofix="0"
@@ -1874,6 +1919,21 @@
         <td><span class="tier-tag">static</span></td>
         <td><span class="no">No</span></td>
         <td>Unity scene instantiating Main Camera via PrefabInstance with Editor/ Process.Start tool passes cleanly</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-uni-05_git_lfs_and_ugui_mask unity project with git lfs pointer png/wav stubs, ugui mask guid, and pixelperfectcamera passes cleanly expect_pass (0 findings) unity known-good static">
+        <td><code class="id-tag">MM-GOOD-UNI-05_git_lfs_and_ugui_mask</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Unity project with Git LFS pointer PNG/WAV stubs, UGUI Mask GUID, and PixelPerfectCamera passes cleanly</td>
       </tr>
 
       <tr class="cat-row"

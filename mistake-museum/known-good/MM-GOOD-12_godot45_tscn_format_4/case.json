@@ -1,0 +1,7 @@
+{
+  "id": "MM-GOOD-12_godot45_tscn_format_4",
+  "title": "Godot 4.5+ project declaring config/features=4.5 with format=4 .tscn scene passes cleanly",
+  "kind": "project",
+  "requiresGodot": false,
+  "discoveredBy": "64-repo real-world OSS calibration (KenneyNL/Starter-Kit-3D-Platformer & godot-demo-projects)"
+}

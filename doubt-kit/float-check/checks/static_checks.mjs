@@ -132,6 +132,7 @@ export function runStaticChecks(projectDir) {
   const usesJolt = /3d\/physics_engine\s*=\s*"Jolt Physics"/.test(projText);
   const joltAreasDetectStatic = /areas_detect_static_bodies\s*=\s*true/.test(projText);
   const usesGlCompat = /rendering_method\s*=\s*"gl_compatibility"/.test(projText);
+  const isGodot45OrLater = /config\/features\s*=\s*PackedStringArray\([^)]*"4\.[5-9]"/.test(projText);
   const exportPresetsPath = join(absDir, 'export_presets.cfg');
   const webNoThreads =
     existsSync(exportPresetsPath) &&
@@ -261,6 +262,9 @@ export function runStaticChecks(projectDir) {
         if (gd3BtnMatch) {
           add('error', 'FC-GD-01', `${rel}:${ln}`, `Godot 3 mouse constant '${gd3BtnMatch[1]}' was renamed to 'MOUSE_${gd3BtnMatch[1]}' in Godot 4`, true, { fileRel: rel, line: ln });
         }
+        if (/\bFileAccess\.new\s*\(/.test(line)) {
+          add('error', 'FC-GD-01', `${rel}:${ln}`, 'FileAccess is abstract in Godot 4; use static FileAccess.open(path, mode) instead of FileAccess.new()', false, { fileRel: rel, line: ln });
+        }
         if (/OS\.execute\s*\(/.test(line)) {
           add('error', 'FC-GD-02', `${rel}:${ln}`, 'disallowed OS.execute call in generated script', false);
         }
@@ -331,14 +335,17 @@ export function runStaticChecks(projectDir) {
       let rootName = '';
 
       for (const sec of sections) {
-        if (sec.kind === 'gd_scene' && sec.attrs.format && Number(sec.attrs.format) !== 3) {
-          add(
-            'error',
-            'FC-PROJ-01',
-            rel,
-            `invalid Godot 4 scene header format=${sec.attrs.format} (Godot 4 .tscn files MUST use format=3)`,
-            true,
-          );
+        if (sec.kind === 'gd_scene' && sec.attrs.format) {
+          const fmt = Number(sec.attrs.format);
+          if (fmt < 3 || fmt > 4 || (fmt === 4 && !isGodot45OrLater)) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              rel,
+              `invalid Godot 4 scene header format=${sec.attrs.format} (Godot 4.0-4.4 .tscn files require format=3)`,
+              true,
+            );
+          }
         } else if (sec.kind === 'ext_resource' && sec.attrs.path) {
           if (sec.attrs.id) extResources.set(sec.attrs.id, sec);
           const rp = sec.attrs.path;

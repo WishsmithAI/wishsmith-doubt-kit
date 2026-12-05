@@ -1,0 +1,9 @@
+{
+  "id": "MM-063_godot4_fileaccess_new_abstract",
+  "title": "Real OSS bug: FileAccess.new() fails in Godot 4 because FileAccess is abstract (use FileAccess.open)",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": false,
+  "requiresGodot": false,
+  "discoveredBy": "64-repo real-world OSS calibration (CornflakeWoof/BreadbinEngine AttackTable.gd)"
+}

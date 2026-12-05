@@ -106,22 +106,99 @@ export function generateLeaderboardHtml(resultsDir = RESULTS_DIR, outFile = join
 
   let externalSection = '';
   if (publishExternalTable) {
-    const rows = externalModels
-      .sort((x, y) => (y.data.track_a?.metrics?.composite ?? 0) - (x.data.track_a?.metrics?.composite ?? 0))
+    const sortedExt = [...externalModels].sort((x, y) => {
+      const yp3 = y.data.ab_doubt_kit_lift?.with_wishsmith_pass_at_3 ?? y.data.track_a?.metrics?.pass_at_3 ?? 0;
+      const xp3 = x.data.ab_doubt_kit_lift?.with_wishsmith_pass_at_3 ?? x.data.track_a?.metrics?.pass_at_3 ?? 0;
+      if (yp3 !== xp3) return yp3 - xp3;
+      return (y.data.track_a?.metrics?.composite ?? 0) - (x.data.track_a?.metrics?.composite ?? 0);
+    });
+
+    const chartData = sortedExt.map(({ file, data }) => {
+      const ab = data.ab_doubt_kit_lift || {};
+      const p1 = Number(ab.without_wishsmith_pass_at_1 ?? data.track_a?.metrics?.pass_at_1 ?? 0);
+      const p3 = Number(ab.with_wishsmith_pass_at_3 ?? data.track_a?.metrics?.pass_at_3 ?? p1);
+      const hasP2 = ab.with_diagnostics_pass_at_2 !== undefined;
+      const p2 = hasP2 ? Number(ab.with_diagnostics_pass_at_2) : p3;
+      const byEng = {};
+      for (const eng of ['godot4', 'web_game', 'unity_static']) {
+        const e = ab.by_engine?.[eng];
+        if (e) {
+          byEng[eng] = {
+            tasks: e.tasks ?? 0,
+            p1: Number(e.pass_at_1 ?? 0),
+            p2: Number(e.pass_at_2_diag !== undefined ? e.pass_at_2_diag : e.pass_at_3 ?? 0),
+            p3: Number(e.pass_at_3 ?? 0),
+          };
+        }
+      }
+      return {
+        model: data.model_id,
+        shortName: String(data.model_id || '').replace(/^ollama\//, ''),
+        suite: data.suite_version || 'wishbench-v1',
+        tasks: ab.tasks_total ?? ((data.track_a?.tasks_total ?? 0) + (data.track_b?.portals_total ?? 0)),
+        p1,
+        p2,
+        p3,
+        hasP2,
+        healRecovered: Number(ab.recovered_by_deterministic_heal ?? 0),
+        byEngine: byEng,
+        file,
+      };
+    });
+
+    const mean = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+    const meanP1 = mean(chartData.map((d) => d.p1));
+    const meanP2 = mean(chartData.map((d) => d.p2));
+    const meanP3 = mean(chartData.map((d) => d.p3));
+    const meanLift = meanP3 - meanP1;
+    const anyV2 = chartData.some((d) => d.hasP2);
+
+    const staticSvgRows = chartData
+      .map((d, idx) => {
+        const y = 16 + idx * 54;
+        const w1 = Math.max(2, Math.round(d.p1 * 480));
+        const w2 = Math.max(2, Math.round(d.p2 * 480));
+        const w3 = Math.max(2, Math.round(d.p3 * 480));
+        const liftPct = ((d.p3 - d.p1) * 100).toFixed(1);
+        return `
+        <g transform="translate(0,${y})">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">${escapeHtml(d.shortName)}</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">${d.tasks} tasks${d.healRecovered ? ` · ${d.healRecovered} auto-healed` : ''}</text>
+          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="2" width="${w1}" height="10" rx="4" fill="#64748b" />
+          <text x="${216 + w1}" y="11" fill="#cbd5e1" font-size="10.5">${(d.p1 * 100).toFixed(1)}%</text>
+          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="16" width="${w2}" height="10" rx="4" fill="#38bdf8" />
+          <text x="${216 + w2}" y="25" fill="#7dd3fc" font-size="10.5">${(d.p2 * 100).toFixed(1)}%</text>
+          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="30" width="${w3}" height="10" rx="4" fill="#4ade80" />
+          <text x="${216 + w3}" y="39" fill="#86efac" font-size="10.5" font-weight="700">${(d.p3 * 100).toFixed(1)}% (+${liftPct}%)</text>
+        </g>`;
+      })
+      .join('\n');
+    const svgHeight = Math.max(80, 28 + chartData.length * 54);
+
+    const rows = sortedExt
       .map(({ file, data }) => {
         const ab = data.ab_doubt_kit_lift;
-        const p1 = ab ? `${(ab.without_wishsmith_pass_at_1 * 100).toFixed(1)}%` : `${((data.track_a?.metrics?.pass_at_1 ?? 0) * 100).toFixed(1)}%`;
-        const p3 = ab ? `${(ab.with_wishsmith_pass_at_3 * 100).toFixed(1)}%` : `${((data.track_a?.metrics?.pass_at_3 ?? 0) * 100).toFixed(1)}%`;
-        const liftNum = ab ? ab.absolute_lift * 100 : ((data.track_a?.metrics?.pass_at_3 ?? 0) - (data.track_a?.metrics?.pass_at_1 ?? 0)) * 100;
+        const p1Val = ab ? ab.without_wishsmith_pass_at_1 : (data.track_a?.metrics?.pass_at_1 ?? 0);
+        const p3Val = ab ? ab.with_wishsmith_pass_at_3 : (data.track_a?.metrics?.pass_at_3 ?? p1Val);
+        const hasP2 = ab && ab.with_diagnostics_pass_at_2 !== undefined;
+        const p2Str = hasP2 ? `${(ab.with_diagnostics_pass_at_2 * 100).toFixed(1)}%` : '&mdash;';
+        const p1 = `${(p1Val * 100).toFixed(1)}%`;
+        const p3 = `${(p3Val * 100).toFixed(1)}%`;
+        const liftNum = (p3Val - p1Val) * 100;
         const lift = `${liftNum >= 0 ? '+' : ''}${liftNum.toFixed(1)}%`;
         const mistakesFile = data.evidence_links?.mistakes_log ? String(data.evidence_links.mistakes_log).split('/').pop() : null;
         const mistakesHref = mistakesFile ? ` &middot; <a href="../results/${escapeHtml(mistakesFile)}">mistakes</a>` : '';
+        const healBadge = ab?.recovered_by_deterministic_heal ? ` <span class="badge-heal">${ab.recovered_by_deterministic_heal} auto-healed</span>` : '';
         return `
         <tr>
           <td><strong>${escapeHtml(data.model_id)}</strong>${data.hardware ? `<div class="meta">${escapeHtml(data.hardware)}${data.avg_tokens_per_sec ? ` &middot; ${data.avg_tokens_per_sec} tok/s` : ''}</div>` : ''}</td>
           <td><code>${escapeHtml(data.agent_harness)}</code></td>
           <td>${p1}</td>
-          <td><strong>${p3}</strong> <span style="color:var(--ok);font-weight:700">(${lift})</span></td>
+          <td>${p2Str}</td>
+          <td><strong>${p3}</strong> <span style="color:var(--ok);font-weight:700">(${lift})</span>${healBadge}</td>
           <td><strong>${data.track_a?.metrics?.composite ?? 0}</strong>/100</td>
           <td><strong>${data.track_b?.metrics?.composite ?? 0}</strong>/100</td>
           <td>${data.avg_wall_clock_s ?? 0}s</td>
@@ -129,14 +206,101 @@ export function generateLeaderboardHtml(resultsDir = RESULTS_DIR, outFile = join
         </tr>`;
       })
       .join('\n');
+
+    const safeJson = JSON.stringify(chartData).replace(/</g, '\\u003c');
     externalSection = `
-      <p class="meta" style="margin-bottom:12px">All rows below are live GPU-verified runs against real Godot 4.4.1, Headless Chrome CDP, and Unity YAML/C# verifiers. <strong>Pass@1</strong> = blind model alone (no Doubt Kit); <strong>Pass@3</strong> = same model guided by Wishsmith Doubt Kit diagnostics.</p>
+      <div class="kpi-row" id="wb-kpis">
+        <div class="kpi"><div class="kpi-label">Live GPU Models</div><div class="kpi-val">${chartData.length}</div></div>
+        <div class="kpi"><div class="kpi-label">Mean Blind Pass@1</div><div class="kpi-val" id="kpi-p1">${(meanP1 * 100).toFixed(1)}%</div></div>
+        <div class="kpi"><div class="kpi-label">${anyV2 ? 'Mean +Diagnostics (P@2)' : 'Mean +Doubt Kit'}</div><div class="kpi-val" style="color:var(--accent)" id="kpi-p2">${(meanP2 * 100).toFixed(1)}%</div></div>
+        <div class="kpi"><div class="kpi-label">Mean +wishsmith heal (P@3)</div><div class="kpi-val" style="color:var(--ok)" id="kpi-p3">${(meanP3 * 100).toFixed(1)}%</div></div>
+        <div class="kpi"><div class="kpi-label">Mean Lift</div><div class="kpi-val" style="color:var(--ok)" id="kpi-lift">+${(meanLift * 100).toFixed(1)}%</div></div>
+      </div>
+      <div class="card">
+        <div class="chart-head">
+          <div>
+            <h3 style="margin:0;color:var(--accent)">3-Way Ablation Lift: Blind vs +Diagnostics vs +wishsmith heal</h3>
+            <p class="meta" style="margin:4px 0 0">Filter by game engine to inspect per-engine pass rates across live Godot 4.4.1, Chrome CDP, and Unity YAML/C# verifiers.</p>
+          </div>
+          <div class="filter-bar" role="group" aria-label="Engine filter">
+            <button type="button" class="fbtn active" data-eng="all">All Engines</button>
+            <button type="button" class="fbtn" data-eng="godot4">Godot 4</button>
+            <button type="button" class="fbtn" data-eng="web_game">HTML5 / Web</button>
+            <button type="button" class="fbtn" data-eng="unity_static">Unity</button>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i style="background:#64748b"></i>Pass@1 Blind (No Doubt Kit)</span>
+          <span><i style="background:#38bdf8"></i>Pass@2 +Doubt Kit Diagnostics</span>
+          <span><i style="background:#4ade80"></i>Pass@3 +Doubt Kit &amp; wishsmith heal</span>
+        </div>
+        <div style="overflow-x:auto">
+          <svg id="wb-chart" viewBox="0 0 820 ${svgHeight}" width="100%" style="max-width:820px;display:block" role="img" aria-label="WishBench 3-way ablation lift bar chart">
+            ${staticSvgRows}
+          </svg>
+        </div>
+      </div>
+      <p class="meta" style="margin-bottom:12px">All rows below are live GPU-verified runs against real Godot 4.4.1, Headless Chrome CDP, and Unity YAML/C# verifiers. Every score is reproducible from its committed manifest &amp; raw LLM mistake log.</p>
+      <div style="overflow-x:auto">
       <table>
         <thead>
-          <tr><th>Model</th><th>Harness</th><th>Pass@1 (Alone)</th><th>Pass@3 (+Doubt Kit)</th><th>Track A (QA)</th><th>Track B (Creation)</th><th>Avg/Task</th><th>Evidence</th></tr>
+          <tr><th>Model</th><th>Harness</th><th>Blind (P@1)</th><th>+Diag (P@2)</th><th>+Heal (P@3)</th><th>Track A (QA)</th><th>Track B (Creation)</th><th>Avg/Task</th><th>Evidence</th></tr>
         </thead>
         <tbody>${rows}</tbody>
-      </table>`;
+      </table>
+      </div>
+      <script>
+      (function () {
+        var DATA = ${safeJson};
+        var svg = document.getElementById('wb-chart');
+        var btns = document.querySelectorAll('.fbtn');
+        if (!svg || !btns.length) return;
+        function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+        function render(eng) {
+          var rows = DATA.map(function (d) {
+            if (eng === 'all') return { name: d.shortName, tasks: d.tasks, p1: d.p1, p2: d.p2, p3: d.p3, heal: d.healRecovered };
+            var e = d.byEngine && d.byEngine[eng];
+            return e ? { name: d.shortName, tasks: e.tasks, p1: e.p1, p2: e.p2, p3: e.p3, heal: 0 } : null;
+          }).filter(Boolean).sort(function (a, b) { return (b.p3 - a.p3) || (b.p1 - a.p1); });
+          var h = Math.max(80, 28 + rows.length * 54);
+          svg.setAttribute('viewBox', '0 0 820 ' + h);
+          svg.innerHTML = rows.map(function (r, idx) {
+            var y = 16 + idx * 54;
+            var w1 = Math.max(2, Math.round(r.p1 * 480));
+            var w2 = Math.max(2, Math.round(r.p2 * 480));
+            var w3 = Math.max(2, Math.round(r.p3 * 480));
+            var lift = ((r.p3 - r.p1) * 100).toFixed(1);
+            var sign = (r.p3 - r.p1) >= 0 ? '+' : '';
+            return '<g transform="translate(0,' + y + ')">'
+              + '<text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">' + esc(r.name) + '</text>'
+              + '<text x="0" y="30" fill="#94a3b8" font-size="11">' + r.tasks + ' tasks' + (r.heal ? ' · ' + r.heal + ' auto-healed' : '') + '</text>'
+              + '<rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a"/>'
+              + '<rect x="210" y="2" width="' + w1 + '" height="10" rx="4" fill="#64748b"/>'
+              + '<text x="' + (216 + w1) + '" y="11" fill="#cbd5e1" font-size="10.5">' + (r.p1 * 100).toFixed(1) + '%</text>'
+              + '<rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a"/>'
+              + '<rect x="210" y="16" width="' + w2 + '" height="10" rx="4" fill="#38bdf8"/>'
+              + '<text x="' + (216 + w2) + '" y="25" fill="#7dd3fc" font-size="10.5">' + (r.p2 * 100).toFixed(1) + '%</text>'
+              + '<rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a"/>'
+              + '<rect x="210" y="30" width="' + w3 + '" height="10" rx="4" fill="#4ade80"/>'
+              + '<text x="' + (216 + w3) + '" y="39" fill="#86efac" font-size="10.5" font-weight="700">' + (r.p3 * 100).toFixed(1) + '% (' + sign + lift + '%)</text>'
+              + '</g>';
+          }).join('');
+          var avg = function (k) { return rows.length ? rows.reduce(function (s, r) { return s + r[k]; }, 0) / rows.length : 0; };
+          var m1 = avg('p1'), m2 = avg('p2'), m3 = avg('p3');
+          document.getElementById('kpi-p1').textContent = (m1 * 100).toFixed(1) + '%';
+          document.getElementById('kpi-p2').textContent = (m2 * 100).toFixed(1) + '%';
+          document.getElementById('kpi-p3').textContent = (m3 * 100).toFixed(1) + '%';
+          document.getElementById('kpi-lift').textContent = ((m3 - m1) >= 0 ? '+' : '') + ((m3 - m1) * 100).toFixed(1) + '%';
+        }
+        btns.forEach(function (b) {
+          b.addEventListener('click', function () {
+            btns.forEach(function (x) { x.classList.remove('active'); });
+            b.classList.add('active');
+            render(b.getAttribute('data-eng'));
+          });
+        });
+      })();
+      </script>`;
   } else {
     externalSection = `
       <div class="notice">
@@ -177,6 +341,18 @@ export function generateLeaderboardHtml(resultsDir = RESULTS_DIR, outFile = join
     table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; }
     th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
     th { background: #0f172a; color: var(--accent); }
+    .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.7rem; font-weight: 800; margin-top: 4px; color: var(--text); }
+    .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fbtn { background: #0f172a; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .fbtn:hover { color: var(--text); border-color: var(--accent); }
+    .fbtn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); margin-bottom: 10px; }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+    .badge-heal { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: rgba(74, 222, 128, 0.14); color: var(--ok); font-size: 0.75rem; font-weight: 700; }
     a { color: var(--accent); }
     footer { margin-top: 32px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
   </style>

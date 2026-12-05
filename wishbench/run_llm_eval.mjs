@@ -284,7 +284,7 @@ export function parseModelFileEdits(responseText, allowedDefaultFile = null) {
   const edits = new Map();
   const text = String(responseText || '');
 
-  const fileBlockRx = /(?:^|\n)\s*(?:\*\*|#{1,4}\s*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?\s*\r?\n```[^\n]*\r?\n([\s\S]*?)```/gi;
+  const fileBlockRx = /(?:^|\n)\s*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?:?\s*\r?\n```[^\n]*\r?\n([\s\S]*?)```/gi;
   let m;
   while ((m = fileBlockRx.exec(text)) !== null) {
     const rel = m[1].replace(/^\.\/+/, '').replace(/\\/g, '/').trim();
@@ -853,7 +853,7 @@ export async function runLlmBenchmark(opts = {}) {
     evidence_links: {
       eval_harness: 'wishbench/run_llm_eval.mjs',
       mistakes_log: `wishbench/results/${slug}.mistakes.json`,
-      scoring_spec: 'docs/research/PAPER_05_COLAB_L4_MULTI_LLM_EMPIRICAL_EVALUATION.md',
+      scoring_spec: 'docs/research/PAPER_06_WISHBENCH_V2_SEVEN_MODEL_32B_ABLATION.md',
     },
   };
 

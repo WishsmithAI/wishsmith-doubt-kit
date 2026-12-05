@@ -2,11 +2,11 @@
 
 > Auto-generated from live regression cases in `mistake-museum/`. Open `CATALOG.html` in any browser for interactive offline search and filtering.
 
-- **Total Live Checks Cataloged:** **146**
-- **Known Failure Traps:** 104 (29 deterministic auto-fixable)
-- **Known-Good False-Positive Guards:** 23
+- **Total Live Checks Cataloged:** **150**
+- **Known Failure Traps:** 106 (29 deterministic auto-fixable)
+- **Known-Good False-Positive Guards:** 25
 - **Live Auto-Fix & End-to-End Proofs:** 19
-- **Engines Covered:** Godot 4 (72) · HTML5 / WebGL (40) · Unity Offline (22) · GLB Pantry (7) · Recipe Schema (5)
+- **Engines Covered:** Godot 4 (74) · HTML5 / WebGL (41) · Unity Offline (23) · GLB Pantry (7) · Recipe Schema (5)
 
 ## Known Failure Traps
 
@@ -74,6 +74,7 @@
 | `MM-060_removed_move_and_slide_with_snap` | Godot 4 | `FC-GD-01` | static | Yes | LLM-harvested bug: AI calls removed Godot 3 move_and_slide_with_snap() in Godot 4 CharacterBody3D (FC-GD-01) |
 | `MM-061_single_arg_move_and_slide` | Godot 4 | `FC-GD-01` | static | Yes | LLM-harvested bug: AI calls 1-argument move_and_slide(vel) in Godot 4 where 0 args are required (FC-GD-01) |
 | `MM-062_godot3_button_left_constant` | Godot 4 | `FC-GD-01` | static | Yes | LLM-harvested bug: AI uses Godot 3 BUTTON_LEFT constant instead of Godot 4 MOUSE_BUTTON_LEFT (FC-GD-01) |
+| `MM-063_godot4_fileaccess_new_abstract` | Godot 4 | `FC-GD-01` | static | No | Real OSS bug: FileAccess.new() fails in Godot 4 because FileAccess is abstract (use FileAccess.open) |
 | `MM-AST-001_godot_corrupt_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains corrupt PNG texture triggering FC-TEX-01 |
 | `MM-AST-002_godot_oversized_8k_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains oversized 8192x8192 PNG texture triggering FC-TEX-01 |
 | `MM-AST-003_godot_corrupt_wav` | Godot 4 | `FC-AUDIO-01` | static | No | Godot 4 project contains corrupt WAV audio triggering FC-AUDIO-01 |
@@ -116,6 +117,7 @@
 | `MM-WEB-021_corrupt_wav_audio` | HTML5 / WebGL | `FC-AUDIO-01` | static | No | HTML5 game includes corrupt WAV sound file triggering FC-AUDIO-01 |
 | `MM-WEB-022_missing_image_onload_deadlock` | HTML5 / WebGL | `FC-RES-01` | browser | No | LLM-harvested bug: HTML5 game waits on img.onload for a nonexistent hallucinated local PNG, deadlocking the render loop on 404 (FC-RES-01) |
 | `MM-WEB-023_canvas_requestanimationframe_hallucination` | HTML5 / WebGL | `FC-WEB-SYNTAX` | static | Yes | LLM-harvested bug: AI calls canvas.requestAnimationFrame() instead of window.requestAnimationFrame() (FC-WEB-SYNTAX) |
+| `MM-WEB-024_top_level_illegal_return` | HTML5 / WebGL | `FC-WEB-SYNTAX` | static | No | LLM-harvested bug: Top-level return statement passes CommonJS node --check but crashes browsers with SyntaxError: Illegal return statement (FC-WEB-SYNTAX) |
 
 ## Known-Good False-Positive Guards (Must Pass With 0 Findings)
 
@@ -132,11 +134,13 @@
 | `MM-GOOD-09_custom_bespoke_glb_pantry` | GLB Pantry | static | Bespoke creator starlight_obelisk.glb passes strict CC0 GLB pantry audit with 0 findings |
 | `MM-GOOD-10_clean_hud_layout_visual` | Godot 4 | godot-rt | Well-lit colorful 3D scene with non-overlapping anchored HUD passes full visual sanity & HUD Rect2 audit |
 | `MM-GOOD-11_godot44_uid_and_spaced_subresource` | Godot 4 | static | Godot 4.4 uid:// main_scene and Godot 4.0-4.2 spaced SubResource( "id" ) syntax pass cleanly |
+| `MM-GOOD-12_godot45_tscn_format_4` | Godot 4 | static | Godot 4.5+ project declaring config/features=4.5 with format=4 .tscn scene passes cleanly |
 | `MM-GOOD-GLB-01_auto_detected_pantry` | GLB Pantry | static | Universal GLB asset pack with grounded CC0 sculpture passes pantry gate with 0 findings |
 | `MM-GOOD-UNI-01_clean_unity_3d_scene` | Unity (Offline) | static | Clean Unity 3D scene with valid .meta GUID, Camera above ground, convex Rigidbody, and modern C# passes with 0 findings |
 | `MM-GOOD-UNI-02_kinematic_nonconvex_mesh` | Unity (Offline) | static | Unity kinematic Rigidbody (m_IsKinematic: 1) with non-convex MeshCollider is valid and produces 0 false positives |
 | `MM-GOOD-UNI-03_package_guids_and_2d_ortho` | Unity (Offline) | static | Unity 2D scene with official UGUI/TMP/ProBuilder package GUIDs, orthographic camera at y=-0.5, and flipped 2D SpriteRenderer passes cleanly |
 | `MM-GOOD-UNI-04_prefab_camera_and_editor_script` | Unity (Offline) | static | Unity scene instantiating Main Camera via PrefabInstance with Editor/ Process.Start tool passes cleanly |
+| `MM-GOOD-UNI-05_git_lfs_and_ugui_mask` | Unity (Offline) | static | Unity project with Git LFS pointer PNG/WAV stubs, UGUI Mask GUID, and PixelPerfectCamera passes cleanly |
 | `MM-GOOD-WEB-01_canvas2d_interactive` | HTML5 / WebGL | browser | Interactive HTML5 Canvas2D game responding cleanly to live CDP keyboard input passes with 0 findings |
 | `MM-GOOD-WEB-02_static_title_screen` | HTML5 / WebGL | browser | Static HTML5 title screen flagged data-wishsmith-static="true" passes live CDP check with 0 false positives |
 | `MM-GOOD-WEB-03_white_margin_centered_canvas` | HTML5 / WebGL | browser | Centered 600x400 HTML5 canvas on default white #FFFFFF page body (guards white-margin blowout) |

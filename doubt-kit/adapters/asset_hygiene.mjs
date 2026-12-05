@@ -5,6 +5,11 @@ const SKIP_DIRS = new Set(['.git', '.godot', '.wishsmith-cache', 'node_modules',
 const PNG_SIG = '89504e470d0a1a0a';
 const MAX_WAV_BYTES = 5 * 1024 * 1024; // 5 MB uncompressed WAV ceiling
 
+function isGitLfsPointer(buf) {
+  if (!buf || buf.length < 30 || buf.length > 512) return false;
+  return buf.subarray(0, 44).toString('utf8').startsWith('version https://git-lfs.github.com/spec/v1');
+}
+
 function walkAssets(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -26,6 +31,7 @@ export function runAssetHygieneChecks(projectDir, opts = {}) {
   const findings = [];
   let pngsChecked = 0;
   let wavsChecked = 0;
+  let lfsPointersSkipped = 0;
 
   for (const full of walkAssets(absDir)) {
     const rel = relative(absDir, full).replace(/\\/g, '/');
@@ -38,6 +44,10 @@ export function runAssetHygieneChecks(projectDir, opts = {}) {
         buf = readFileSync(full);
       } catch (err) {
         findings.push({ severity: 'error', code: 'FC-TEX-01', file: rel, detail: `unreadable PNG file: ${err.message}`, autoFixable: false });
+        continue;
+      }
+      if (isGitLfsPointer(buf)) {
+        lfsPointersSkipped++;
         continue;
       }
       if (buf.length < 24 || buf.subarray(0, 8).toString('hex') !== PNG_SIG || buf.subarray(12, 16).toString('ascii') !== 'IHDR') {
@@ -77,6 +87,10 @@ export function runAssetHygieneChecks(projectDir, opts = {}) {
         findings.push({ severity: 'error', code: 'FC-AUDIO-01', file: rel, detail: `unreadable WAV file: ${err.message}`, autoFixable: false });
         continue;
       }
+      if (isGitLfsPointer(buf)) {
+        lfsPointersSkipped++;
+        continue;
+      }
       const riff = buf.length >= 12 ? buf.subarray(0, 4).toString('ascii') : '';
       const wave = buf.length >= 12 ? buf.subarray(8, 12).toString('ascii') : '';
       if (buf.length < 44 || riff !== 'RIFF' || wave !== 'WAVE') {
@@ -102,6 +116,6 @@ export function runAssetHygieneChecks(projectDir, opts = {}) {
   return {
     ok: findings.every((f) => f.severity !== 'error'),
     findings,
-    stats: { pngsChecked, wavsChecked, maxTexDim },
+    stats: { pngsChecked, wavsChecked, lfsPointersSkipped, maxTexDim },
   };
 }

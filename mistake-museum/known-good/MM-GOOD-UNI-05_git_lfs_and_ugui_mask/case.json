@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-UNI-05_git_lfs_and_ugui_mask",
+  "title": "Unity project with Git LFS pointer PNG/WAV stubs, UGUI Mask GUID, and PixelPerfectCamera passes cleanly",
+  "kind": "unity",
+  "discoveredBy": "64-repo real-world OSS calibration (parwam/Pixel-Adventure, Atennop1/SwampAttack, Svartskogen/Artifact)"
+}

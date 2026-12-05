@@ -25,8 +25,12 @@ const OFFICIAL_UNITY_PACKAGE_GUIDS = new Set([
   '2fafe2cfe61f6974895a912c3755e8f1', // ToggleGroup
   '1aa08ab6e0800fa44ae55d278d1423e3', // ScrollRect
   '2a4db7a114972834c8e4117be1d82ba3', // Scrollbar
-  '31a19414c41e5ae4aae2af33fee725f6', // Mask
+  '31a19414c41e5ae4aae2af33fee712f6', // Mask (com.unity.ugui)
+  '31a19414c41e5ae4aae2af33fee725f6', // Mask (variant)
   '3312d7739989d2b4e91e6319e9a96d76', // RectMask2D
+  'f5f67c52d1564df4a8936ccd202a3bd8', // UnityEngine.UI.dll (Unity 5/2017-2019 built-in UGUI)
+  '6a160d838ff8b4b4693ac20007e008c7', // PixelPerfectCamera (com.unity.2d.pixel-perfect)
+  '8b9a305e18de0c04dbd257a21cd47087', // PostProcessLayer/Volume (com.unity.postprocessing v2)
   '59f8146938fff824cb5fd77236b75775', // VerticalLayoutGroup
   '30649d3a9faa99c48a7b1166b86bf2a0', // HorizontalLayoutGroup
   '8a8695521f0d02e499659fee002a26c2', // GridLayoutGroup
@@ -199,6 +203,7 @@ export function runUnityStaticChecks(projectDir) {
 
   // Audit .unity scenes and .prefab files
   for (const { full, rel } of [...sceneFiles, ...prefabFiles]) {
+    if (/(?:^|\/)TextMesh\s*Pro\/Examples/i.test(rel)) continue;
     const isScene = rel.endsWith('.unity');
     const txt = readFileSync(full, 'utf8');
     if (isBinaryUnityAsset(txt)) {
