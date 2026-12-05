@@ -269,7 +269,7 @@ export function runMuseumHunt(opts = {}) {
       const errors = chk.findings.filter((f) => f.severity !== 'warn');
       const warns = chk.findings.filter((f) => f.severity === 'warn');
 
-      results.push({
+      const rec = {
         id: t.id,
         url: t.url || null,
         local_path: t.localPath || null,
@@ -284,7 +284,13 @@ export function runMuseumHunt(opts = {}) {
         planned_fixes: plannedFixes,
         elapsed_ms: Date.now() - t0,
         findings: chk.findings.slice(0, 30),
-      });
+      };
+      results.push(rec);
+      if (opts.stream) {
+        console.log(
+          `${rec.status.padEnd(16)} ${rec.id.padEnd(28)} engine=${rec.engine} score=${rec.overall ?? '-'}/100 err=${rec.error_count} warn=${rec.warn_count} (${rec.elapsed_ms}ms)`,
+        );
+      }
     }
   } finally {
     if (tmpWork) rmSync(tmpWork, { recursive: true, force: true });
@@ -349,13 +355,10 @@ function parseArgs(argv) {
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   const opts = parseArgs(process.argv.slice(2));
-  const res = runMuseumHunt(opts);
+  const res = runMuseumHunt({ ...opts, stream: !opts.json });
   if (opts.json) {
     console.log(JSON.stringify(res.report, null, 2));
   } else {
-    for (const r of res.report.results) {
-      console.log(`${r.status.padEnd(16)} ${r.id.padEnd(28)} engine=${r.engine} score=${r.overall ?? '-'}/100 err=${r.error_count} warn=${r.warn_count} (${r.elapsed_ms}ms)`);
-    }
     console.log(
       `HUNT ok scanned=${res.report.totals.scanned} clean=${res.report.totals.clean_pass} candidates=${res.report.totals.candidate_review} errors=${res.report.totals.errors} studio=${res.htmlPath}`,
     );

@@ -10,15 +10,16 @@ This `contrib/` folder adds turnkey **Google Colab CLI**, **Google Colab MCP**, 
 
 Google's official Apache-2.0 CLI ([`googlecolab/google-colab-cli`](https://github.com/googlecolab/google-colab-cli)) provisions remote Colab VMs using your Colab Compute Units, runs ephemeral scripts (`colab run`), and tears the VM down automatically when done (adhering strictly to Google Colab ToS).
 
-> **Windows Note:** `google-colab-cli` officially targets Linux/macOS (native Windows Python hits a `termios` import error). On Windows, run it seamlessly inside **WSL2 Ubuntu**!
+> **Cross-Platform Verified:** `google-colab-cli >= 0.8.1` runs natively on **Windows PowerShell**, **macOS**, and **Linux** (including WSL2) via `uv tool install google-colab-cli`.
 
-### One-Time Setup (Inside WSL2 Ubuntu, macOS, or Linux)
+### One-Time Setup (Windows PowerShell, macOS, or Linux)
 ```bash
 # 1. Install official Google Colab CLI via uv
 uv tool install google-colab-cli
+uv tool update-shell
 
 # 2. Sign in once via official Google OAuth2 (refresh token stored in OS keyring)
-colab --auth=oauth2 sessions
+colab --auth=oauth2 usage
 ```
 
 ### Run an Ephemeral Multi-Engine Museum Hunt on Colab (1 Command!)
