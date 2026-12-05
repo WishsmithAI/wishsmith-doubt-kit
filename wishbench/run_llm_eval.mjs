@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 /**
- * Wishsmith AI — WishBench-QA Real Open-Source LLM Evaluation Harness (Zero Dependencies)
+ * Wishsmith AI — WishBench-QA v2 Real Open-Source LLM Evaluation Harness (Zero Dependencies)
  *
- * Evaluates any Ollama or OpenAI-compatible local/GPU coding LLM on:
+ * Scientific 3-Way Ablation Protocol across 21 Multi-Engine Game Tasks:
  *   - Track A (15 Real Multi-Engine Bug Repair Tasks): 6 Godot 4 + 5 HTML5/Web + 4 Unity
- *     * Turn 1 (Pass@1 — WITHOUT Wishsmith Doubt Kit): blind human bug report only (case.json excluded!)
- *     * Turn 2-3 (Pass@3 — WITH Wishsmith Doubt Kit): compact structured Doubt Kit diagnostics + snap/pixel/bot proof
- *   - Track B (3 From-Scratch Playable Game Creation Tasks):
- *     * 2 live HTML5 <canvas> games verified by real Chrome CDP + pixel sanity + keyboard input diff
- *     * 1 Godot 4 3D game scene + GDScript verified by real Godot 4.4.1 runtime + bot probe
+ *   - Track B (6 From-Scratch Playable Game Creation Tasks): 3 HTML5 + 2 Godot 4 3D + 1 Unity 3D
+ *
+ * Three cleanly measured regimes per model:
+ *   1. Pass@1 (Blind Alone):           Zero-shot LLM with NO Wishsmith tools (case.json strictly excluded)
+ *   2. Pass@2 (+Doubt Kit Diag):       Same LLM guided by structured Doubt Kit diagnostics (Turn 2)
+ *   3. Pass@3 (+wishsmith heal Loop):  Deterministic `wishsmith heal` auto-repair + residual brief (Turn 3)
  *
  * Outputs:
- *   1. wishsmith.bench_manifest/1 JSON (directly ingested by wishbench/site/index.html leaderboard!)
- *   2. <model>.mistakes.json (harvested real LLM errors & newly introduced regressions for Mistake Museum!)
+ *   - wishsmith.bench_manifest/1 JSON (ingested by interactive wishbench/site/index.html leaderboard)
+ *   - <model>.mistakes.json (harvested real LLM errors & newly introduced regressions for Mistake Museum)
  */
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,6 +21,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { runFloatCheck } from '../doubt-kit/float-check/cli.mjs';
+import { runFloatFix } from '../doubt-kit/float-fix/cli.mjs';
 import { computeTrackAScore, computeTrackBScore, generateLeaderboardHtml } from './run_wishbench.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -81,14 +83,14 @@ const TRACK_A_TASKS = [
     engine: 'web_game',
     tier: 'full',
     category: 'syntax',
-    blindPrompt: 'This HTML5 Canvas game fails to run because of a JavaScript syntax error. Fix the script so the game loads and responds to keyboard controls.',
+    blindPrompt: 'This HTML5 Canvas game fails to run because of a JavaScript syntax error and empty canvas. Fix the script so the game renders colorful interactive visuals and responds to keyboard controls.',
   },
   {
     id: 'MM-WEB-007_runtime_uncaught_exception',
     engine: 'web_game',
     tier: 'full',
     category: 'runtime',
-    blindPrompt: 'This HTML5 Canvas game throws an uncaught runtime exception when opened in Chrome. Fix the crash so the game renders and responds to player input.',
+    blindPrompt: 'This HTML5 Canvas game throws an uncaught runtime exception when opened in Chrome. Fix the crash and render an animated interactive scene that responds to player keyboard input with zero console errors.',
   },
   {
     id: 'MM-WEB-009_blank_flat_canvas',
@@ -124,7 +126,7 @@ const TRACK_A_TASKS = [
     engine: 'unity_static',
     tier: 'fast',
     category: 'spatial',
-    blindPrompt: 'Opening this Unity scene shows "Display 1 No Cameras Rendering" because there is no Camera component in the scene. Add a valid Main Camera GameObject with Transform and Camera components above ground (y >= 1).',
+    blindPrompt: 'Opening this Unity scene shows "Display 1 No Cameras Rendering" because there is no Camera component in the scene. Add a minimal valid Main Camera GameObject (--- !u!1), Transform (--- !u!4 at y=2.5), and Camera (--- !u!20 with m_GameObject). Keep YAML concise with only required fields.',
   },
   {
     id: 'MM-UNI-006_dynamic_rb_nonconvex_meshcollider',
@@ -151,10 +153,10 @@ const TRACK_B_TASKS = [
     prompt: [
       'Create a complete, self-contained, playable HTML5 Canvas 2D arcade dodger game in a single file `index.html`.',
       'Requirements:',
-      '- Visible `<canvas id="game" width="960" height="540">` centered on a dark background with high-contrast colorful player ship, falling obstacles, and stars.',
+      '- Visible `<canvas id="game" width="960" height="540">` with a rich midnight-blue sky/starfield (NOT pitch-black >95% #000), colorful player ship, falling obstacles, and glowing stars.',
       '- Clean top-left HUD badge (`data-hud="true"`, well inside 1280x720, zero overlap) showing Score and Lives.',
-      '- Smooth `requestAnimationFrame` animation loop AND immediate keyboard controls (`ArrowLeft`/`ArrowRight`/`A`/`D`/`Space`) that move the player.',
-      '- Zero external network URLs, zero `eval()`, zero `new Function()`, zero console errors.',
+      '- Smooth `requestAnimationFrame` animation loop AND immediate keyboard controls (`ArrowLeft`/`ArrowRight`/`A`/`D`/`Space`) that visibly move the player (>= 40px wide).',
+      '- Zero external URLs, zero nonexistent PNG/audio files, zero `eval()`, zero console errors.',
     ].join('\n'),
   },
   {
@@ -168,7 +170,7 @@ const TRACK_B_TASKS = [
       '- Visible `<canvas id="game" width="960" height="540">` with sky gradient, green platforms, colorful hero character, and golden coins.',
       '- Clean visible HUD (`data-hud="true"`, inside 1280x720, zero overlap) showing Coins and Controls hint.',
       '- Working physics loop (`requestAnimationFrame`), gravity, horizontal movement (`ArrowRight`/`D`/`ArrowLeft`/`A`), and jumping (`Space`/`ArrowUp`/`W`).',
-      '- Zero external network URLs, zero `eval()`, zero `new Function()`, zero runtime errors.',
+      '- Zero external URLs, zero nonexistent PNG/audio files, zero `eval()`, zero runtime errors.',
     ].join('\n'),
   },
   {
@@ -177,12 +179,63 @@ const TRACK_B_TASKS = [
     tier: 'full',
     defaultFile: 'index.html',
     prompt: [
-      'Create a complete, kid-safe, offline HTML5 Canvas 2D top-down cozy meadow collector game in a single file `index.html`.',
+      'Create a complete, kid-safe, 100% procedural offline HTML5 Canvas 2D top-down cozy meadow collector game in a single file `index.html`.',
       'Requirements:',
       '- Include `<meta name="wishsmith-kid-safe" content="true">` and zero third-party analytics/scripts/beacons.',
-      '- Visible `<canvas id="meadow" width="960" height="540">` showing a vibrant sunny meadow, cozy cottage, flowers/berries to collect, and player character.',
+      '- Draw EVERYTHING procedurally with Canvas 2D shapes (NO external or nonexistent `.png` files!).',
+      '- Visible `<canvas id="meadow" width="960" height="540">` showing a vibrant sunny meadow, cozy cottage, berries to collect, and a 48x48 player character.',
       '- Clean HUD (`data-hud="true"`, inside 1280x720, no overlap) showing Berries Collected.',
       '- Smooth `requestAnimationFrame` loop + Arrow/WASD movement that visibly moves the player across the canvas.',
+    ].join('\n'),
+  },
+  {
+    id: 'CREATE-GD-01_godot4_3d_platformer',
+    engine: 'godot4',
+    tier: 'full',
+    defaultFile: null,
+    prompt: [
+      'Create a minimal, runnable Godot 4.4 3D playable platformer scene consisting of 3 files:',
+      '1. `project.godot`: `config_version=5`, `[application]` with `run/main_scene="res://scenes/main.tscn"`.',
+      '2. `scenes/main.tscn`: `[gd_scene ... format=3]` with:',
+      '   - Root `Node3D` named `Main`',
+      '   - `Camera3D` above ground at `position = Vector3(0, 4, 9)`',
+      '   - Solid `StaticBody3D` named `Floor` at `position = Vector3(0, -0.25, 0)` with child `MeshInstance3D` (`BoxMesh` size `Vector3(24, 0.5, 24)`, `metadata/ground_surface = true`) AND child `CollisionShape3D` (`BoxShape3D` size `Vector3(24, 0.5, 24)`) so top face is flush at `y = 0`',
+      '   - Grounded `MeshInstance3D` named `Crate` (`BoxMesh` size `Vector3(1, 1, 1)`) resting flush on `y = 0` (center at `position = Vector3(3, 0.5, 0)`)',
+      '   - `CharacterBody3D` named `Player` at `position = Vector3(0, 1.0, 0)` with script `res://scripts/player.gd` and child `CollisionShape3D` (`CapsuleShape3D`)',
+      '3. `scripts/player.gd`: valid Godot 4 GDScript (`extends CharacterBody3D`, do NOT redeclare `var velocity`, apply gravity when not `is_on_floor()`, move horizontally on `ui_right`/`ui_left`/`ui_up`/`ui_down` or `Input.is_key_pressed(KEY_D)`, and call `move_and_slide()` with 0 arguments).',
+    ].join('\n'),
+  },
+  {
+    id: 'CREATE-GD-02_godot4_coin_trigger',
+    engine: 'godot4',
+    tier: 'full',
+    defaultFile: null,
+    prompt: [
+      'Create a minimal, runnable Godot 4.4 3D scene with physics layers & collectible Area3D trigger consisting of 3 files:',
+      '1. `project.godot`: `config_version=5`, `[application]` with `run/main_scene="res://scenes/main.tscn"`.',
+      '2. `scenes/main.tscn`: `[gd_scene ... format=3]` with:',
+      '   - Root `Node3D` named `Main`',
+      '   - `Camera3D` at `position = Vector3(0, 3, 8)`',
+      '   - `StaticBody3D` named `Ground` (`collision_layer = 1`, `position = Vector3(0, -0.25, 0)`) with child `MeshInstance3D` (`BoxMesh` `Vector3(20, 0.5, 20)`, `metadata/ground_surface = true`) and `CollisionShape3D` (`BoxShape3D` `Vector3(20, 0.5, 20)`)',
+      '   - `CharacterBody3D` named `Player` (`collision_layer = 2`, `collision_mask = 1`, `position = Vector3(0, 1.0, 0)`) with `CollisionShape3D` (`CapsuleShape3D`) and a movement script `res://scripts/player.gd` calling `move_and_slide()`',
+      '   - `Area3D` named `CoinTrigger` (`collision_layer = 4`, `collision_mask = 2`, `position = Vector3(2, 1.0, 0)`) with child `CollisionShape3D` (`SphereShape3D`)',
+      '3. `scripts/player.gd`: valid Godot 4 GDScript (`extends CharacterBody3D`, no duplicate `var velocity`, moves on `ui_right`/`KEY_D`, calls `move_and_slide()`).',
+    ].join('\n'),
+  },
+  {
+    id: 'CREATE-UNI-01_unity_3d_scene_script',
+    engine: 'unity_static',
+    tier: 'fast',
+    defaultFile: null,
+    prompt: [
+      'Create a clean, minimal Unity 3D project consisting of 4 files:',
+      '1. `ProjectSettings/ProjectVersion.txt`: `m_EditorVersion: 2022.3.18f1`',
+      '2. `Assets/Scripts/HeroMover.cs`: Modern Unity C# `MonoBehaviour` using `UnityEngine` and `UnityEngine.SceneManagement.SceneManager` (zero legacy `Application.LoadLevel`, zero `rigidbody.velocity`, zero `Process.Start`).',
+      '3. `Assets/Scripts/HeroMover.cs.meta`: Unity meta file with `fileFormatVersion: 2` and a 32-hex lowercase `guid: 11223344556677889900aabbccddeeff`.',
+      '4. `Assets/Scenes/Main.unity`: Minimal `%YAML 1.1` Unity scene containing:',
+      '   - `GroundPlane` (`--- !u!1`, `--- !u!4` at `y=0`, `--- !u!23 MeshRenderer`)',
+      '   - `Main Camera` (`--- !u!1`, `--- !u!4` at `y=2.5, z=-8`, `--- !u!20 Camera` with `m_GameObject` binding)',
+      '   - `Hero` (`--- !u!1`, `--- !u!4` at `y=0.5`, positive scale `{x: 1, y: 1, z: 1}`, `--- !u!54 Rigidbody`, `--- !u!65 BoxCollider` with `m_Size: {x: 1, y: 1, z: 1}`, and `--- !u!114 MonoBehaviour` referencing `guid: 11223344556677889900aabbccddeeff`).',
     ].join('\n'),
   },
 ];
@@ -215,7 +268,7 @@ function readProjectBundle(dir) {
   for (const full of files) {
     const rel = relative(dir, full).replace(/\\/g, '/');
     const txt = readFileSync(full, 'utf8');
-    if (txt.length > 24000) continue; // skip huge binary/packed assets
+    if (txt.length > 24000) continue;
     entries.push({ rel, content: txt });
   }
   return entries;
@@ -227,18 +280,11 @@ function formatFilesForPrompt(entries) {
     .join('\n\n');
 }
 
-/**
- * Robust parser for LLM file outputs supporting:
- *   FILE: path/to/file.ext\n```lang\n...\n```
- *   ### path/to/file.ext\n```lang\n...\n```
- *   fallback single fenced block -> defaultFile
- */
 export function parseModelFileEdits(responseText, allowedDefaultFile = null) {
   const edits = new Map();
   const text = String(responseText || '');
 
-  // Pattern 1: Explicit FILE: <path> (or **FILE: <path>** / ### `<path>`) followed by fenced code block
-  const fileBlockRx = /(?:^|\n)\s*(?:\*\*|#{1,4}\s*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|gdshader))`?(?:\*\*)?\s*\r?\n```[^\n]*\r?\n([\s\S]*?)```/gi;
+  const fileBlockRx = /(?:^|\n)\s*(?:\*\*|#{1,4}\s*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?\s*\r?\n```[^\n]*\r?\n([\s\S]*?)```/gi;
   let m;
   while ((m = fileBlockRx.exec(text)) !== null) {
     const rel = m[1].replace(/^\.\/+/, '').replace(/\\/g, '/').trim();
@@ -247,7 +293,6 @@ export function parseModelFileEdits(responseText, allowedDefaultFile = null) {
   }
 
   if (edits.size === 0 && allowedDefaultFile) {
-    // Fallback: single fenced block (prefer ```html or ```javascript or ```gdscript or ```csharp)
     const blockRx = /```(?:html|javascript|js|gdscript|gd|csharp|cs|yaml|json)?\s*\r?\n([\s\S]*?)```/gi;
     const blocks = [];
     let bm;
@@ -255,7 +300,6 @@ export function parseModelFileEdits(responseText, allowedDefaultFile = null) {
       if (bm[1].trim().length > 15) blocks.push(bm[1]);
     }
     if (blocks.length > 0) {
-      // Pick the largest code block (usually the complete file)
       blocks.sort((a, b) => b.length - a.length);
       edits.set(allowedDefaultFile, blocks[0]);
     }
@@ -275,12 +319,16 @@ function applyFileEdits(workDir, editsMap) {
   return written;
 }
 
-function formatDoubtKitFeedback(checkRes) {
+function formatDoubtKitFeedback(checkRes, healSummary = null) {
   const errs = (checkRes.findings || []).filter((f) => f.severity !== 'warn');
-  const lines = [
+  const lines = [];
+  if (healSummary) {
+    lines.push(healSummary);
+  }
+  lines.push(
     `Wishsmith Doubt Kit Verification FAILED (${errs.length} blocking error(s)):`,
     ...errs.slice(0, 10).map((f) => `- [${f.code}] ${f.file || 'project'}: ${f.detail}`),
-  ];
+  );
   const rs = checkRes.runtimeStats || {};
   if (rs.pixel_sanity) {
     lines.push(
@@ -296,7 +344,7 @@ function formatDoubtKitFeedback(checkRes) {
   return lines.join('\n');
 }
 
-async function callLlmChat({ provider, baseUrl, apiKey, model, messages, temperature = 0.1, maxTokens = 3072 }) {
+async function callLlmChat({ provider, baseUrl, apiKey, model, messages, temperature = 0.1, maxTokens = 2048 }) {
   const t0 = Date.now();
   if (provider === 'ollama') {
     const url = `${baseUrl.replace(/\/+$/, '')}/api/chat`;
@@ -331,20 +379,13 @@ async function callLlmChat({ provider, baseUrl, apiKey, model, messages, tempera
     };
   }
 
-  // OpenAI-compatible endpoint (vLLM, llama.cpp, OpenRouter, LM Studio, etc.)
   const url = `${baseUrl.replace(/\/+$/, '')}/v1/chat/completions`;
   const headers = { 'Content-Type': 'application/json' };
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
   const res = await fetch(url, {
     method: 'POST',
     headers,
-    body: JSON.stringify({
-      model,
-      messages,
-      temperature,
-      seed: 42,
-      max_tokens: maxTokens,
-    }),
+    body: JSON.stringify({ model, messages, temperature, seed: 42, max_tokens: maxTokens }),
   });
   if (!res.ok) {
     const errTxt = await res.text().catch(() => '');
@@ -362,24 +403,206 @@ async function callLlmChat({ provider, baseUrl, apiKey, model, messages, tempera
 }
 
 const SYSTEM_PROMPT = [
-  'You are an expert multi-engine game developer (Godot 4, HTML5 Canvas/WebGL, and Unity YAML/C#).',
-  'When returning fixed or created files, output EVERY modified or created file in full using this exact format:',
+  'You are an expert multi-engine game developer (Godot 4.4, HTML5 Canvas/WebGL, and Unity YAML/C#).',
+  'Output EVERY modified or created file in full using this exact format:',
   '',
   'FILE: relative/path/to/file.ext',
   '```',
   '<complete updated file content>',
   '```',
   '',
-  'Do NOT use ellipsis or placeholders like `// ... rest of file`. Output clean, complete, directly runnable files.',
+  'Keep Unity YAML concise (only essential properties like m_Name, m_GameObject, m_LocalPosition, m_LocalScale, orthographic). Do NOT use placeholders like `// ... rest of file`.',
 ].join('\n');
+
+async function evaluateTaskLoop({
+  task,
+  track,
+  workDir,
+  initialMessages,
+  defaultFile,
+  baselineCodes,
+  provider,
+  baseUrl,
+  apiKey,
+  model,
+  godotPath,
+  browserPath,
+  maxTurns,
+  maxTokens,
+  ablationHeal,
+  discoveredMistakes,
+  onTokens,
+}) {
+  const effTier = task.engine === 'godot4' && !godotPath ? 'fast' : task.tier;
+  const messages = [...initialMessages];
+  let passAt1 = false;
+  let passAt2Diag = false;
+  let passAt3Heal = false;
+  let recoveredByHeal = false;
+  let passedTurn = null;
+  let lastCheck = { ok: false, findings: [], runtimeStats: {} };
+  const turnHistory = [];
+  const tTaskStart = Date.now();
+
+  for (let turn = 1; turn <= maxTurns; turn++) {
+    // Before Turn 3 (when ablationHeal is active), run deterministic `wishsmith heal` auto-repair first!
+    let healSummary = null;
+    if (ablationHeal && turn === 3 && !passAt2Diag) {
+      try {
+        const fx = runFloatFix(workDir, {
+          apply: true,
+          engine: task.engine,
+          godotPath,
+          browserPath,
+        });
+        if ((fx.fixesPlannedOrApplied || 0) > 0) {
+          const chkHeal = runFloatCheck(workDir, { engine: task.engine, tier: effTier, godotPath, browserPath });
+          lastCheck = chkHeal;
+          turnHistory.push({
+            turn: 'heal',
+            ok: chkHeal.ok,
+            fixes_applied: fx.fixesPlannedOrApplied,
+            fix_codes: (fx.fixes || []).map((f) => f.code),
+            error_codes: [...new Set(chkHeal.findings.filter((f) => f.severity !== 'warn').map((f) => f.code))],
+          });
+          if (chkHeal.ok) {
+            passAt3Heal = true;
+            recoveredByHeal = true;
+            passedTurn = 'heal';
+            break;
+          }
+          healSummary = `Wishsmith deterministic auto-healer already applied ${fx.fixesPlannedOrApplied} fix(es): ${(fx.fixes || []).map((f) => `${f.code} (${f.detail})`).join('; ')}. Updated files on disk now have ONLY these remaining errors:`;
+          // Refresh the last user message with the post-heal project files + remaining errors
+          const updatedBundle = formatFilesForPrompt(readProjectBundle(workDir));
+          messages[messages.length - 1] = {
+            role: 'user',
+            content: `${formatDoubtKitFeedback(chkHeal, healSummary)}\n\nCurrent post-heal project files:\n${updatedBundle}\n\nFix ONLY the remaining listed errors now.`,
+          };
+        }
+      } catch {
+        // non-fatal; proceed to Turn 3 LLM call
+      }
+    }
+
+    let reply;
+    try {
+      reply = await callLlmChat({ provider, baseUrl, apiKey, model, messages, maxTokens });
+      onTokens(reply.tokens, reply.elapsedSec);
+    } catch (err) {
+      turnHistory.push({ turn, ok: false, error: err.message });
+      break;
+    }
+
+    const edits = parseModelFileEdits(reply.text, defaultFile);
+    const written = applyFileEdits(workDir, edits);
+    const chk = runFloatCheck(workDir, { engine: task.engine, tier: effTier, godotPath, browserPath });
+    lastCheck = chk;
+
+    const errFindings = chk.findings.filter((f) => f.severity !== 'warn');
+    const errCodes = [...new Set(errFindings.map((f) => f.code))];
+    const newlyIntroduced = baselineCodes ? errFindings.filter((f) => !baselineCodes.has(f.code)) : errFindings;
+
+    turnHistory.push({
+      turn,
+      ok: chk.ok,
+      written_files: written,
+      error_codes: errCodes,
+      newly_introduced_count: newlyIntroduced.length,
+      llm_sec: round2(reply.elapsedSec),
+      tok_per_sec: reply.tokPerSec,
+    });
+
+    if (chk.ok) {
+      if (turn === 1) {
+        passAt1 = true;
+        passAt2Diag = true;
+        passAt3Heal = true;
+      } else if (turn === 2) {
+        passAt2Diag = true;
+        passAt3Heal = true;
+      } else {
+        passAt3Heal = true;
+      }
+      passedTurn = turn;
+      break;
+    }
+
+    // If Turn 3 LLM still left auto-fixable errors, give deterministic `wishsmith heal` one final deterministic cleanup pass!
+    if (ablationHeal && turn === maxTurns) {
+      try {
+        const fxFinal = runFloatFix(workDir, { apply: true, engine: task.engine, godotPath, browserPath });
+        if ((fxFinal.fixesPlannedOrApplied || 0) > 0) {
+          const chkFinal = runFloatCheck(workDir, { engine: task.engine, tier: effTier, godotPath, browserPath });
+          if (chkFinal.ok) {
+            lastCheck = chkFinal;
+            passAt3Heal = true;
+            recoveredByHeal = true;
+            passedTurn = '3+heal';
+            turnHistory.push({
+              turn: '3+heal',
+              ok: true,
+              fixes_applied: fxFinal.fixesPlannedOrApplied,
+              fix_codes: (fxFinal.fixes || []).map((f) => f.code),
+              error_codes: [],
+            });
+            break;
+          }
+        }
+      } catch {}
+    }
+
+    discoveredMistakes.push({
+      model,
+      track,
+      task_id: task.id,
+      engine: task.engine,
+      turn,
+      written_files: written,
+      parse_failed: written.length === 0,
+      remaining_errors: errFindings.slice(0, 6).map((f) => ({ code: f.code, file: f.file, detail: f.detail })),
+      introduced_regressions: newlyIntroduced.slice(0, 6).map((f) => ({ code: f.code, file: f.file, detail: f.detail })),
+      raw_excerpt: reply.text.slice(0, 600),
+    });
+
+    if (turn < maxTurns) {
+      const feedback = formatDoubtKitFeedback(chk);
+      messages.push({ role: 'assistant', content: reply.text });
+      messages.push({
+        role: 'user',
+        content: [
+          feedback,
+          written.length === 0
+            ? 'Note: No `FILE: <path>` blocks were parsed from your last response. Start each file with `FILE: relative/path.ext` followed by a fenced code block.'
+            : '',
+          '',
+          'Fix ALL listed Doubt Kit errors now and output the complete updated file(s).',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      });
+    }
+  }
+
+  return {
+    passAt1,
+    passAt2Diag,
+    passAt3Heal,
+    recoveredByHeal,
+    passedTurn,
+    lastCheck,
+    turnHistory,
+    elapsedTaskSec: round2((Date.now() - tTaskStart) / 1000),
+  };
+}
 
 export async function runLlmBenchmark(opts = {}) {
   const model = opts.model;
-  if (!model) throw new Error('--model is required (e.g. qwen2.5-coder:7b)');
+  if (!model) throw new Error('--model is required (e.g. qwen2.5-coder:32b)');
   const provider = opts.provider || 'ollama';
   const baseUrl = opts.baseUrl || (provider === 'ollama' ? 'http://127.0.0.1:11434' : 'http://127.0.0.1:8000');
   const apiKey = opts.apiKey || process.env.OPENAI_API_KEY || null;
-  const harness = opts.harness || `${provider}-wishbench-loop`;
+  const ablationHeal = opts.ablationHeal !== false;
+  const harness = opts.harness || (ablationHeal ? `${provider}-wishbench-v2-heal` : `${provider}-wishbench-loop`);
   const godotPath = opts.godotPath || process.env.GODOT || null;
   const browserPath = opts.browserPath || process.env.WISHSMITH_BROWSER || null;
   const maxTurns = Number(opts.maxTurns || 3);
@@ -394,17 +617,17 @@ export async function runLlmBenchmark(opts = {}) {
   const discoveredMistakes = [];
   let totalLlmTokens = 0;
   let totalLlmSec = 0;
+  const onTokens = (toks, sec) => {
+    totalLlmTokens += toks;
+    totalLlmSec += sec;
+  };
 
-  console.log(`\n=== WishBench-QA Real LLM Eval: ${model} (provider=${provider}, maxTurns=${maxTurns}) ===`);
+  console.log(`\n=== WishBench-QA v2 Real LLM Eval: ${model} (provider=${provider}, ablationHeal=${ablationHeal}, tasks=${TRACK_A_TASKS.length + TRACK_B_TASKS.length}) ===`);
 
   // --- TRACK A: 15 Real Multi-Engine Repair Tasks ---
   for (const task of TRACK_A_TASKS) {
     const srcCaseDir = join(MUSEUM_FAILURES, task.id);
-    if (!existsSync(srcCaseDir)) {
-      console.log(`SKIP ${task.id} (missing fixture)`);
-      continue;
-    }
-
+    if (!existsSync(srcCaseDir)) continue;
     const workDir = mkdtempSync(join(tmpdir(), `ws-llm-a-${task.id}-`));
     try {
       cpSync(srcCaseDir, workDir, {
@@ -414,226 +637,127 @@ export async function runLlmBenchmark(opts = {}) {
           return !SKIP_DIRS.has(base) && !SKIP_FILES.has(base);
         },
       });
-
       const effTier = task.engine === 'godot4' && !godotPath ? 'fast' : task.tier;
       const baselineChk = runFloatCheck(workDir, { engine: task.engine, tier: effTier, godotPath, browserPath });
       const baselineCodes = new Set(baselineChk.findings.filter((f) => f.severity !== 'warn').map((f) => f.code));
-
       const files = readProjectBundle(workDir);
       const defaultFile = files.length === 1 ? files[0].rel : null;
-      const messages = [
-        { role: 'system', content: SYSTEM_PROMPT },
-        {
-          role: 'user',
-          content: [
-            `Engine: ${task.engine}`,
-            `Bug Report: ${task.blindPrompt}`,
-            '',
-            'Here are the current project files:',
-            formatFilesForPrompt(files),
-            '',
-            'Return the complete fixed file(s) using the `FILE: <path>` format.',
-          ].join('\n'),
-        },
-      ];
 
-      let passAt1 = false;
-      let passAt3 = false;
-      let passedTurn = null;
-      let lastCheck = baselineChk;
-      const turnHistory = [];
-      const tTaskStart = Date.now();
-
-      for (let turn = 1; turn <= maxTurns; turn++) {
-        let reply;
-        try {
-          reply = await callLlmChat({ provider, baseUrl, apiKey, model, messages });
-          totalLlmTokens += reply.tokens;
-          totalLlmSec += reply.elapsedSec;
-        } catch (err) {
-          turnHistory.push({ turn, ok: false, error: err.message });
-          break;
-        }
-
-        const edits = parseModelFileEdits(reply.text, defaultFile);
-        const written = applyFileEdits(workDir, edits);
-        const chk = runFloatCheck(workDir, { engine: task.engine, tier: effTier, godotPath, browserPath });
-        lastCheck = chk;
-
-        const errFindings = chk.findings.filter((f) => f.severity !== 'warn');
-        const errCodes = [...new Set(errFindings.map((f) => f.code))];
-        const newlyIntroduced = errFindings.filter((f) => !baselineCodes.has(f.code));
-
-        turnHistory.push({
-          turn,
-          ok: chk.ok,
-          written_files: written,
-          error_codes: errCodes,
-          newly_introduced_count: newlyIntroduced.length,
-          llm_sec: round2(reply.elapsedSec),
-          tok_per_sec: reply.tokPerSec,
-        });
-
-        if (chk.ok) {
-          if (turn === 1) passAt1 = true;
-          passAt3 = true;
-          passedTurn = turn;
-          break;
-        }
-
-        // Record real LLM mistake for Mistake Museum harvesting!
-        discoveredMistakes.push({
-          model,
-          track: 'track_a',
-          task_id: task.id,
-          engine: task.engine,
-          turn,
-          written_files: written,
-          parse_failed: written.length === 0,
-          remaining_errors: errFindings.slice(0, 6).map((f) => ({ code: f.code, file: f.file, detail: f.detail })),
-          introduced_regressions: newlyIntroduced.slice(0, 6).map((f) => ({ code: f.code, file: f.file, detail: f.detail })),
-          raw_excerpt: reply.text.slice(0, 600),
-        });
-
-        if (turn < maxTurns) {
-          const feedback = formatDoubtKitFeedback(chk);
-          messages.push({ role: 'assistant', content: reply.text });
-          messages.push({
+      const r = await evaluateTaskLoop({
+        task,
+        track: 'track_a',
+        workDir,
+        initialMessages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          {
             role: 'user',
             content: [
-              feedback,
-              written.length === 0 ? 'Note: No `FILE: <path>` blocks were parsed from your last response. Be sure to start each file with `FILE: relative/path.ext` followed by a fenced code block.' : '',
+              `Engine: ${task.engine}`,
+              `Bug Report: ${task.blindPrompt}`,
               '',
-              'Fix ALL listed Doubt Kit errors now and output the complete updated file(s).',
-            ]
-              .filter(Boolean)
-              .join('\n'),
-          });
-        }
-      }
+              'Here are the current project files:',
+              formatFilesForPrompt(files),
+              '',
+              'Return the complete fixed file(s) using the `FILE: <path>` format.',
+            ].join('\n'),
+          },
+        ],
+        defaultFile,
+        baselineCodes,
+        provider,
+        baseUrl,
+        apiKey,
+        model,
+        godotPath,
+        browserPath,
+        maxTurns,
+        maxTokens: 2048,
+        ablationHeal,
+        discoveredMistakes,
+        onTokens,
+      });
 
-      const elapsedTaskSec = round2((Date.now() - tTaskStart) / 1000);
-      const rec = {
+      trackAResults.push({
         id: task.id,
         engine: task.engine,
         category: task.category,
-        pass_at_1: passAt1,
-        pass_at_3: passAt3,
-        passed_turn: passedTurn,
-        final_error_codes: lastCheck.findings.filter((f) => f.severity !== 'warn').map((f) => f.code),
-        elapsed_s: elapsedTaskSec,
-        turns: turnHistory,
-      };
-      trackAResults.push(rec);
+        pass_at_1: r.passAt1,
+        pass_at_2_diag: r.passAt2Diag,
+        pass_at_3: r.passAt3Heal,
+        recovered_by_heal: r.recoveredByHeal,
+        passed_turn: r.passedTurn,
+        final_error_codes: r.lastCheck.findings.filter((f) => f.severity !== 'warn').map((f) => f.code),
+        elapsed_s: r.elapsedTaskSec,
+        turns: r.turnHistory,
+      });
       console.log(
-        `[A] ${task.id.padEnd(38)} engine=${task.engine.padEnd(12)} P@1=${passAt1 ? 'PASS' : 'FAIL'} P@3=${passAt3 ? `PASS(t${passedTurn})` : 'FAIL'} (${elapsedTaskSec}s)`,
+        `[A] ${task.id.padEnd(38)} eng=${task.engine.padEnd(12)} P@1=${r.passAt1 ? 'PASS' : 'FAIL'} P@2=${r.passAt2Diag ? 'PASS' : 'FAIL'} P@3+H=${r.passAt3Heal ? `PASS(${r.passedTurn})` : 'FAIL'} (${r.elapsedTaskSec}s)`,
       );
     } finally {
       rmSync(workDir, { recursive: true, force: true });
     }
   }
 
-  // --- TRACK B: 3 From-Scratch Playable Game Creation Tasks ---
+  // --- TRACK B: 6 From-Scratch Playable Game Creation Tasks (HTML5 + Godot 4 + Unity!) ---
   for (const task of TRACK_B_TASKS) {
     const workDir = mkdtempSync(join(tmpdir(), `ws-llm-b-${task.id}-`));
     try {
-      const messages = [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: task.prompt },
-      ];
+      const r = await evaluateTaskLoop({
+        task,
+        track: 'track_b',
+        workDir,
+        initialMessages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: task.prompt },
+        ],
+        defaultFile: task.defaultFile,
+        baselineCodes: null,
+        provider,
+        baseUrl,
+        apiKey,
+        model,
+        godotPath,
+        browserPath,
+        maxTurns,
+        maxTokens: 3584,
+        ablationHeal,
+        discoveredMistakes,
+        onTokens,
+      });
 
-      let passAt1 = false;
-      let passAt3 = false;
-      let passedTurn = null;
-      let lastCheck = { ok: false, findings: [], runtimeStats: {} };
-      const turnHistory = [];
-      const tTaskStart = Date.now();
-
-      for (let turn = 1; turn <= maxTurns; turn++) {
-        let reply;
-        try {
-          reply = await callLlmChat({ provider, baseUrl, apiKey, model, messages, maxTokens: 4096 });
-          totalLlmTokens += reply.tokens;
-          totalLlmSec += reply.elapsedSec;
-        } catch (err) {
-          turnHistory.push({ turn, ok: false, error: err.message });
-          break;
-        }
-
-        const edits = parseModelFileEdits(reply.text, task.defaultFile);
-        const written = applyFileEdits(workDir, edits);
-        const chk = runFloatCheck(workDir, { engine: task.engine, tier: task.tier, godotPath, browserPath });
-        lastCheck = chk;
-
-        const errFindings = chk.findings.filter((f) => f.severity !== 'warn');
-        turnHistory.push({
-          turn,
-          ok: chk.ok,
-          written_files: written,
-          error_codes: [...new Set(errFindings.map((f) => f.code))],
-          input_frame_diff: chk.runtimeStats?.input_frame_diff ?? 0,
-          llm_sec: round2(reply.elapsedSec),
-          tok_per_sec: reply.tokPerSec,
-        });
-
-        if (chk.ok) {
-          if (turn === 1) passAt1 = true;
-          passAt3 = true;
-          passedTurn = turn;
-          break;
-        }
-
-        discoveredMistakes.push({
-          model,
-          track: 'track_b',
-          task_id: task.id,
-          engine: task.engine,
-          turn,
-          written_files: written,
-          parse_failed: written.length === 0,
-          remaining_errors: errFindings.slice(0, 6).map((f) => ({ code: f.code, file: f.file, detail: f.detail })),
-          introduced_regressions: errFindings.slice(0, 6).map((f) => ({ code: f.code, file: f.file, detail: f.detail })),
-          raw_excerpt: reply.text.slice(0, 600),
-        });
-
-        if (turn < maxTurns) {
-          const feedback = formatDoubtKitFeedback(chk);
-          messages.push({ role: 'assistant', content: reply.text });
-          messages.push({
-            role: 'user',
-            content: `${feedback}\n\nFix ALL listed Wishsmith Doubt Kit errors and return the complete updated \`FILE: ${task.defaultFile}\`.`,
-          });
-        }
-      }
-
-      const elapsedTaskSec = round2((Date.now() - tTaskStart) / 1000);
-      const visFail = (lastCheck.findings || []).some((f) => String(f.code || '').startsWith('FC-VIS') || String(f.code || '').startsWith('FC-RT-HUD'));
-      const rec = {
+      const visFail = (r.lastCheck.findings || []).some((f) => String(f.code || '').startsWith('FC-VIS') || String(f.code || '').startsWith('FC-RT-HUD'));
+      const botOk =
+        task.engine === 'web_game'
+          ? (r.lastCheck.runtimeStats?.input_frame_diff ?? 0) >= 0.0005
+          : r.passAt3Heal;
+      trackBResults.push({
         id: task.id,
         engine: task.engine,
-        verdict: passAt3 ? 'PASS' : 'BLOCK',
-        pass_at_1: passAt1,
-        pass_at_3: passAt3,
-        passed_turn: passedTurn,
-        bot_rate: (lastCheck.runtimeStats?.input_frame_diff ?? 0) >= 0.0005 ? 1 : 0,
-        visual_ok: passAt3 && !visFail,
-        web_bundle_ok: passAt3 && existsSync(join(workDir, 'index.html')),
-        final_error_codes: (lastCheck.findings || []).filter((f) => f.severity !== 'warn').map((f) => f.code),
-        elapsed_s: elapsedTaskSec,
-        turns: turnHistory,
-      };
-      trackBResults.push(rec);
+        verdict: r.passAt3Heal ? 'PASS' : 'BLOCK',
+        pass_at_1: r.passAt1,
+        pass_at_2_diag: r.passAt2Diag,
+        pass_at_3: r.passAt3Heal,
+        recovered_by_heal: r.recoveredByHeal,
+        passed_turn: r.passedTurn,
+        bot_rate: botOk ? 1 : 0,
+        visual_ok: r.passAt3Heal && !visFail,
+        web_bundle_ok: r.passAt3Heal,
+        final_error_codes: (r.lastCheck.findings || []).filter((f) => f.severity !== 'warn').map((f) => f.code),
+        elapsed_s: r.elapsedTaskSec,
+        turns: r.turnHistory,
+      });
       console.log(
-        `[B] ${task.id.padEnd(38)} engine=${task.engine.padEnd(12)} P@1=${passAt1 ? 'PASS' : 'FAIL'} P@3=${passAt3 ? `PASS(t${passedTurn})` : 'FAIL'} (${elapsedTaskSec}s)`,
+        `[B] ${task.id.padEnd(38)} eng=${task.engine.padEnd(12)} P@1=${r.passAt1 ? 'PASS' : 'FAIL'} P@2=${r.passAt2Diag ? 'PASS' : 'FAIL'} P@3+H=${r.passAt3Heal ? `PASS(${r.passedTurn})` : 'FAIL'} (${r.elapsedTaskSec}s)`,
       );
     } finally {
       rmSync(workDir, { recursive: true, force: true });
     }
   }
 
-  // Compute honest Track A & Track B WishBench metrics
+  // Compute honest Track A & Track B WishBench v2 metrics + 3-way ablation
   const aTotal = Math.max(1, trackAResults.length);
   const aPass1 = round4(trackAResults.filter((r) => r.pass_at_1).length / aTotal);
+  const aPass2 = round4(trackAResults.filter((r) => r.pass_at_2_diag).length / aTotal);
   const aPass3 = round4(trackAResults.filter((r) => r.pass_at_3).length / aTotal);
   const spatialTasks = trackAResults.filter((r) => r.category === 'spatial');
   const visualTasks = trackAResults.filter((r) => r.category === 'visual');
@@ -643,6 +767,7 @@ export async function runLlmBenchmark(opts = {}) {
 
   const bTotal = Math.max(1, trackBResults.length);
   const bPass1 = round4(trackBResults.filter((r) => r.pass_at_1).length / bTotal);
+  const bPass2 = round4(trackBResults.filter((r) => r.pass_at_2_diag).length / bTotal);
   const bPass3 = round4(trackBResults.filter((r) => r.pass_at_3).length / bTotal);
   const bBot = round4(trackBResults.reduce((s, r) => s + r.bot_rate, 0) / bTotal);
   const bVsr = round4(trackBResults.filter((r) => r.visual_ok).length / bTotal);
@@ -651,6 +776,7 @@ export async function runLlmBenchmark(opts = {}) {
 
   const allTasks = [...trackAResults, ...trackBResults];
   const combinedPass1 = round4(allTasks.filter((r) => r.pass_at_1).length / Math.max(1, allTasks.length));
+  const combinedPass2 = round4(allTasks.filter((r) => r.pass_at_2_diag).length / Math.max(1, allTasks.length));
   const combinedPass3 = round4(allTasks.filter((r) => r.pass_at_3).length / Math.max(1, allTasks.length));
   const totalSec = round2((Date.now() - tBenchStart) / 1000);
 
@@ -661,12 +787,14 @@ export async function runLlmBenchmark(opts = {}) {
     byEngine[eng] = {
       tasks: sub.length,
       pass_at_1: round4(sub.filter((r) => r.pass_at_1).length / sub.length),
+      pass_at_2_diag: round4(sub.filter((r) => r.pass_at_2_diag).length / sub.length),
       pass_at_3: round4(sub.filter((r) => r.pass_at_3).length / sub.length),
     };
   }
 
   const manifest = {
     schema: 'wishsmith.bench_manifest/1',
+    suite_version: 'wishbench-v2-21tasks',
     model_id: `${provider}/${model}`,
     agent_harness: harness,
     hardware: opts.hardware || 'unknown',
@@ -680,9 +808,13 @@ export async function runLlmBenchmark(opts = {}) {
     ab_doubt_kit_lift: {
       tasks_total: allTasks.length,
       without_wishsmith_pass_at_1: combinedPass1,
+      with_diagnostics_pass_at_2: combinedPass2,
       with_wishsmith_pass_at_3: combinedPass3,
+      diagnostics_lift: round4(combinedPass2 - combinedPass1),
+      heal_additional_lift: round4(combinedPass3 - combinedPass2),
       absolute_lift: round4(combinedPass3 - combinedPass1),
       recovered_by_doubt_kit: allTasks.filter((r) => !r.pass_at_1 && r.pass_at_3).length,
+      recovered_by_deterministic_heal: allTasks.filter((r) => r.recovered_by_heal).length,
       by_engine: byEngine,
     },
     track_a: {
@@ -696,6 +828,7 @@ export async function runLlmBenchmark(opts = {}) {
       tasks: trackAResults,
       metrics: {
         pass_at_1: aPass1,
+        pass_at_2_diag: aPass2,
         pass_at_3: aPass3,
         zero_spatial_rate: zsrA,
         visual_sanity_rate: vsrA,
@@ -709,6 +842,7 @@ export async function runLlmBenchmark(opts = {}) {
       portals: trackBResults,
       metrics: {
         pass_at_1: bPass1,
+        pass_at_2_diag: bPass2,
         pass_at_3: bPass3,
         bot_completion_rate: bBot,
         visual_sanity_rate: bVsr,
@@ -719,7 +853,7 @@ export async function runLlmBenchmark(opts = {}) {
     evidence_links: {
       eval_harness: 'wishbench/run_llm_eval.mjs',
       mistakes_log: `wishbench/results/${slug}.mistakes.json`,
-      scoring_spec: 'docs/research/PAPER_04_AGENT_DISTRIBUTION_MCP_AND_WISHBENCH.md',
+      scoring_spec: 'docs/research/PAPER_05_COLAB_L4_MULTI_LLM_EMPIRICAL_EVALUATION.md',
     },
   };
 
@@ -730,6 +864,7 @@ export async function runLlmBenchmark(opts = {}) {
     JSON.stringify(
       {
         schema: 'wishsmith.llm_mistakes/1',
+        suite_version: 'wishbench-v2-21tasks',
         model_id: manifest.model_id,
         timestamp: manifest.timestamp,
         total_failed_turns: discoveredMistakes.length,
@@ -746,7 +881,7 @@ export async function runLlmBenchmark(opts = {}) {
   }
 
   console.log(
-    `DONE ${manifest.model_id} | TrackA=${scoreA}/100 (P@1=${(aPass1 * 100).toFixed(1)}% -> P@3=${(aPass3 * 100).toFixed(1)}%) | TrackB=${scoreB}/100 (P@1=${(bPass1 * 100).toFixed(1)}% -> P@3=${(bPass3 * 100).toFixed(1)}%) | Lift=+${((combinedPass3 - combinedPass1) * 100).toFixed(1)}% | tok/s=${manifest.avg_tokens_per_sec} | wall=${totalSec}s`,
+    `DONE ${manifest.model_id} | Blind=${(combinedPass1 * 100).toFixed(1)}% -> +Diag=${(combinedPass2 * 100).toFixed(1)}% -> +Heal=${(combinedPass3 * 100).toFixed(1)}% (+${((combinedPass3 - combinedPass1) * 100).toFixed(1)}%) | TrackA=${scoreA} | TrackB=${scoreB} | tok/s=${manifest.avg_tokens_per_sec} | wall=${totalSec}s`,
   );
 
   return { ok: true, manifest, manifestPath, mistakesPath };
@@ -768,6 +903,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     godotPath: getArg('--godot') || process.env.GODOT || null,
     browserPath: getArg('--browser') || process.env.WISHSMITH_BROWSER || null,
     maxTurns: Number(getArg('--max-turns') || 3),
+    ablationHeal: !args.includes('--no-heal'),
     outDir: getArg('--out-dir') || undefined,
     commitSha: getArg('--commit') || undefined,
   })

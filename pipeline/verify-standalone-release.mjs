@@ -103,14 +103,14 @@ export function verifyStandaloneRelease(opts = {}) {
     detail: `assets=${pantry.stats.assetsChecked} tris=${pantry.stats.totalTriangles} findings=${pantry.findings.length}`,
   });
 
-  // 4. MCP self-test (9 tools)
+  // 4. MCP self-test (10 tools)
   const mcpRes = spawnSync(process.execPath, [join(ROOT_DIR, 'bin', 'wishsmith-mcp.mjs'), '--self-test'], {
     encoding: 'utf8',
     timeout: 20000,
   });
   checks.push({
     id: 'mcp_selftest',
-    ok: mcpRes.status === 0 && /MCP_SELFTEST ok tools=9/.test(mcpRes.stdout || ''),
+    ok: mcpRes.status === 0 && /MCP_SELFTEST ok tools=10/.test(mcpRes.stdout || ''),
     detail: (mcpRes.stdout || mcpRes.stderr || '').trim().split(/\r?\n/).pop() || '',
   });
 

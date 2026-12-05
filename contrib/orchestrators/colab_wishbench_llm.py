@@ -31,7 +31,7 @@ MODELS = [
     m.strip()
     for m in os.environ.get(
         "WISHBENCH_MODELS",
-        "qwen2.5-coder:7b,qwen2.5-coder:14b,llama3.1:8b,deepseek-coder-v2:16b",
+        "qwen2.5-coder:32b,codestral:22b,qwen2.5-coder:14b,deepseek-coder-v2:16b,gemma2:9b,llama3.1:8b,qwen2.5-coder:7b",
     ).split(",")
     if m.strip()
 ]

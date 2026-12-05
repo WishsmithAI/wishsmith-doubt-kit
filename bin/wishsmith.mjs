@@ -7,10 +7,11 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
 function usage() {
-  console.log(`wishsmith (Wishsmith AI Multi-Engine Doubt Kit CLI v0.5.0)
+  console.log(`wishsmith (Wishsmith AI Multi-Engine Doubt Kit CLI v0.6.0)
 Zero-fee, offline-first QA, auto-repair, HTML5/Godot compilation, and self-healing for Godot 4, HTML5/WebGL, Unity (offline static), and GLB assets.
 
 Commands:
+  init-agent [target-dir] [--ide all|claude|cursor|codex|ci] [--portable] [--force] [--json]
   validate-recipe <recipe.json> [--json]
   compile <recipe.json> [--target godot|web] --out <dir> [--json]
   check <project-dir> [--engine auto|godot4|web|unity|glb] [--tier fast|full|visual] [--godot <path>] [--browser <path>] [--screenshot <png>] [--json]
@@ -28,7 +29,7 @@ Commands:
   chaos-test [--godot <path>]
   release-verify [--godot <path>] [--json]
   handoff <submit|run-inbox|approve|reject|status|--self-test> [args...]
-  mcp [--self-test]  (starts zero-dep stdio JSON-RPC 2.0 MCP server — 9 tools)`);
+  mcp [--self-test]  (starts zero-dep stdio JSON-RPC 2.0 MCP server — 10 tools)`);
 }
 
 function forward(scriptRel, args) {
@@ -48,6 +49,9 @@ if (!cmd || cmd === '--help' || cmd === '-h' || cmd === 'help') {
 }
 
 switch (cmd) {
+  case 'init-agent':
+    forward('bin/init_agent.mjs', rest);
+    break;
   case 'validate-recipe':
     forward('recipes/schema/validator.mjs', rest);
     break;

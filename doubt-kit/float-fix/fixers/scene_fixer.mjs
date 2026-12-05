@@ -408,7 +408,7 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
           let boxSz = [1, 1, 1];
           const childMesh = nodes.find((other) => other.sec.attrs.type === 'MeshInstance3D' && other.sec.attrs.parent === nodePath);
           if (childMesh) {
-            const sm = String(childMesh.sec.props.mesh || '').match(/SubResource\("([^"]+)"\)/);
+            const sm = String(childMesh.sec.props.mesh || '').match(/SubResource\(\s*"([^"]+)"\s*\)/);
             const sub = sm ? subResources.get(sm[1]) : null;
             boxSz = estimateMeshBox(sub).size;
           }
@@ -418,6 +418,33 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
           fixes.push({ code: 'FIX-PHYS-01', file: rel, detail: `added CollisionShape3D (${subId}) to ${nodeType} '${nodeName}'` });
           changed = true;
         }
+      }
+
+      // 6. Visual-only ground floor MeshInstance3D with dynamic CharacterBody3D/RigidBody3D and ZERO StaticBody3D (FIX-FLOOR-01)
+      if (
+        nodeType === 'MeshInstance3D' &&
+        sec.props['metadata/ground_surface'] === 'true' &&
+        dynamicBodies.length > 0 &&
+        staticBodies.length === 0
+      ) {
+        const sm = String(sec.props.mesh || '').match(/SubResource\(\s*"([^"]+)"\s*\)/);
+        const sub = sm ? subResources.get(sm[1]) : null;
+        const dims = estimateMeshBox(sub);
+        const sx = Math.max(4, dims.size[0] * Math.abs(worldScale[0]));
+        const sz = Math.max(4, dims.size[2] * Math.abs(worldScale[2]));
+        const subId = `BoxShape3D_floor_wsfix_${fixCounter++}`;
+        const bodyName = `${nodeName}Collider`;
+        newSubResources.push(`[sub_resource type="BoxShape3D" id="${subId}"]\nsize = Vector3(${sx}, 0.5, ${sz})\n`);
+        appendedNodes.push(
+          `[node name="${bodyName}" type="StaticBody3D" parent="."]\nposition = Vector3(${worldPos[0]}, ${(worldPos[1] - 0.25).toFixed(3)}, ${worldPos[2]})\n\n[node name="CollisionShape3D" type="CollisionShape3D" parent="${bodyName}"]\nshape = SubResource("${subId}")\n`,
+        );
+        staticBodies.push({ path: bodyName, layer: 1, mask: 1 });
+        fixes.push({
+          code: 'FIX-FLOOR-01',
+          file: rel,
+          detail: `added solid StaticBody3D floor collider (${sx}x0.5x${sz}) under visual-only ground '${nodeName}'`,
+        });
+        changed = true;
       }
     }
 

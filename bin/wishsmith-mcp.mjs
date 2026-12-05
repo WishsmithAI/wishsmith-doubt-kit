@@ -5,7 +5,7 @@
  * with a strict <= 24 KB payload cap to protect coding-agent context windows.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -25,7 +25,7 @@ import { validateRecipe, validateRecipeFile } from '../recipes/schema/validator.
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const MAX_REPLY_BYTES = 24 * 1024;
-const SERVER_INFO = { name: 'wishsmith-doubt-kit', version: '0.4.0' };
+const SERVER_INFO = { name: 'wishsmith-doubt-kit', version: '0.6.0' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [
@@ -167,7 +167,43 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'explain_error_code',
+    description:
+      'Look up any Wishsmith Doubt Kit error code (e.g. FC-FLOAT-01, FC-GD-01, FC-RT-FALL, FC-UNI-CAM-01, FC-WEB-SYNTAX, FC-VIS-FLAT) to get the exact root cause, copy-paste fix pattern, auto-heal availability, and matching Mistake Museum regression cases in < 1 KB.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        code: { type: 'string', description: 'Doubt Kit error code (e.g. FC-GD-01, FC-RT-FALL, FC-UNI-CAM-01, RC-KS-01).' },
+      },
+      required: ['code'],
+    },
+  },
 ];
+
+const ERROR_PLAYBOOK = {
+  'FC-FLOAT-01': { auto_heal: true, summary: '3D mesh floats above or sinks below its support surface.', fix: 'Adjust node position.y by snap_delta_y so mesh bottom (center.y - half_height) equals support_y, or run heal_game_project.' },
+  'FC-RT-FALL': { auto_heal: true, summary: 'CharacterBody3D fell into the void during real Godot physics playback.', fix: 'Ensure floor MeshInstance3D has a solid StaticBody3D + CollisionShape3D (BoxShape3D) at y=0, or run heal_game_project (FIX-FLOOR-01).' },
+  'FC-GD-01': { auto_heal: true, summary: 'Outdated Godot 3 syntax or redefined CharacterBody velocity in GDScript.', fix: 'Use Godot 4 classes (Spatial->Node3D, KinematicBody->CharacterBody3D), @export/@onready, delete duplicate `var velocity` on CharacterBody, call `move_and_slide()` with 0 args, and use `MOUSE_BUTTON_LEFT`. Or run heal_game_project.' },
+  'FC-PROJ-01': { auto_heal: true, summary: 'Missing/invalid project header or hallucinated [gd_scene format=4].', fix: 'Godot 4 requires config_version=5 in project.godot and format=3 in every .tscn header (not format=4).' },
+  'FC-MASK-01': { auto_heal: true, summary: 'Physics body or Area3D collision_mask shares no bit with floor/player collision_layer.', fix: 'Align collision_mask bitmask with target collision_layer (e.g. bit 1), or run heal_game_project (FIX-MASK-01).' },
+  'FC-PHYS-01': { auto_heal: true, summary: 'Physics body lacks a valid child CollisionShape3D.', fix: 'Add child CollisionShape3D with a valid SubResource or ExtResource shape.' },
+  'FC-SCALE-01': { auto_heal: true, summary: 'Zero scale or negative Transform3D determinant inverting mesh normals / physics hull.', fix: 'Restore non-zero positive basis scale, or run heal_game_project.' },
+  'FC-CAM-01': { auto_heal: true, summary: 'Missing Camera3D or Camera3D placed underground.', fix: 'Add a Camera3D above ground (position.y >= 1.5), or run heal_game_project.' },
+  'FC-RT-STUCK': { auto_heal: false, summary: 'Player did not move or canvas pixels did not change after real keyboard/click inputs.', fix: 'Godot: wire Input.get_vector(...) into velocity + move_and_slide(). HTML5: wire keydown/keyup listeners + requestAnimationFrame() drawing visible motion (>=0.05% pixels changed).' },
+  'FC-VIS-FLAT': { auto_heal: false, summary: 'Rendered viewport is blank or flat single-color.', fix: 'Draw a multi-color background + visible foreground shapes/sprites inside requestAnimationFrame() or ensure 3D lighting + camera framing.' },
+  'FC-VIS-BLOWOUT': { auto_heal: false, summary: 'Viewport is pitch-black (>98% dark) or completely blown-out white.', fix: 'Add directional/ambient light or draw bright mid-tone canvas elements with contrast >= 0.30.' },
+  'FC-WEB-SYNTAX': { auto_heal: true, summary: 'Browser JavaScript syntax error, top-level return, or hallucinated canvas.requestAnimationFrame().', fix: 'Fix JS syntax, remove top-level return statements, and call window.requestAnimationFrame(loop) instead of canvas.requestAnimationFrame(loop).' },
+  'FC-RT-HUD-CLIP': { auto_heal: true, summary: 'Visible HUD element clipped outside 1280x720 viewport.', fix: 'Move HUD inline/CSS coordinates inside [16..1120, 16..640], or run heal_game_project (FIX-WEB-HUD-01).' },
+  'FC-UNI-CAM-01': { auto_heal: true, summary: 'Unity YAML scene missing valid --- !u!20 Camera component or camera underground.', fix: 'Add GameObject (--- !u!1), Transform (--- !u!4, y>=1.5), and Camera (--- !u!20 with m_GameObject), or run heal_game_project (FIX-UNI-CAM-01).' },
+  'FC-UNI-PHYS-01': { auto_heal: true, summary: 'Dynamic Rigidbody paired with non-convex MeshCollider (m_Convex: 0).', fix: 'Set m_Convex: 1 on MeshCollider or use BoxCollider / kinematic Rigidbody, or run heal_game_project.' },
+  'FC-UNI-CS-01': { auto_heal: true, summary: 'Removed legacy Unity C# API (Application.LoadLevel, rigidbody.velocity, gameObject.active).', fix: 'Replace with SceneManager.LoadScene, GetComponent<Rigidbody>().velocity, and gameObject.SetActive(...).' },
+  'FC-UNI-GUID-01': { auto_heal: false, summary: 'MonoBehaviour references missing script GUID not found in Assets/*.meta or official Unity packages.', fix: 'Restore the missing .cs + .cs.meta script or replace m_Script guid with an existing script GUID.' },
+  'FC-TEX-01': { auto_heal: false, summary: 'Corrupt PNG header (e.g. JPEG saved as .png) or oversized >4096px texture.', fix: 'Re-encode as valid PNG within WebGL2 texture limits (<= 4096px).' },
+  'FC-AUDIO-01': { auto_heal: false, summary: 'Corrupt WAV RIFF/WAVE header or oversized audio asset.', fix: 'Re-export as standard PCM WAV or compressed OGG/MP3.' },
+  'FC-PRIV-01': { auto_heal: true, summary: 'Third-party analytics/telemetry detected in a wishsmith-kid-safe project.', fix: 'Remove tracking scripts / HTTPRequest / UnityAnalytics calls, or run heal_game_project.' },
+  'FC-RES-01': { auto_heal: false, summary: 'Missing local scene, script, image, video, or fetch asset causing 404 or load failure.', fix: 'Create/bundle the missing asset on disk or draw procedurally on Canvas instead of loading nonexistent PNGs.' },
+};
 
 function capPayload(obj) {
   let raw = JSON.stringify(obj, null, 2);
@@ -443,6 +479,34 @@ function handleToolCall(name, args = {}) {
       };
     }
 
+    case 'explain_error_code': {
+      const code = String(args.code || '').trim().toUpperCase();
+      const entry = ERROR_PLAYBOOK[code] || null;
+      const failDir = join(ROOT, 'mistake-museum', 'known-failures');
+      const examples = [];
+      if (existsSync(failDir)) {
+        for (const d of readdirSync(failDir).sort()) {
+          const cp = join(failDir, d, 'case.json');
+          if (!existsSync(cp)) continue;
+          try {
+            const c = JSON.parse(readFileSync(cp, 'utf8'));
+            if (String(c.expectedCode || '').toUpperCase() === code) {
+              examples.push({ id: c.id || d, title: c.title, auto_fixable: Boolean(c.autoFixable) });
+            }
+          } catch {}
+        }
+      }
+      return {
+        ok: Boolean(entry || examples.length > 0),
+        code,
+        auto_heal_supported: entry ? entry.auto_heal : examples.some((e) => e.auto_fixable),
+        summary: entry ? entry.summary : 'See matching Mistake Museum cases below.',
+        recommended_fix: entry ? entry.fix : 'Inspect the matching Mistake Museum fixture or run heal_game_project.',
+        museum_examples: examples.slice(0, 8),
+        total_museum_examples: examples.length,
+      };
+    }
+
     default:
       throw new Error(`Unknown MCP tool: ${name}`);
   }
@@ -554,7 +618,16 @@ async function runSelfTest() {
 
     const list = await call('tools/list');
     const toolNames = (list?.result?.tools || []).map((t) => t.name);
-    if (toolNames.length !== 9) throw new Error(`expected 9 tools, got ${toolNames.length}`);
+    if (toolNames.length !== 10) throw new Error(`expected 10 tools, got ${toolNames.length}`);
+
+    const expResp = await call('tools/call', {
+      name: 'explain_error_code',
+      arguments: { code: 'FC-GD-01' },
+    });
+    const expData = JSON.parse(expResp.result.content[0].text);
+    if (!expData.ok || !expData.auto_heal_supported || expData.total_museum_examples < 5) {
+      throw new Error(`explain_error_code failed: ${JSON.stringify(expData)}`);
+    }
 
     const valResp = await call('tools/call', {
       name: 'validate_recipe',

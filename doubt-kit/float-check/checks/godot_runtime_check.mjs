@@ -119,7 +119,11 @@ export function runGodotRuntimeCheck(projectDir, opts = {}) {
     if (existsSync(probeOutPath)) {
       probeData = JSON.parse(readFileSync(probeOutPath, 'utf8'));
       for (const f of probeData.findings || []) {
-        findings.push({ ...f, file: f.file || 'runtime', autoFixable: false });
+        let detail = f.detail;
+        if (f.code === 'FC-RT-FALL' && !/StaticBody3D/.test(detail || '')) {
+          detail = `${detail} (Hint: visual ground MeshInstance3D has no physics collision — add a StaticBody3D + CollisionShape3D at y=0, or run 'wishsmith heal')`;
+        }
+        findings.push({ ...f, detail, file: f.file || 'runtime', autoFixable: f.code === 'FC-RT-FALL' || Boolean(f.autoFixable) });
       }
     } else {
       findings.push({

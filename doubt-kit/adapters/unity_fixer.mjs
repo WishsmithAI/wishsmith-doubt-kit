@@ -42,14 +42,21 @@ export function fixUnityProject(projectDir, apply = false) {
         },
       );
 
-      // 2. Lift underground Camera Transform and fix dynamic Rigidbody + non-convex MeshCollider
+      // 2. Lift underground Camera Transform, repair hallucinated Camera classID (!u!15/!u!81 -> !u!20),
+      //    inject missing Main Camera in YAML .unity scenes, and fix dynamic Rigidbody + non-convex MeshCollider
+      if (!text.includes('%YAML') && !text.includes('--- !u!')) continue;
       const docs = parseUnityYamlDocs(text);
       const camGos = new Set();
       const dynRbGos = new Set();
+      let hasPrefabCameraOrStripped = false;
+      let firstGoId = null;
       for (const d of docs) {
         const gm = d.body.match(/m_GameObject:\s*\{fileID:\s*(-?\d+)\}/);
         const goId = gm ? gm[1] : null;
-        if ((d.classId === 20 || d.typeName === 'Camera') && goId) camGos.add(goId);
+        if (d.classId === 1 && !firstGoId) firstGoId = d.fileId;
+        if (d.classId === 20 && goId) camGos.add(goId);
+        else if (d.classId === 20 && /stripped\b/.test(d.rawHeader || '')) hasPrefabCameraOrStripped = true;
+        else if (d.classId === 1001 || d.typeName === 'PrefabInstance') hasPrefabCameraOrStripped = true;
         if ((d.classId === 54 || d.typeName === 'Rigidbody') && goId) {
           const km = d.body.match(/^\s*m_IsKinematic:\s*(\d+)/m);
           if (!km || Number(km[1]) === 0) dynRbGos.add(goId);
@@ -58,6 +65,21 @@ export function fixUnityProject(projectDir, apply = false) {
 
       const chunks = text.split(/(?=^--- !u!)/m);
       const outChunks = chunks.map((chunk) => {
+        // Repair hallucinated Camera component under wrong Unity classID (e.g. --- !u!15 or !u!81)
+        const badCamHdr = chunk.match(/^--- !u!(\d+) &(-?\d+)([^\n]*)\nCamera:/);
+        if (badCamHdr && Number(badCamHdr[1]) !== 20) {
+          let nextChunk = chunk.replace(/^--- !u!\d+/, '--- !u!20');
+          if (!/m_GameObject:\s*\{fileID:/.test(nextChunk) && firstGoId) {
+            nextChunk = nextChunk.replace(/^(--- !u!20[^\n]*\nCamera:\s*\n)/, `$1  m_GameObject: {fileID: ${firstGoId}}\n`);
+            camGos.add(firstGoId);
+          } else {
+            const gm2 = nextChunk.match(/m_GameObject:\s*\{fileID:\s*(-?\d+)\}/);
+            if (gm2) camGos.add(gm2[1]);
+          }
+          fixes.push({ code: 'FIX-UNI-CAM-01', file: rel, detail: `repaired hallucinated Camera classID !u!${badCamHdr[1]} -> !u!20` });
+          changed = true;
+          return nextChunk;
+        }
         if (chunk.startsWith('--- !u!4 ')) {
           const gm = chunk.match(/m_GameObject:\s*\{fileID:\s*(-?\d+)\}/);
           if (gm && camGos.has(gm[1])) {
@@ -85,6 +107,38 @@ export function fixUnityProject(projectDir, apply = false) {
         return chunk;
       });
       text = outChunks.join('');
+
+      // 3. Inject a clean valid Main Camera if a YAML .unity scene has zero Camera components
+      if (rel.endsWith('.unity') && camGos.size === 0 && !hasPrefabCameraOrStripped) {
+        const camYaml = [
+          '',
+          '--- !u!1 &9900100',
+          'GameObject:',
+          '  m_Name: Main Camera',
+          '  m_TagString: MainCamera',
+          '  m_IsActive: 1',
+          '  m_Component:',
+          '  - component: {fileID: 9900101}',
+          '  - component: {fileID: 9900102}',
+          '--- !u!4 &9900101',
+          'Transform:',
+          '  m_GameObject: {fileID: 9900100}',
+          '  m_LocalPosition: {x: 0, y: 2.5, z: -8}',
+          '  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}',
+          '  m_LocalScale: {x: 1, y: 1, z: 1}',
+          '  m_Father: {fileID: 0}',
+          '--- !u!20 &9900102',
+          'Camera:',
+          '  m_GameObject: {fileID: 9900100}',
+          '  m_Enabled: 1',
+          '  orthographic: 0',
+          '  field of view: 60',
+          '',
+        ].join('\n');
+        text = text.trimEnd() + '\n' + camYaml;
+        fixes.push({ code: 'FIX-UNI-CAM-01', file: rel, detail: 'injected missing Main Camera GameObject (!u!1, !u!4 at y=2.5, !u!20 Camera)' });
+        changed = true;
+      }
 
       if (changed && apply) writeFileSync(full, text, 'utf8');
     } else if (rel.endsWith('.cs')) {

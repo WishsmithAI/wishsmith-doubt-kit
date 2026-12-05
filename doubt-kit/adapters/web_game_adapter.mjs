@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
 import { analyzePngVisualSanity, computePngDiffFraction } from './png_sanity.mjs';
 import { runAssetHygieneChecks } from './asset_hygiene.mjs';
 
@@ -173,11 +174,32 @@ export function runWebStaticChecks(projectDir) {
         hasCanvas = true;
       }
 
-      // Syntax check with native Node parser (zero deps!)
-      const syn = spawnSync(process.execPath, ['--check', full], { encoding: 'utf8', timeout: 25000 });
-      if (syn.status !== 0 && syn.error?.code !== 'ETIMEDOUT') {
-        const firstErr = (syn.stderr || syn.stdout || 'JS syntax error').trim().split(/\r?\n/).slice(0, 3).join(' | ');
-        add('error', 'FC-WEB-SYNTAX', rel, firstErr);
+      // Browser-accurate syntax check via built-in node:vm Script (<1ms, catches top-level `return` that CommonJS `node --check` misses!),
+      // falling back to `node --check` only for ES module files using `import`/`export`.
+      let syntaxErr = null;
+      const looksLikeEsm = /^\s*(?:import|export)\b/m.test(src) || rel.endsWith('.mjs');
+      if (!looksLikeEsm) {
+        try {
+          new Script(src, { filename: rel });
+        } catch (err) {
+          const msg = String(err?.message || err);
+          if (/Cannot use import statement|Unexpected token 'export'|Cannot use 'import\.meta'/i.test(msg)) {
+            const syn = spawnSync(process.execPath, ['--check', full], { encoding: 'utf8', timeout: 25000 });
+            if (syn.status !== 0 && syn.error?.code !== 'ETIMEDOUT') {
+              syntaxErr = (syn.stderr || syn.stdout || 'JS syntax error').trim().split(/\r?\n/).slice(0, 3).join(' | ');
+            }
+          } else {
+            syntaxErr = `${err.name || 'SyntaxError'}: ${msg}`;
+          }
+        }
+      } else {
+        const syn = spawnSync(process.execPath, ['--check', full], { encoding: 'utf8', timeout: 25000 });
+        if (syn.status !== 0 && syn.error?.code !== 'ETIMEDOUT') {
+          syntaxErr = (syn.stderr || syn.stdout || 'JS syntax error').trim().split(/\r?\n/).slice(0, 3).join(' | ');
+        }
+      }
+      if (syntaxErr) {
+        add('error', 'FC-WEB-SYNTAX', rel, syntaxErr);
       }
 
       const lines = src.split(/\r?\n/);

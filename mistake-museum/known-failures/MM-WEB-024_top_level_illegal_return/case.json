@@ -1,0 +1,9 @@
+{
+  "id": "MM-WEB-024_top_level_illegal_return",
+  "title": "LLM-harvested bug: Top-level return statement passes CommonJS node --check but crashes browsers with SyntaxError: Illegal return statement (FC-WEB-SYNTAX)",
+  "kind": "web",
+  "expectedCode": "FC-WEB-SYNTAX",
+  "autoFixable": false,
+  "requiresBrowser": false,
+  "discoveredBy": "Colab L4 WishBench-QA live run (ollama/llama3.1:8b on MM-WEB-007)"
+}
