@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-WEB-07_alt_html_protocol_relative_drawer",
+  "title": "HTML5 game with non-index root game.html, protocol-relative external CSS, offscreen slide-in menu drawer, and DOM Play button passes live Chrome CDP",
+  "kind": "web",
+  "requiresBrowser": true
+}

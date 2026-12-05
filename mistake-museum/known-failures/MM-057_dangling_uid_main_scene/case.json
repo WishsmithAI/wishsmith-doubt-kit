@@ -1,0 +1,8 @@
+{
+  "id": "MM-057_dangling_uid_main_scene",
+  "title": "Godot 4.4 run/main_scene references nonexistent uid:// target (FC-RES-01)",
+  "kind": "project",
+  "expectedCode": "FC-RES-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

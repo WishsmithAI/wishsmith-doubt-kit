@@ -21,9 +21,10 @@ Commands:
   museum-test [--godot <path>] [--visual] [--json]
   museum-catalog [--json]
   museum-record --id <MM-xxx> --title <text> --code <FC-xxx> --fixture <dir> [--auto-fixable true|false]
-  hunt [--engine all|godot4|web|unity] [--tier fast|full] [--limit <N>] [--repo <url>] [--local-dir <dir>] [--out <dir>] [--json]
+  hunt [--engine all|godot4|web|unity] [--tier fast|full] [--limit <N>] [--concurrency <N>] [--cache-dir <dir>] [--repo <url>] [--local-dir <dir>] [--out <dir>] [--json]
   pantry-check [pantry-dir] [--json]
   wishbench [--godot <path>] [--visual] [--model <id>] [--harness <name>] [--json]
+  llm-bench --model <id> [--provider ollama|openai] [--base-url <url>] [--godot <path>] [--browser <path>] [--max-turns 3] [--out-dir <dir>]
   chaos-test [--godot <path>]
   release-verify [--godot <path>] [--json]
   handoff <submit|run-inbox|approve|reject|status|--self-test> [args...]
@@ -85,6 +86,9 @@ switch (cmd) {
     break;
   case 'wishbench':
     forward('wishbench/run_wishbench.mjs', rest);
+    break;
+  case 'llm-bench':
+    forward('wishbench/run_llm_eval.mjs', rest);
     break;
   case 'chaos-test':
     forward('pipeline/chaos-stress-test.mjs', rest);

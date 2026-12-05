@@ -1,0 +1,5 @@
+{
+  "id": "MM-GOOD-UNI-03_package_guids_and_2d_ortho",
+  "title": "Unity 2D scene with official UGUI/TMP/ProBuilder package GUIDs, orthographic camera at y=-0.5, and flipped 2D SpriteRenderer passes cleanly",
+  "kind": "unity"
+}

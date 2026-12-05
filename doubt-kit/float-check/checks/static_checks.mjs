@@ -140,15 +140,38 @@ export function runStaticChecks(projectDir) {
   if (!/config_version\s*=\s*5/.test(projText)) {
     add('error', 'FC-PROJ-01', 'project.godot', 'expected Godot 4 config_version=5', false);
   }
+  const allFiles = walkFiles(absDir);
+
+  // Index Godot 4.4+ scene uid:// headers so run/main_scene="uid://..." resolves cleanly
+  const sceneUidMap = new Map();
+  for (const fullPath of allFiles) {
+    const rel = relative(absDir, fullPath).replace(/\\/g, '/');
+    if (rel.endsWith('.tscn')) {
+      const head = readFileSync(fullPath, 'utf8').slice(0, 400);
+      const um = head.match(/\[gd_scene\b[^\]]*\buid="(uid:\/\/[^"]+)"/);
+      if (um) sceneUidMap.set(um[1], rel);
+    }
+  }
+
   let mainSceneRel = null;
   const mainSceneMatch = projText.match(/run\/main_scene\s*=\s*"([^"]+)"/);
   if (!mainSceneMatch) {
     add('error', 'FC-PROJ-01', 'project.godot', 'missing application/run/main_scene', false);
   } else {
-    const relMain = mainSceneMatch[1].replace(/^res:\/\//, '');
-    mainSceneRel = relMain;
-    if (!existsSync(join(absDir, relMain))) {
-      add('error', 'FC-RES-01', 'project.godot', `main_scene target '${mainSceneMatch[1]}' does not exist`, false);
+    const rawMain = mainSceneMatch[1];
+    if (rawMain.startsWith('uid://')) {
+      const resolvedUid = sceneUidMap.get(rawMain);
+      if (!resolvedUid) {
+        add('error', 'FC-RES-01', 'project.godot', `main_scene target '${rawMain}' does not exist`, false);
+      } else {
+        mainSceneRel = resolvedUid;
+      }
+    } else {
+      const relMain = rawMain.replace(/^res:\/\//, '');
+      mainSceneRel = relMain;
+      if (!existsSync(join(absDir, relMain))) {
+        add('error', 'FC-RES-01', 'project.godot', `main_scene target '${rawMain}' does not exist`, false);
+      }
     }
   }
 
@@ -191,7 +214,6 @@ export function runStaticChecks(projectDir) {
     }
   }
 
-  const allFiles = walkFiles(absDir);
   let cameraCount = 0;
 
   for (const fullPath of allFiles) {
@@ -288,12 +310,14 @@ export function runStaticChecks(projectDir) {
     if (rel.endsWith('.tscn')) {
       const text = readFileSync(fullPath, 'utf8');
       const sections = parseTscn(text);
+      const extResources = new Map();
       const subResources = new Map();
       const nodes = [];
       let rootName = '';
 
       for (const sec of sections) {
         if (sec.kind === 'ext_resource' && sec.attrs.path) {
+          if (sec.attrs.id) extResources.set(sec.attrs.id, sec);
           const rp = sec.attrs.path;
           if (rp.startsWith('res://') && !existsSync(join(absDir, rp.replace(/^res:\/\//, '')))) {
             add('error', 'FC-RES-01', rel, `missing ext_resource '${rp}'`, false);
@@ -368,7 +392,7 @@ export function runStaticChecks(projectDir) {
         const nodeType = sec.attrs.type || '';
         if (nodeType !== 'MeshInstance3D' && nodeType !== 'CollisionShape3D') continue;
         const propKey = nodeType === 'MeshInstance3D' ? sec.props.mesh : sec.props.shape;
-        const sm = String(propKey || '').match(/SubResource\("([^"]+)"\)/);
+        const sm = String(propKey || '').match(/SubResource\(\s*"([^"]+)"\s*\)/);
         const sub = sm ? subResources.get(sm[1]) : null;
         if (!sub) continue;
         const { size, halfH } = estimateMeshDims(sub);
@@ -545,10 +569,14 @@ export function runStaticChecks(projectDir) {
         }
 
         if (nodeType === 'CollisionShape3D') {
-          const sm = String(sec.props.shape || '').match(/SubResource\("([^"]+)"\)/);
-          if (!sm || !subResources.has(sm[1])) {
+          const shapeStr = String(sec.props.shape || '');
+          const sm = shapeStr.match(/SubResource\(\s*"([^"]+)"\s*\)/);
+          const em = shapeStr.match(/ExtResource\(\s*"([^"]+)"\s*\)/);
+          const hasValidSub = Boolean(sm && subResources.has(sm[1]));
+          const hasValidExt = Boolean(em && extResources.has(em[1]));
+          if (!hasValidSub && !hasValidExt) {
             add('error', 'FC-PHYS-01', rel, `CollisionShape3D '${nodeName}' has missing/invalid shape SubResource`, true, { fileRel: rel, nodePath: path });
-          } else {
+          } else if (hasValidSub) {
             const sub = subResources.get(sm[1]);
             const sz = parseVec3(sub.props.size);
             if (sz && sz.some((v) => v <= 0)) {
@@ -578,7 +606,7 @@ export function runStaticChecks(projectDir) {
           const allowBuried = sec.props['metadata/allow_buried'] === 'true';
           const isGround = sec.props['metadata/ground_surface'] === 'true';
           if (!allowFloat && !allowBuried && !isGround) {
-            const sm = String(sec.props.mesh || '').match(/SubResource\("([^"]+)"\)/);
+            const sm = String(sec.props.mesh || '').match(/SubResource\(\s*"([^"]+)"\s*\)/);
             const sub = sm ? subResources.get(sm[1]) : null;
             const { halfH } = estimateMeshDims(sub);
             const bottomY = worldY - halfH * Math.abs(worldScaleY);

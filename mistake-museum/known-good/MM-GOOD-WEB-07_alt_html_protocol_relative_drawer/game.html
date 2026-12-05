@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Alt Entry Guard</title>
+  <style>
+    body { margin: 0; background: #0f172a; color: #f8fafc; font-family: sans-serif; }
+    .drawer-host { position: fixed; top: 0; left: 0; width: 300px; height: 200px; overflow: hidden; pointer-events: none; }
+    .drawer-panel { position: relative; top: -480px; }
+    #start-btn { position: fixed; top: 20px; left: 20px; padding: 8px 16px; background: #38bdf8; color: #0f172a; border: 0; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="drawer-host"><div class="drawer-panel"><h2>Hidden Settings Drawer</h2></div></div>
+  <button id="start-btn" onclick="startGame()">Play</button>
+  <canvas id="c" width="900" height="520" style="display:block;margin:64px auto 0;border:2px solid #38bdf8"></canvas>
+  <script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    let active = false, x = 120;
+    function draw() {
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 440, c.width, 80);
+      ctx.fillStyle = '#f59e0b'; ctx.fillRect(x, 380, 56, 60);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(680, 140, 42, 0, Math.PI * 2); ctx.fill();
+      if (active) { x = (x + 6) % (c.width - 60); requestAnimationFrame(draw); }
+    }
+    window.startGame = function () { active = true; draw(); };
+    draw();
+  </script>
+</body>
+</html>

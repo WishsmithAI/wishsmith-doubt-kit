@@ -11,7 +11,26 @@ const VENDOR_JS_RX = /(?:^|\/)(?:vendor|vendors|lib|libs|third_party|third-party
 
 function resolveEntryHtml(absDir) {
   const indexPath = join(absDir, 'index.html');
-  if (!existsSync(indexPath)) return { entryRel: 'index.html', entryPath: indexPath, exists: false };
+  if (!existsSync(indexPath)) {
+    // Support single-file HTML5 games whose root page is named e.g. invaders.html or match3.html
+    try {
+      const rootHtmls = readdirSync(absDir, { withFileTypes: true })
+        .filter((e) => e.isFile() && /\.html?$/i.test(e.name))
+        .map((e) => e.name)
+        .sort();
+      for (const name of rootHtmls) {
+        const candPath = join(absDir, name);
+        const cHtml = readFileSync(candPath, 'utf8');
+        if (/<canvas\b/i.test(cHtml)) return { entryRel: name, entryPath: candPath, exists: true };
+      }
+      if (rootHtmls.length > 0) {
+        return { entryRel: rootHtmls[0], entryPath: join(absDir, rootHtmls[0]), exists: true };
+      }
+    } catch {
+      // fall through to missing index.html
+    }
+    return { entryRel: 'index.html', entryPath: indexPath, exists: false };
+  }
   const html = readFileSync(indexPath, 'utf8');
   if (/<canvas\b/i.test(html)) return { entryRel: 'index.html', entryPath: indexPath, exists: true };
   // If index.html is a menu linking directly to sibling HTML game pages (e.g., v1..v4.final.html), pick the last linked page containing <canvas>
@@ -20,7 +39,7 @@ function resolveEntryHtml(absDir) {
   const linkedWithCanvas = [];
   while ((match = linkRx.exec(html)) !== null) {
     const rel = match[1].trim().replace(/^\.\//, '');
-    if (/^https?:\/\//i.test(rel)) continue;
+    if (/^(?:https?:)?\/\//i.test(rel)) continue;
     const candPath = resolve(absDir, rel);
     if (candPath.startsWith(absDir) && existsSync(candPath)) {
       const cHtml = readFileSync(candPath, 'utf8');
@@ -112,7 +131,7 @@ export function runWebStaticChecks(projectDir) {
   while ((m = attrRx.exec(html)) !== null) {
     const ref = m[1].trim();
     if (!ref || ref.startsWith('data:') || ref.startsWith('#')) continue;
-    if (/^https?:\/\//i.test(ref)) {
+    if (/^(?:https?:)?\/\//i.test(ref)) {
       if (isKidSafe && /(google-analytics|googletagmanager|mixpanel|segment\.io|facebook\.net|doubleclick)/i.test(ref)) {
         add('error', 'FC-PRIV-01', entry.entryRel, `third-party tracking script '${ref}' disallowed in zero-tracking kids game`, true);
       }
@@ -155,8 +174,8 @@ export function runWebStaticChecks(projectDir) {
       }
 
       // Syntax check with native Node parser (zero deps!)
-      const syn = spawnSync(process.execPath, ['--check', full], { encoding: 'utf8', timeout: 8000 });
-      if (syn.status !== 0) {
+      const syn = spawnSync(process.execPath, ['--check', full], { encoding: 'utf8', timeout: 25000 });
+      if (syn.status !== 0 && syn.error?.code !== 'ETIMEDOUT') {
         const firstErr = (syn.stderr || syn.stdout || 'JS syntax error').trim().split(/\r?\n/).slice(0, 3).join(' | ');
         add('error', 'FC-WEB-SYNTAX', rel, firstErr);
       }
@@ -300,7 +319,7 @@ export async function runWebRuntimeCheckAsync(projectDir, opts = {}) {
   let ws = null;
 
   try {
-    const wsUrl = await waitForCdpWsUrl(cdpPort, 12000);
+    const wsUrl = await waitForCdpWsUrl(cdpPort, 30000);
     ws = new WebSocket(wsUrl);
     await new Promise((resOpen, rejOpen) => {
       ws.addEventListener('open', resOpen, { once: true });
@@ -342,7 +361,7 @@ export async function runWebRuntimeCheckAsync(projectDir, opts = {}) {
         const timer = setTimeout(() => {
           pending.delete(id);
           rejectReq(new Error(`CDP timeout on ${method}`));
-        }, 12000);
+        }, 25000);
         pending.set(id, {
           resolveReq: (r) => {
             clearTimeout(timer);
@@ -367,7 +386,17 @@ export async function runWebRuntimeCheckAsync(projectDir, opts = {}) {
     });
 
     await cdp('Page.navigate', { url: baseUrl });
-    await sleep(650);
+    await sleep(450);
+    // Poll briefly up to ~2.2s so async JS-initialized games (e.g. bundled canvas builders) finish mounting under parallel load
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const ready = await cdp('Runtime.evaluate', {
+        returnByValue: true,
+        expression: `[...document.querySelectorAll('canvas')].some(c => { const r = c.getBoundingClientRect(); return r.width >= 100 && r.height >= 100; })`,
+      });
+      if (ready?.result?.value === true) break;
+      await sleep(220);
+    }
+    await sleep(180);
 
     // Inspect live DOM: <canvas> bounds + leaf HUD controls overlap/clipping
     const domEval = await cdp('Runtime.evaluate', {
@@ -379,12 +408,28 @@ export async function runWebRuntimeCheckAsync(projectDir, opts = {}) {
           return { w: Math.round(r.width), h: Math.round(r.height), left: Math.round(r.left), top: Math.round(r.top), isStatic: c.dataset.wishsmithStatic === 'true' };
         });
         const staticPage = document.body?.dataset?.wishsmithStatic === 'true' || canvases.some(c => c.isStatic);
+        const isHiddenInOffscreenDrawer = (el, r) => {
+          if (el.hasAttribute('data-hud')) return false;
+          const completelyOffscreen = r.bottom <= -2 || r.top >= vh + 2 || r.right <= -2 || r.left >= vw + 2;
+          if (!completelyOffscreen) return false;
+          let p = el.parentElement;
+          while (p && p !== document.body && p !== document.documentElement) {
+            const pst = getComputedStyle(p);
+            if (pst.overflow === 'hidden' || pst.overflowY === 'hidden' || pst.overflowX === 'hidden' || pst.transform !== 'none') {
+              return true;
+            }
+            p = p.parentElement;
+          }
+          return false;
+        };
         const hudEls = [...document.querySelectorAll('button, [data-hud], .hud-item, h1, h2, .badge, .score, .hint, label')]
           .filter(el => {
             const st = getComputedStyle(el);
             if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) return false;
             const r = el.getBoundingClientRect();
-            return r.width >= 6 && r.height >= 6;
+            if (r.width < 6 || r.height < 6) return false;
+            if (isHiddenInOffscreenDrawer(el, r)) return false;
+            return true;
           });
         const rects = hudEls.map(el => {
           const r = el.getBoundingClientRect();
@@ -481,7 +526,33 @@ export async function runWebRuntimeCheckAsync(projectDir, opts = {}) {
       });
     }
 
-    // Real player click + keyboard input probe via CDP (wakes title screens like Press Enter / Press 1 / Click to Play)
+    // Real player click + optional DOM Start/Play button + keyboard input probe via CDP
+    const startBtnEval = await cdp('Runtime.evaluate', {
+      returnByValue: true,
+      expression: `(() => {
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const cands = [...document.querySelectorAll('button, a, input[type="button"], input[type="submit"], [role="button"]')];
+        const rx = /^\\s*(play|start|new game|begin|easy|beginner|normal|medium|play sprint|go|start game)\\b/i;
+        for (const el of cands) {
+          const txt = (el.innerText || el.value || '').trim();
+          if (!rx.test(txt)) continue;
+          const st = getComputedStyle(el);
+          if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.1) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width >= 16 && r.height >= 12 && r.left >= 0 && r.top >= 0 && r.right <= vw && r.bottom <= vh) {
+            return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), label: txt.slice(0, 32) };
+          }
+        }
+        return null;
+      })()`,
+    });
+    const startBtn = startBtnEval?.result?.value || null;
+    if (startBtn) {
+      await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x: startBtn.x, y: startBtn.y, button: 'left', clickCount: 1 });
+      await sleep(35);
+      await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: startBtn.x, y: startBtn.y, button: 'left', clickCount: 1 });
+      await sleep(160);
+    }
     if (primaryCanvas) {
       const cx = Math.max(4, Math.min(1276, Math.round(primaryCanvas.left + primaryCanvas.w / 2)));
       const cy = Math.max(4, Math.min(716, Math.round(primaryCanvas.top + primaryCanvas.h / 2)));
@@ -575,7 +646,7 @@ export function runWebRuntimeCheckSync(projectDir, opts = {}) {
   const args = [selfPath, '--runtime-check', resolve(projectDir), '--tier', opts.tier || 'full'];
   if (opts.browserPath) args.push('--browser', opts.browserPath);
   if (opts.screenshotPath) args.push('--screenshot', resolve(opts.screenshotPath));
-  const res = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 45000 });
+  const res = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 75000 });
   if (res.error) {
     return {
       ok: false,

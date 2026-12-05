@@ -1,0 +1,5 @@
+config_version=5
+
+[application]
+config/name="Dangling UID Main Scene"
+run/main_scene="uid://missing_uid_99999"

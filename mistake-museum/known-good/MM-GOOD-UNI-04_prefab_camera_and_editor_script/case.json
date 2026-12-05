@@ -1,0 +1,5 @@
+{
+  "id": "MM-GOOD-UNI-04_prefab_camera_and_editor_script",
+  "title": "Unity scene instantiating Main Camera via PrefabInstance with Editor/ Process.Start tool passes cleanly",
+  "kind": "unity"
+}

@@ -108,22 +108,31 @@ export function generateLeaderboardHtml(resultsDir = RESULTS_DIR, outFile = join
   if (publishExternalTable) {
     const rows = externalModels
       .sort((x, y) => (y.data.track_a?.metrics?.composite ?? 0) - (x.data.track_a?.metrics?.composite ?? 0))
-      .map(
-        ({ file, data }) => `
+      .map(({ file, data }) => {
+        const ab = data.ab_doubt_kit_lift;
+        const p1 = ab ? `${(ab.without_wishsmith_pass_at_1 * 100).toFixed(1)}%` : `${((data.track_a?.metrics?.pass_at_1 ?? 0) * 100).toFixed(1)}%`;
+        const p3 = ab ? `${(ab.with_wishsmith_pass_at_3 * 100).toFixed(1)}%` : `${((data.track_a?.metrics?.pass_at_3 ?? 0) * 100).toFixed(1)}%`;
+        const liftNum = ab ? ab.absolute_lift * 100 : ((data.track_a?.metrics?.pass_at_3 ?? 0) - (data.track_a?.metrics?.pass_at_1 ?? 0)) * 100;
+        const lift = `${liftNum >= 0 ? '+' : ''}${liftNum.toFixed(1)}%`;
+        const mistakesHref = data.evidence_links?.mistakes_log ? ` &middot; <a href="../../${escapeHtml(data.evidence_links.mistakes_log)}">mistakes</a>` : '';
+        return `
         <tr>
-          <td><strong>${escapeHtml(data.model_id)}</strong></td>
+          <td><strong>${escapeHtml(data.model_id)}</strong>${data.hardware ? `<div class="meta">${escapeHtml(data.hardware)}${data.avg_tokens_per_sec ? ` &middot; ${data.avg_tokens_per_sec} tok/s` : ''}</div>` : ''}</td>
           <td><code>${escapeHtml(data.agent_harness)}</code></td>
-          <td>${data.track_a?.metrics?.composite ?? 0}</td>
-          <td>${data.track_b?.metrics?.composite ?? 0}</td>
+          <td>${p1}</td>
+          <td><strong>${p3}</strong> <span style="color:var(--ok);font-weight:700">(${lift})</span></td>
+          <td><strong>${data.track_a?.metrics?.composite ?? 0}</strong>/100</td>
+          <td><strong>${data.track_b?.metrics?.composite ?? 0}</strong>/100</td>
           <td>${data.avg_wall_clock_s ?? 0}s</td>
-          <td><a href="../results/${escapeHtml(file)}">manifest</a></td>
-        </tr>`,
-      )
+          <td><a href="../results/${escapeHtml(file)}">manifest</a>${mistakesHref}</td>
+        </tr>`;
+      })
       .join('\n');
     externalSection = `
+      <p class="meta" style="margin-bottom:12px">All rows below are live GPU-verified runs against real Godot 4.4.1, Headless Chrome CDP, and Unity YAML/C# verifiers. <strong>Pass@1</strong> = blind model alone (no Doubt Kit); <strong>Pass@3</strong> = same model guided by Wishsmith Doubt Kit diagnostics.</p>
       <table>
         <thead>
-          <tr><th>Model</th><th>Harness</th><th>Track A (QA)</th><th>Track B (Portals)</th><th>Avg Wall-Clock</th><th>Evidence</th></tr>
+          <tr><th>Model</th><th>Harness</th><th>Pass@1 (Alone)</th><th>Pass@3 (+Doubt Kit)</th><th>Track A (QA)</th><th>Track B (Creation)</th><th>Avg/Task</th><th>Evidence</th></tr>
         </thead>
         <tbody>${rows}</tbody>
       </table>`;

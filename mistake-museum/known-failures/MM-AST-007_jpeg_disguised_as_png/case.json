@@ -1,0 +1,7 @@
+{
+  "id": "MM-AST-007_jpeg_disguised_as_png",
+  "title": "JPEG bytes saved with .png filename extension caught by universal PNG magic header check (FC-TEX-01)",
+  "kind": "unity",
+  "expectedCode": "FC-TEX-01",
+  "autoFixable": false
+}

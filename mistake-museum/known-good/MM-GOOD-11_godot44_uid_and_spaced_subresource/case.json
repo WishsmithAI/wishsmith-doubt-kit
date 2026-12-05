@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-11_godot44_uid_and_spaced_subresource",
+  "title": "Godot 4.4 uid:// main_scene and Godot 4.0-4.2 spaced SubResource( \"id\" ) syntax pass cleanly",
+  "kind": "project",
+  "requiresGodot": false
+}

@@ -2,11 +2,11 @@
 
 > Auto-generated from live regression cases in `mistake-museum/`. Open `CATALOG.html` in any browser for interactive offline search and filtering.
 
-- **Total Live Checks Cataloged:** **132**
-- **Known Failure Traps:** 94 (23 deterministic auto-fixable)
-- **Known-Good False-Positive Guards:** 19
+- **Total Live Checks Cataloged:** **138**
+- **Known Failure Traps:** 96 (23 deterministic auto-fixable)
+- **Known-Good False-Positive Guards:** 23
 - **Live Auto-Fix & End-to-End Proofs:** 19
-- **Engines Covered:** Godot 4 (65) · HTML5 / WebGL (37) · Unity Offline (18) · GLB Pantry (7) · Recipe Schema (5)
+- **Engines Covered:** Godot 4 (67) · HTML5 / WebGL (38) · Unity Offline (21) · GLB Pantry (7) · Recipe Schema (5)
 
 ## Known Failure Traps
 
@@ -68,11 +68,13 @@
 | `MM-054_pitch_black_unlit_scene` | Godot 4 | `FC-VIS-BLOWOUT` | visual | No | Pitch-black scene with zero ambient or directional lighting triggers FC-VIS-BLOWOUT dark screen check |
 | `MM-055_external_analytics_in_kids_portal` | HTML5 / WebGL | `FC-PRIV-01` | static | No | Kids portal script referencing google-analytics telemetry triggers COPPA gate (FC-PRIV-01) |
 | `MM-056_bridge_kit_invalid_material` | Recipe Schema | `RC-KIT-01` | static | No | wishsmith.recipe/2 bridge_engineer span references unknown material ID |
+| `MM-057_dangling_uid_main_scene` | Godot 4 | `FC-RES-01` | static | No | Godot 4.4 run/main_scene references nonexistent uid:// target (FC-RES-01) |
 | `MM-AST-001_godot_corrupt_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains corrupt PNG texture triggering FC-TEX-01 |
 | `MM-AST-002_godot_oversized_8k_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains oversized 8192x8192 PNG texture triggering FC-TEX-01 |
 | `MM-AST-003_godot_corrupt_wav` | Godot 4 | `FC-AUDIO-01` | static | No | Godot 4 project contains corrupt WAV audio triggering FC-AUDIO-01 |
 | `MM-AST-004_unity_corrupt_png` | Unity (Offline) | `FC-TEX-01` | static | No | Unity project contains corrupt PNG texture triggering FC-TEX-01 |
 | `MM-AST-005_unity_corrupt_wav` | Unity (Offline) | `FC-AUDIO-01` | static | No | Unity project contains corrupt WAV audio triggering FC-AUDIO-01 |
+| `MM-AST-007_jpeg_disguised_as_png` | Unity (Offline) | `FC-TEX-01` | static | No | JPEG bytes saved with .png filename extension caught by universal PNG magic header check (FC-TEX-01) |
 | `MM-UNI-001_missing_mono_script_guid` | Unity (Offline) | `FC-UNI-GUID-01` | static | No | Unity scene MonoBehaviour referencing nonexistent .meta GUID triggers FC-UNI-GUID-01 |
 | `MM-UNI-002_zero_local_scale` | Unity (Offline) | `FC-UNI-SCALE-01` | static | Yes | Unity Transform with m_LocalScale {x: 0, y: 1, z: 1} triggers FC-UNI-SCALE-01 |
 | `MM-UNI-003_negative_local_scale` | Unity (Offline) | `FC-UNI-SCALE-01` | static | Yes | Unity Transform with negative scale determinant {x: -1, y: 1, z: 1} triggers FC-UNI-SCALE-01 |
@@ -121,15 +123,19 @@
 | `MM-GOOD-08_clean_gl_compat_shader` | Godot 4 | godot-rt | Valid gl_compatibility water spatial shader passes static and runtime checks with 0 false positives |
 | `MM-GOOD-09_custom_bespoke_glb_pantry` | GLB Pantry | static | Bespoke creator starlight_obelisk.glb passes strict CC0 GLB pantry audit with 0 findings |
 | `MM-GOOD-10_clean_hud_layout_visual` | Godot 4 | godot-rt | Well-lit colorful 3D scene with non-overlapping anchored HUD passes full visual sanity & HUD Rect2 audit |
+| `MM-GOOD-11_godot44_uid_and_spaced_subresource` | Godot 4 | static | Godot 4.4 uid:// main_scene and Godot 4.0-4.2 spaced SubResource( "id" ) syntax pass cleanly |
 | `MM-GOOD-GLB-01_auto_detected_pantry` | GLB Pantry | static | Universal GLB asset pack with grounded CC0 sculpture passes pantry gate with 0 findings |
 | `MM-GOOD-UNI-01_clean_unity_3d_scene` | Unity (Offline) | static | Clean Unity 3D scene with valid .meta GUID, Camera above ground, convex Rigidbody, and modern C# passes with 0 findings |
 | `MM-GOOD-UNI-02_kinematic_nonconvex_mesh` | Unity (Offline) | static | Unity kinematic Rigidbody (m_IsKinematic: 1) with non-convex MeshCollider is valid and produces 0 false positives |
+| `MM-GOOD-UNI-03_package_guids_and_2d_ortho` | Unity (Offline) | static | Unity 2D scene with official UGUI/TMP/ProBuilder package GUIDs, orthographic camera at y=-0.5, and flipped 2D SpriteRenderer passes cleanly |
+| `MM-GOOD-UNI-04_prefab_camera_and_editor_script` | Unity (Offline) | static | Unity scene instantiating Main Camera via PrefabInstance with Editor/ Process.Start tool passes cleanly |
 | `MM-GOOD-WEB-01_canvas2d_interactive` | HTML5 / WebGL | browser | Interactive HTML5 Canvas2D game responding cleanly to live CDP keyboard input passes with 0 findings |
 | `MM-GOOD-WEB-02_static_title_screen` | HTML5 / WebGL | browser | Static HTML5 title screen flagged data-wishsmith-static="true" passes live CDP check with 0 false positives |
 | `MM-GOOD-WEB-03_white_margin_centered_canvas` | HTML5 / WebGL | browser | Centered 600x400 HTML5 canvas on default white #FFFFFF page body (guards white-margin blowout) |
 | `MM-GOOD-WEB-04_retro_monochrome_canvas` | HTML5 / WebGL | browser | High-contrast dark-on-white monochrome arcade canvas (guards Chrome Dino style false positive) |
 | `MM-GOOD-WEB-05_multipage_entry_and_sprite_strip` | HTML5 / WebGL | browser | Multi-page index.html hub linking to play.html + 2441x130 horizontal 2D sprite strip PNG |
 | `MM-GOOD-WEB-06_vendored_min_js_warn_only` | HTML5 / WebGL | static | Non-kid-safe HTML5 game with vendor/helper.min.js using new Function passes with warn only |
+| `MM-GOOD-WEB-07_alt_html_protocol_relative_drawer` | HTML5 / WebGL | browser | HTML5 game with non-index root game.html, protocol-relative external CSS, offscreen slide-in menu drawer, and DOM Play button passes live Chrome CDP |
 
 ## Live Auto-Fix & End-to-End Proofs (`run_museum.mjs`)
 
