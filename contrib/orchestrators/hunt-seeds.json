@@ -1,0 +1,77 @@
+{
+  "schema": "wishsmith.hunt_seeds/1",
+  "description": "Curated permissive-licensed open-source games across Godot 4, HTML5/Canvas/WebGL, and Unity for automated Mistake Museum hunting & zero-false-positive calibration.",
+  "repos": [
+    {
+      "id": "godot_kenney_platformer",
+      "engine": "godot4",
+      "url": "https://github.com/KenneyNL/Starter-Kit-3D-Platformer.git",
+      "license": "CC0-1.0",
+      "note": "Kenney official Godot 4 3D Platformer starter kit"
+    },
+    {
+      "id": "godot_kenney_city_builder",
+      "engine": "godot4",
+      "url": "https://github.com/KenneyNL/Starter-Kit-City-Builder.git",
+      "license": "CC0-1.0",
+      "note": "Kenney official Godot 4 City Builder starter kit"
+    },
+    {
+      "id": "godot_kenney_fps",
+      "engine": "godot4",
+      "url": "https://github.com/KenneyNL/Starter-Kit-FPS.git",
+      "license": "CC0-1.0",
+      "note": "Kenney official Godot 4 First-Person Shooter starter kit"
+    },
+    {
+      "id": "web_hextris",
+      "engine": "web_game",
+      "url": "https://github.com/Hextris/hextris.git",
+      "license": "GPL-3.0",
+      "note": "Popular Canvas 2D hexagonal arcade puzzle game"
+    },
+    {
+      "id": "web_trex_runner",
+      "engine": "web_game",
+      "url": "https://github.com/wayou/t-rex-runner.git",
+      "license": "BSD-3-Clause",
+      "note": "Monochrome HTML5 Canvas dino runner with horizontal sprite strips"
+    },
+    {
+      "id": "web_js_racer",
+      "engine": "web_game",
+      "url": "https://github.com/jakesgordon/javascript-racer.git",
+      "license": "MIT",
+      "note": "Pseudo-3D HTML5 Canvas OutRun racer with multi-page index hub"
+    },
+    {
+      "id": "web_js_pong",
+      "engine": "web_game",
+      "url": "https://github.com/jakesgordon/javascript-pong.git",
+      "license": "MIT",
+      "note": "Retro black-background Canvas Pong requiring title-screen wakeup"
+    },
+    {
+      "id": "web_js_breakout",
+      "engine": "web_game",
+      "url": "https://github.com/jakesgordon/javascript-breakout.git",
+      "license": "MIT",
+      "note": "HTML5 Canvas Breakout arcade clone"
+    },
+    {
+      "id": "web_js_tetris",
+      "engine": "web_game",
+      "url": "https://github.com/jakesgordon/javascript-tetris.git",
+      "license": "MIT",
+      "note": "Multi-canvas HTML5 Tetris on white background"
+    },
+    {
+      "id": "unity_microgame_rollaball",
+      "engine": "unity_static",
+      "url": "https://github.com/UnityTechnologies/Unity-Technologies-networking-demos.git",
+      "license": "MIT",
+      "optional": true,
+      "note": "Official Unity Technologies sample repository (static YAML/meta/C# audit)"
+    }
+  ]
+}

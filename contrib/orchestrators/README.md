@@ -1,65 +1,65 @@
-# Optional Distributed & Continuous QA Orchestrators (`contrib/orchestrators/`)
+# Optional Cloud, Colab CLI & Distributed QA Orchestrators (`contrib/orchestrators/`)
 
-The core **Wishsmith AI Doubt Kit** runs 100% locally on a single machine (Node 18+ and Godot 4.4.1) and inside free GitHub Actions CI (`xvfb-run` + `Mesa llvmpipe`).
+The core **Wishsmith AI Doubt Kit** runs 100% locally (Node 22+ and Godot 4.4.1) and inside free GitHub Actions CI (`xvfb-run` + `Mesa llvmpipe` + Chrome CDP).
 
-This `contrib/` folder holds optional multi-machine and cloud-notebook runners for maintainers who want 24/7 continuous QA batches or automated Mistake Museum expansion — without bloating the zero-dependency core pipeline.
+This `contrib/` folder adds turnkey **Google Colab CLI**, **Google Colab MCP**, **Colab Notebook**, **Tailscale SSH**, and **Drive QA** runners for continuous Mistake Museum expansion (`wishsmith hunt`) without adding a single runtime dependency to the core CLI.
 
 ---
 
-## 1. Google Colab Continuous QA & Mistake Museum Runner (Zero GPU Fees)
+## 1. Official Google Colab CLI Headless Runner (`colab_hunt_job.py`) — Zero Browser Loop!
 
-You can run Godot `4.4.1-stable` headless + Mesa `llvmpipe` visual contact-sheet verification directly on any free or Pro Linux Google Colab machine:
+Google's official Apache-2.0 CLI ([`googlecolab/google-colab-cli`](https://github.com/googlecolab/google-colab-cli)) provisions remote Colab VMs using your Colab Compute Units, runs ephemeral scripts (`colab run`), and tears the VM down automatically when done (adhering strictly to Google Colab ToS).
 
+> **Windows Note:** `google-colab-cli` officially targets Linux/macOS (native Windows Python hits a `termios` import error). On Windows, run it seamlessly inside **WSL2 Ubuntu**!
+
+### One-Time Setup (Inside WSL2 Ubuntu, macOS, or Linux)
 ```bash
-# Cell 1: Install Xvfb, Mesa llvmpipe software OpenGL 3, Node 20, and official Godot 4.4.1 Linux
-!sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 unzip
-!curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip"
-!unzip -q -o /tmp/godot.zip -d /opt/godot && chmod +x /opt/godot/Godot_v4.4.1-stable_linux.x86_64
-!node -v
+# 1. Install official Google Colab CLI via uv
+uv tool install google-colab-cli
+
+# 2. Sign in once via official Google OAuth2 (refresh token stored in OS keyring)
+colab --auth=oauth2 sessions
 ```
 
+### Run an Ephemeral Multi-Engine Museum Hunt on Colab (1 Command!)
 ```bash
-# Cell 2: Clone wishsmith-doubt-kit and run the full visual Mistake Museum + MCP self-test
-!git clone https://github.com/WishsmithAI/wishsmith-doubt-kit.git /content/wishsmith-doubt-kit
-%cd /content/wishsmith-doubt-kit
-!export GODOT=/opt/godot/Godot_v4.4.1-stable_linux.x86_64 && \
-  node ./bin/wishsmith-mcp.mjs --self-test && \
-  xvfb-run --auto-servernum --server-args="-screen 0 1280x720x24" \
-    env GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 \
-    node ./bin/wishsmith.mjs museum-test --godot "$GODOT" --visual
-```
-
-```bash
-# Cell 3: Scan any external open-source Godot 4 repo to discover new Mistake Museum edge cases
-!git clone --depth 1 https://github.com/godotengine/godot-demo-projects.git /tmp/godot-demos
-!export GODOT=/opt/godot/Godot_v4.4.1-stable_linux.x86_64 && \
-  node ./bin/wishsmith.mjs check /tmp/godot-demos/3d/platformer --tier full --godot "$GODOT" --json > /tmp/audit_platformer.json && \
-  head -n 40 /tmp/audit_platformer.json
-```
-
-When a scan uncovers a real unhandled Godot 4 failure pattern, isolate a minimal `<= 100 KB` reproducer and record it permanently with:
-
-```bash
-node ./bin/wishsmith.mjs museum-record \
-  --id MM-017_short_slug \
-  --title "Plain description of the failure" \
-  --code FC-RT-SUNK \
-  --fixture /tmp/minimal_repro \
-  --auto-fixable true
+# Spins up a remote Colab VM, runs 132-check visual Museum + real-world OSS game hunt, streams report, and tears down cleanly:
+colab run contrib/orchestrators/colab_hunt_job.py
 ```
 
 ---
 
-## 2. Tailscale SSH Multi-Laptop Runner (`tailscale-runner.py`)
-Copy `workers.example.json` to `workers.json`, add your Tailscale hostnames, and run:
-```bash
-python3 contrib/orchestrators/tailscale-runner.py --self-test
-python3 contrib/orchestrators/tailscale-runner.py --workers contrib/orchestrators/workers.json
+## 2. Official Google Colab MCP Server (`googlecolab/colab-mcp`)
+
+Want your AI coding agent (Antigravity, Claude Code, Cursor, Gemini CLI) to drive Colab notebooks directly? Configure Google's official [`googlecolab/colab-mcp`](https://github.com/googlecolab/colab-mcp) (requires `uv`, works natively on Windows/macOS/Linux with a Chrome Colab tab):
+
+```json
+{
+  "mcpServers": {
+    "colab-mcp": {
+      "command": "uvx",
+      "args": ["git+https://github.com/googlecolab/colab-mcp"],
+      "timeout": 30000
+    }
+  }
+}
 ```
 
-## 3. Synced Drive QA Batch Watcher (`drive-qa-watcher.py`)
-Monitors a locally synced folder for incoming recipe QA drops:
-```bash
-python3 contrib/orchestrators/drive-qa-watcher.py --self-test
-python3 contrib/orchestrators/drive-qa-watcher.py --watch-dir ~/SyncedDrive/QA_Drops
+---
+
+## 3. Turnkey Interactive Colab Notebook (`wishsmith_colab_lab.ipynb`)
+
+Open directly in Google Colab:
+```text
+https://colab.research.google.com/github/WishsmithAI/wishsmith-doubt-kit/blob/main/contrib/orchestrators/wishsmith_colab_lab.ipynb
 ```
+Installs Node 22, Godot 4.4.1 Linux, `xvfb` + `llvmpipe`, and Chromium, then runs:
+1. Full **132-check Visual Mistake Museum** + **8-mutation Chaos Suite** + **15-gate Release Audit**
+2. **`wishsmith hunt`** against curated open-source Godot 4, HTML5/WebGL, and Unity repos ([`hunt-seeds.json`](./hunt-seeds.json))
+3. Compiles all 6 recipes to instant HTML5 Web builds + offline Diagnostic Studio reports + bundles `hunt-studio.html` & `CATALOG.html` for download
+
+---
+
+## 4. Tailscale SSH & Synced Drive QA Watchers
+- **Tailscale SSH Multi-Laptop Runner:** `python3 contrib/orchestrators/tailscale-runner.py --self-test`
+- **Synced Drive QA Batch Watcher:** `python3 contrib/orchestrators/drive-qa-watcher.py --self-test`

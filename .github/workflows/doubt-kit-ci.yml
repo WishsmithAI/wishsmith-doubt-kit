@@ -39,6 +39,7 @@ jobs:
         run: |
           python3 contrib/orchestrators/tailscale-runner.py --self-test
           python3 contrib/orchestrators/drive-qa-watcher.py --self-test
+          python3 contrib/orchestrators/colab_hunt_job.py --self-test
 
       - name: Verify CC0 GLB Pantry Ingest Gate
         run: npm run pantry:check

@@ -1,0 +1,67 @@
+name: Weekly Mistake Museum Hunter
+
+on:
+  schedule:
+    # Automated weekly OSS game hunt (Mondays 09:00 UTC)
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: "Engine filter (all, godot4, web, unity)"
+        required: false
+        default: "all"
+      limit:
+        description: "Max open-source repos to scan"
+        required: false
+        default: "9"
+
+permissions:
+  contents: read
+
+jobs:
+  museum-hunt:
+    name: Hunt Real Open-Source Games for False Positives & New Bug Classes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cache & Install Godot 4.4.1 Linux Binary
+        id: godot
+        uses: actions/cache@v4
+        with:
+          path: .godot-ci-bin
+          key: godot-4.4.1-stable-linux-x86_64
+
+      - name: Download Godot 4.4.1 if Cache Missed
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p .godot-ci-bin
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d .godot-ci-bin
+          chmod +x .godot-ci-bin/Godot_v4.4.1-stable_linux.x86_64
+
+      - name: Run Multi-Engine Wishsmith Museum Hunter
+        env:
+          GODOT: ${{ github.workspace }}/.godot-ci-bin/Godot_v4.4.1-stable_linux.x86_64
+          HUNT_ENGINE: ${{ github.event.inputs.engine || 'all' }}
+          HUNT_LIMIT: ${{ github.event.inputs.limit || '9' }}
+        run: |
+          node ./bin/wishsmith.mjs hunt \
+            --engine "$HUNT_ENGINE" \
+            --limit "$HUNT_LIMIT" \
+            --tier full \
+            --godot "$GODOT" \
+            --out ./hunt-out
+          cat ./hunt-out/hunt-summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Offline HTML Hunt Studio & Triage JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wishsmith-museum-hunt-report
+          path: hunt-out/
+          retention-days: 30

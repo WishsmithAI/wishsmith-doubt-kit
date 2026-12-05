@@ -21,6 +21,7 @@ Commands:
   museum-test [--godot <path>] [--visual] [--json]
   museum-catalog [--json]
   museum-record --id <MM-xxx> --title <text> --code <FC-xxx> --fixture <dir> [--auto-fixable true|false]
+  hunt [--engine all|godot4|web|unity] [--tier fast|full] [--limit <N>] [--repo <url>] [--local-dir <dir>] [--out <dir>] [--json]
   pantry-check [pantry-dir] [--json]
   wishbench [--godot <path>] [--visual] [--model <id>] [--harness <name>] [--json]
   chaos-test [--godot <path>]
@@ -75,6 +76,9 @@ switch (cmd) {
     break;
   case 'museum-record':
     forward('mistake-museum/run_museum.mjs', ['--record', ...rest]);
+    break;
+  case 'hunt':
+    forward('pipeline/museum-hunter.mjs', rest);
     break;
   case 'pantry-check':
     forward('doubt-kit/float-check/checks/pantry_cli.mjs', rest);
