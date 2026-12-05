@@ -1,0 +1,8 @@
+{
+  "id": "MM-002_sunk_camera_underground",
+  "title": "Camera3D placed underground below ground_y",
+  "kind": "project",
+  "expectedCode": "FC-CAM-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

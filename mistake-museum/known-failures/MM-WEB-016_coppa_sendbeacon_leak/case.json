@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-016_coppa_sendbeacon_leak",
+  "title": "Kid-safe HTML5 game calls navigator.sendBeacon() telemetry leak",
+  "kind": "web",
+  "expectedCode": "FC-PRIV-01",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

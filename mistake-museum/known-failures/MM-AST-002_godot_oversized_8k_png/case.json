@@ -1,0 +1,8 @@
+{
+  "id": "MM-AST-002_godot_oversized_8k_png",
+  "title": "Godot 4 project contains oversized 8192x8192 PNG texture triggering FC-TEX-01",
+  "kind": "project",
+  "expectedCode": "FC-TEX-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

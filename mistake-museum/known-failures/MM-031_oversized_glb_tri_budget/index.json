@@ -1,0 +1,12 @@
+{
+  "schema": "wishsmith.pantry/1",
+  "assets": [
+    {
+      "id": "ws:test.heavy_mesh@1.0.0",
+      "file": "models/heavy.glb",
+      "license": "CC0-1.0",
+      "pivot_y_offset": 0,
+      "allow_float": false
+    }
+  ]
+}

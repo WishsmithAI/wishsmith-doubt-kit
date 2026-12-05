@@ -1,0 +1,9 @@
+{
+  "id": "MM-026_clipped_hud_button",
+  "title": "Visible HUD Button extends past 1280px right viewport edge triggering FC-RT-HUD-CLIP",
+  "kind": "project",
+  "expectedCode": "FC-RT-HUD-CLIP",
+  "autoFixable": false,
+  "requiresGodot": true,
+  "requiresVisual": true
+}

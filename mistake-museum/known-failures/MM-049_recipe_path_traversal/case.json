@@ -1,0 +1,8 @@
+{
+  "id": "MM-049_recipe_path_traversal",
+  "title": "Recipe custom_assets path containing ../ parent traversal triggers RC-NC-01",
+  "kind": "recipe",
+  "expectedCode": "RC-NC-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

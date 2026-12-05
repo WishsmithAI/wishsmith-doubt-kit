@@ -1,0 +1,8 @@
+{
+  "id": "MM-016_jolt_area_static_mismatch",
+  "title": "Jolt Physics active with Area3D overlapping StaticBody3D while areas_detect_static_bodies is off (FC-JOLT-01)",
+  "kind": "project",
+  "expectedCode": "FC-JOLT-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

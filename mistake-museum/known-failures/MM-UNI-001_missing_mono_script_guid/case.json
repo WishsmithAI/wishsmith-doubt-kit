@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-001_missing_mono_script_guid",
+  "title": "Unity scene MonoBehaviour referencing nonexistent .meta GUID triggers FC-UNI-GUID-01",
+  "kind": "unity",
+  "expectedCode": "FC-UNI-GUID-01",
+  "autoFixable": false
+}

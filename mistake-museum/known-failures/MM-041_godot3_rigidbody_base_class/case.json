@@ -1,0 +1,8 @@
+{
+  "id": "MM-041_godot3_rigidbody_base_class",
+  "title": "Godot 3 extends RigidBody base class instead of RigidBody3D triggers FC-GD-01",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

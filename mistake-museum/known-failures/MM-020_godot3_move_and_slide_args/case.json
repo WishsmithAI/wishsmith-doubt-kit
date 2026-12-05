@@ -1,0 +1,8 @@
+{
+  "id": "MM-020_godot3_move_and_slide_args",
+  "title": "Godot 3 move_and_slide(velocity, Vector3.UP) two-argument call triggers FC-GD-01",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

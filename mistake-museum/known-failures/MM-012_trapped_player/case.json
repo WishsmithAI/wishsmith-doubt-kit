@@ -1,0 +1,8 @@
+{
+  "id": "MM-012_trapped_player",
+  "title": "CharacterBody3D boxed inside tight walls at spawn triggers FC-RT-STUCK under real input bot",
+  "kind": "project",
+  "expectedCode": "FC-RT-STUCK",
+  "autoFixable": false,
+  "requiresGodot": true
+}

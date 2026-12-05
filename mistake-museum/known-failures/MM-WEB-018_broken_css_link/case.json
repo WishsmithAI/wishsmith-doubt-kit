@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-018_broken_css_link",
+  "title": "HTML5 index.html links to missing local stylesheet missing.css",
+  "kind": "web",
+  "expectedCode": "FC-RES-01",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

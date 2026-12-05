@@ -1,0 +1,65 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/trapped_hero.gd" id="1_trap"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(20, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hero"]
+radius = 0.35
+height = 1.6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ns"]
+size = Vector3(1.6, 2.5, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ew"]
+size = Vector3(0.2, 2.5, 1.6)
+
+[node name="Main" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 2.5, 6)
+
+[node name="GroundBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundBody"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="GroundMesh" type="MeshInstance3D" parent="GroundBody"]
+mesh = SubResource("PlaneMesh_floor")
+metadata/ground_surface = true
+
+[node name="CageNorth" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.25, -0.52)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CageNorth"]
+shape = SubResource("BoxShape3D_wall_ns")
+
+[node name="CageSouth" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.25, 0.52)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CageSouth"]
+shape = SubResource("BoxShape3D_wall_ns")
+
+[node name="CageWest" type="StaticBody3D" parent="."]
+position = Vector3(-0.52, 1.25, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CageWest"]
+shape = SubResource("BoxShape3D_wall_ew")
+
+[node name="CageEast" type="StaticBody3D" parent="."]
+position = Vector3(0.52, 1.25, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CageEast"]
+shape = SubResource("BoxShape3D_wall_ew")
+
+[node name="Player" type="CharacterBody3D" parent="."]
+script = ExtResource("1_trap")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_hero")

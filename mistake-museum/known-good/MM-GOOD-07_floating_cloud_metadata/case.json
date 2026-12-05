@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-07_floating_cloud_metadata",
+  "title": "Decorative sky cloud high at y=12 tagged allow_float=true passes with 0 false positives",
+  "kind": "project",
+  "requiresGodot": true
+}

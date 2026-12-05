@@ -1,0 +1,8 @@
+{
+  "id": "MM-023_null_node_runtime_crash",
+  "title": "Dereferencing missing child node in _ready throws runtime SCRIPT ERROR (FC-RT-ERR)",
+  "kind": "project",
+  "expectedCode": "FC-RT-ERR",
+  "autoFixable": false,
+  "requiresGodot": true
+}

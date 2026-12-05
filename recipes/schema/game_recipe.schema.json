@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wishsmithai.ai/schemas/game_recipe.schema.json",
+  "title": "Wishsmith AI Master Game Recipe",
+  "description": "Data-only structured game recipe schema for autonomous Godot 4.4.1 compilation and Doubt Kit verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "game",
+    "chars",
+    "anims",
+    "arc",
+    "rooms",
+    "towns",
+    "export_target"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "wishsmith.recipe/1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,63}$"
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "genre_style", "seed", "rating", "calm_default", "curriculum"],
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "genre_style": { "enum": ["voxel_builder", "creature_collector", "cozy_village"] },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+        "rating": { "enum": ["kids_5", "kids_7", "family_10"] },
+        "calm_default": { "type": "boolean" },
+        "curriculum": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["subject", "grade_band", "learning_goals", "stations"],
+          "properties": {
+            "subject": { "type": "string", "minLength": 2, "maxLength": 64 },
+            "grade_band": { "type": "string", "minLength": 1, "maxLength": 32 },
+            "learning_goals": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "items": { "type": "string", "minLength": 3, "maxLength": 160 }
+            },
+            "stations": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "title", "prompt", "choices", "answer_index", "explanation", "at", "color"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+                  "title": { "type": "string", "minLength": 2, "maxLength": 64 },
+                  "prompt": { "type": "string", "minLength": 5, "maxLength": 200 },
+                  "choices": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+                  },
+                  "answer_index": { "type": "integer", "minimum": 0, "maximum": 2 },
+                  "explanation": { "type": "string", "minLength": 4, "maxLength": 200 },
+                  "at": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": { "type": "number" }
+                  },
+                  "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chars": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "role", "palette", "height_m", "speed_mps", "spawn", "grounded", "dialog_lines"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+          "name": { "type": "string", "minLength": 2, "maxLength": 48 },
+          "role": { "enum": ["player", "mentor", "companion", "villager", "creature"] },
+          "palette": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["primary", "secondary", "accent"],
+            "properties": {
+              "primary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+              "secondary": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+              "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+            }
+          },
+          "height_m": { "type": "number", "minimum": 0.4, "maximum": 3.0 },
+          "speed_mps": { "type": "number", "minimum": 1.0, "maximum": 12.0 },
+          "spawn": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": { "type": "number" }
+          },
+          "grounded": { "type": "boolean" },
+          "dialog_lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": { "type": "string", "minLength": 2, "maxLength": 160 }
+          }
+        }
+      }
+    },
+    "anims": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "target_char_id", "kind", "fps", "amplitude_m", "loop"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+          "target_char_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+          "kind": { "enum": ["idle_bob", "walk_swing", "hop", "wave", "celebrate"] },
+          "fps": { "type": "integer", "minimum": 12, "maximum": 60 },
+          "amplitude_m": { "type": "number", "minimum": 0.01, "maximum": 0.5 },
+          "loop": { "type": "boolean" }
+        }
+      }
+    },
+    "arc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "opening_prompt", "acts", "ending_celebration"],
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "opening_prompt": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "acts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "objective_kind", "target_count", "station_ids", "reward_badge", "completion_text"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+              "title": { "type": "string", "minLength": 3, "maxLength": 80 },
+              "objective_kind": { "enum": ["complete_stations", "collect_clues", "build_blocks"] },
+              "target_count": { "type": "integer", "minimum": 1, "maximum": 16 },
+              "station_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string" }
+              },
+              "reward_badge": { "type": "string", "minLength": 2, "maxLength": 48 },
+              "completion_text": { "type": "string", "minLength": 4, "maxLength": 160 }
+            }
+          }
+        },
+        "ending_celebration": { "type": "string", "minLength": 5, "maxLength": 200 }
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "size_m", "floor_y", "wall_color", "floor_color", "entry_spawn", "props"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+          "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "size_m": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": { "type": "number", "exclusiveMinimum": 0 }
+          },
+          "floor_y": { "type": "number" },
+          "wall_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "floor_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "entry_spawn": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": { "type": "number" }
+          },
+          "props": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "kind", "at", "size_m", "color", "solid"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+                "kind": { "enum": ["desk", "bookshelf", "lamp", "rug", "crate", "workbench", "plant", "pedestal"] },
+                "at": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+                "size_m": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } },
+                "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+                "solid": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "towns": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "ground_y", "radius_m", "sky_top", "sky_horizon", "ground_color", "landmarks"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+          "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+          "ground_y": { "type": "number" },
+          "radius_m": { "type": "number", "minimum": 12, "maximum": 200 },
+          "sky_top": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "sky_horizon": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "ground_color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "landmarks": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 48,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "name", "kind", "at", "size_m", "color", "solid"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{1,47}$" },
+                "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+                "kind": { "enum": ["cottage", "arch", "quarry_block", "bridge_pad", "tall_grass", "pond", "lantern", "tree", "banner"] },
+                "at": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" } },
+                "size_m": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "exclusiveMinimum": 0 } },
+                "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+                "solid": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "export_target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine", "platforms", "renderer", "viewport", "headless_smoke_ticks", "output_dir"],
+      "properties": {
+        "engine": { "const": "godot-4.4.1" },
+        "platforms": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "enum": ["windows", "linux", "macos"] }
+        },
+        "renderer": { "enum": ["gl_compatibility", "forward_plus"] },
+        "viewport": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "integer", "minimum": 640, "maximum": 3840 }
+        },
+        "headless_smoke_ticks": { "type": "integer", "minimum": 5, "maximum": 600 },
+        "output_dir": { "type": "string", "minLength": 1, "maxLength": 120 }
+      }
+    }
+  }
+}

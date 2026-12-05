@@ -1,0 +1,8 @@
+{
+  "id": "MM-055_external_analytics_in_kids_portal",
+  "title": "Kids portal script referencing google-analytics telemetry triggers COPPA gate (FC-PRIV-01)",
+  "kind": "project",
+  "expectedCode": "FC-PRIV-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

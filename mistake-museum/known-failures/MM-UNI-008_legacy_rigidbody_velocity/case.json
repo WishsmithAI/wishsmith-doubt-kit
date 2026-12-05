@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-008_legacy_rigidbody_velocity",
+  "title": "Unity C# script using removed rigidbody.velocity property triggers FC-UNI-CS-01",
+  "kind": "unity",
+  "expectedCode": "FC-UNI-CS-01",
+  "autoFixable": false
+}

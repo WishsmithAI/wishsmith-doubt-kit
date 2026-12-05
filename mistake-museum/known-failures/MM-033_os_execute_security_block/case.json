@@ -1,0 +1,8 @@
+{
+  "id": "MM-033_os_execute_security_block",
+  "title": "Script calling OS.execute is blocked by static security check (FC-GD-02)",
+  "kind": "project",
+  "expectedCode": "FC-GD-02",
+  "autoFixable": false,
+  "requiresGodot": false
+}

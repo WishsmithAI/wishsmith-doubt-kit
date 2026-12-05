@@ -1,0 +1,162 @@
+{
+  "schema_version": "wishsmith.recipe/2",
+  "id": "lantern_keep_courtyard",
+  "game": {
+    "title": "Lantern Keep Courtyard",
+    "genre_style": "creature_collector",
+    "seed": 7712,
+    "rating": "family_10",
+    "calm_default": true,
+    "curriculum": {
+      "subject": "Indie Exploration Showcase: Bespoke Creator GLB Art Override",
+      "grade_band": "All Ages",
+      "learning_goals": [
+        "Demonstrate twilight fantasy palette and bespoke creator starlight_obelisk.glb art override",
+        "Attune three courtyard lantern spirits using Flame, Moon Dew, and Starlight Bell charms",
+        "Verify real-input navigation and indoor Sanctuary Room round-trip"
+      ],
+      "stations": [
+        {
+          "id": "st_keep_lore",
+          "title": "Starlight Obelisk Inscription",
+          "prompt": "Which charm resonates with the northern clockwork guardian?",
+          "choices": ["Starlight Bell", "Amber Flame", "Moon Dew"],
+          "answer_index": 0,
+          "explanation": "The Starlight Bell chimes in harmony with the Keep's clockwork gears!",
+          "at": [0, 0, -11],
+          "color": "#9B5DE5"
+        }
+      ]
+    }
+  },
+  "custom_assets": {
+    "quarry_block": "assets/custom/starlight_obelisk.glb"
+  },
+  "chars": [
+    {
+      "id": "ch_keeper",
+      "name": "Keeper Rowan",
+      "role": "player",
+      "palette": { "primary": "#5E548E", "secondary": "#FFD166", "accent": "#231942" },
+      "height_m": 1.65,
+      "speed_mps": 6.4,
+      "spawn": [0, 0, 4],
+      "grounded": true,
+      "dialog_lines": ["Time to rekindle the twilight lanterns!"]
+    },
+    {
+      "id": "ch_archivist",
+      "name": "Archivist Lyra",
+      "role": "mentor",
+      "palette": { "primary": "#9F86C0", "secondary": "#E0B1CB", "accent": "#231942" },
+      "height_m": 1.6,
+      "speed_mps": 3.0,
+      "spawn": [3.2, 0, 1.2],
+      "grounded": true,
+      "dialog_lines": ["Every amethyst obelisk here was swapped in via custom_assets! Attune all 3 twilight spirits."]
+    }
+  ],
+  "anims": [
+    { "id": "an_rowan_idle", "target_char_id": "ch_keeper", "kind": "idle_bob", "fps": 24, "amplitude_m": 0.04, "loop": true },
+    { "id": "an_lyra_wave", "target_char_id": "ch_archivist", "kind": "wave", "fps": 24, "amplitude_m": 0.06, "loop": true }
+  ],
+  "arc": {
+    "title": "Rekindle the Twilight Courtyard",
+    "opening_prompt": "Choose Flame (1), Moon Dew (2), or Starlight Bell (3) and press E/A near each courtyard guardian!",
+    "acts": [
+      {
+        "id": "act_attune_keep",
+        "title": "Attune All Three Courtyard Spirits",
+        "objective_kind": "collect_clues",
+        "target_count": 3,
+        "station_ids": ["st_keep_lore"],
+        "reward_badge": "Lantern Warden",
+        "completion_text": "All three courtyard guardians glow beneath the twilight stars!"
+      }
+    ],
+    "ending_celebration": "Lantern Keep Rekindled! Twilight spirits and bespoke starlight obelisks shine across the courtyard!"
+  },
+  "rooms": [
+    {
+      "id": "rm_keep_sanctuary",
+      "name": "Starlight Study Sanctuary",
+      "size_m": [12, 4.5, 12],
+      "floor_y": 0,
+      "wall_color": "#5E548E",
+      "floor_color": "#3C3744",
+      "entry_spawn": [0, 0, 3],
+      "props": [
+        { "id": "pr_arcane_desk", "kind": "desk", "at": [0, 0, -2.8], "size_m": [2.4, 0.88, 1.1], "color": "#7F5539", "solid": true },
+        { "id": "pr_tome_shelf", "kind": "bookshelf", "at": [-4.0, 0, -4.0], "size_m": [1.9, 2.3, 0.7], "color": "#4A3525", "solid": true },
+        { "id": "pr_velvet_chair", "kind": "chair", "at": [2.6, 0, -2.0], "size_m": [1.1, 1.0, 1.1], "color": "#9B5DE5", "solid": true },
+        { "id": "pr_star_lamp", "kind": "lamp", "at": [3.8, 0, -3.2], "size_m": [0.55, 1.65, 0.55], "color": "#FFD166", "solid": true },
+        { "id": "pr_moon_rug", "kind": "rug", "at": [0, 0, -0.4], "size_m": [4.0, 0.08, 3.0], "color": "#6D597A", "solid": false }
+      ]
+    }
+  ],
+  "towns": [
+    {
+      "id": "tw_lantern_keep",
+      "name": "Lantern Keep Twilight Courtyard",
+      "ground_y": 0,
+      "radius_m": 46,
+      "sky_top": "#242038",
+      "sky_horizon": "#6D597A",
+      "ground_color": "#4A5759",
+      "landmarks": [
+        { "id": "lm_obelisk_west", "name": "West Starlight Obelisk", "kind": "quarry_block", "at": [-8.5, 0, -10.5], "size_m": [1.8, 3.6, 1.8], "color": "#9B5DE5", "solid": true },
+        { "id": "lm_obelisk_east", "name": "East Starlight Obelisk", "kind": "quarry_block", "at": [8.5, 0, -10.5], "size_m": [1.8, 3.6, 1.8], "color": "#9B5DE5", "solid": true },
+        { "id": "lm_obelisk_north", "name": "North Starlight Obelisk", "kind": "quarry_block", "at": [0.0, 0, -16.5], "size_m": [2.0, 4.2, 2.0], "color": "#FFD166", "solid": true },
+        { "id": "lm_keep_wing_w", "name": "West Keep House", "kind": "cottage", "at": [-14, 0, -5], "size_m": [4.5, 3.8, 4.2], "color": "#6D597A", "solid": true },
+        { "id": "lm_keep_wing_e", "name": "East Keep House", "kind": "cottage", "at": [14, 0, -5], "size_m": [4.5, 3.8, 4.2], "color": "#6D597A", "solid": true },
+        { "id": "lm_lantern_1", "name": "Courtyard Torch E", "kind": "lantern", "at": [5.2, 0, 1.0], "size_m": [0.6, 2.8, 0.6], "color": "#FFD166", "solid": true },
+        { "id": "lm_lantern_2", "name": "Courtyard Torch W", "kind": "lantern", "at": [-5.2, 0, 1.0], "size_m": [0.6, 2.8, 0.6], "color": "#FFD166", "solid": true }
+      ]
+    }
+  ],
+  "technique_kit": {
+    "kind": "creature_collector",
+    "token_types": [
+      { "id": "amber_flame", "label": "Amber Flame", "color": "#F4A261" },
+      { "id": "moon_dew", "label": "Moon Dew", "color": "#48CAE4" },
+      { "id": "starlight_bell", "label": "Starlight Bell", "color": "#C77DFF" }
+    ],
+    "habitats": [
+      {
+        "zone_id": "hab_sunfire_owl",
+        "species_name": "Sunfire Owl",
+        "clue": "Perches near warm glowing braziers",
+        "required_token": "amber_flame",
+        "fact": "The Sunfire Owl rekindles the eastern watchtower flame!",
+        "at": [6.0, 0, -5.0],
+        "color": "#F4A261"
+      },
+      {
+        "zone_id": "hab_moonmoth",
+        "species_name": "Moonmoth Sprite",
+        "clue": "Drinks shimmering midnight dew drops",
+        "required_token": "moon_dew",
+        "fact": "Moonmoth wings scatter silver starlight over the courtyard stones!",
+        "at": [-6.0, 0, -5.0],
+        "color": "#48CAE4"
+      },
+      {
+        "zone_id": "hab_clockwork_fox",
+        "species_name": "Clockwork Fox",
+        "clue": "Listens for golden bell chimes by the north obelisk",
+        "required_token": "starlight_bell",
+        "fact": "The Clockwork Fox winds the ancient twilight observatory clock!",
+        "at": [0.0, 0, -11.0],
+        "color": "#C77DFF"
+      }
+    ]
+  },
+  "export_target": {
+    "engine": "godot-4.4.1",
+    "platforms": ["windows", "linux", "web"],
+    "renderer": "gl_compatibility",
+    "viewport": [1280, 720],
+    "headless_smoke_ticks": 30,
+    "output_dir": "build/lantern_keep_courtyard"
+  }
+}

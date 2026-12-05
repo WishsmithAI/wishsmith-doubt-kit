@@ -1,0 +1,8 @@
+{
+  "id": "MM-039_invalid_baked_recipe_json",
+  "title": "Corrupted JSON in data/recipe_baked.json triggers FC-ASSET-01",
+  "kind": "project",
+  "expectedCode": "FC-ASSET-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

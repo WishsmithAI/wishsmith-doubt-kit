@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-003_negative_local_scale",
+  "title": "Unity Transform with negative scale determinant {x: -1, y: 1, z: 1} triggers FC-UNI-SCALE-01",
+  "kind": "unity",
+  "expectedCode": "FC-UNI-SCALE-01",
+  "autoFixable": true
+}

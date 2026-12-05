@@ -1,0 +1,124 @@
+{
+  "schema": "wishsmith.bench_manifest/1",
+  "model_id": "wishsmith/deterministic-baseline-v0.3-multiengine",
+  "agent_harness": "deterministic-compiler",
+  "godot_version": "4.4.1-stable",
+  "tier": "visual",
+  "repo_commit_sha": "db7cbd81",
+  "timestamp": "2026-12-05T02:40:48.756Z",
+  "avg_wall_clock_s": 1.36,
+  "total_wall_clock_s": 137.48,
+  "track_a": {
+    "track": "WishBench-QA",
+    "tasks_total": 95,
+    "checks_total": 132,
+    "checks_passed": 132,
+    "checks_failed": 0,
+    "checks_skipped": 0,
+    "failure_recall": 1,
+    "metrics": {
+      "pass_at_1": 1,
+      "pass_at_3": 1,
+      "zero_spatial_rate": 1,
+      "visual_sanity_rate": 1,
+      "composite": 100
+    }
+  },
+  "track_b": {
+    "track": "WishBench-Portals",
+    "portals_total": 6,
+    "portals_passed": 6,
+    "portals": [
+      {
+        "id": "critter_biology_meadow",
+        "verdict": "PASS",
+        "overall": 100,
+        "kit": "creature_collector",
+        "bot_completed": 3,
+        "bot_total": 3,
+        "bot_rate": 1,
+        "room_roundtrip_ok": true,
+        "visual_ok": true,
+        "web_preset_ready": true,
+        "web_wasm_built": false
+      },
+      {
+        "id": "voxel_fractions_quarry",
+        "verdict": "PASS",
+        "overall": 100,
+        "kit": "voxel_builder",
+        "bot_completed": 3,
+        "bot_total": 3,
+        "bot_rate": 1,
+        "room_roundtrip_ok": true,
+        "visual_ok": true,
+        "web_preset_ready": true,
+        "web_wasm_built": false
+      },
+      {
+        "id": "willow_creek_reading_town",
+        "verdict": "PASS",
+        "overall": 100,
+        "kit": "cozy_village",
+        "bot_completed": 3,
+        "bot_total": 3,
+        "bot_rate": 1,
+        "room_roundtrip_ok": true,
+        "visual_ok": true,
+        "web_preset_ready": true,
+        "web_wasm_built": false
+      },
+      {
+        "id": "lantern_keep_courtyard",
+        "verdict": "PASS",
+        "overall": 100,
+        "kit": "creature_collector",
+        "bot_completed": 3,
+        "bot_total": 3,
+        "bot_rate": 1,
+        "room_roundtrip_ok": true,
+        "visual_ok": true,
+        "web_preset_ready": true,
+        "web_wasm_built": false
+      },
+      {
+        "id": "sunbeam_botany_greenhouse",
+        "verdict": "PASS",
+        "overall": 100,
+        "kit": "garden_alchemy",
+        "bot_completed": 3,
+        "bot_total": 3,
+        "bot_rate": 1,
+        "room_roundtrip_ok": true,
+        "visual_ok": true,
+        "web_preset_ready": true,
+        "web_wasm_built": false
+      },
+      {
+        "id": "timber_creek_bridge_lab",
+        "verdict": "PASS",
+        "overall": 100,
+        "kit": "bridge_engineer",
+        "bot_completed": 3,
+        "bot_total": 3,
+        "bot_rate": 1,
+        "room_roundtrip_ok": true,
+        "visual_ok": true,
+        "web_preset_ready": true,
+        "web_wasm_built": false
+      }
+    ],
+    "metrics": {
+      "pass_at_3": 1,
+      "bot_completion_rate": 1,
+      "visual_sanity_rate": 1,
+      "web_bundle_rate": 0,
+      "composite": 80
+    }
+  },
+  "evidence_links": {
+    "museum_harness": "mistake-museum/run_museum.mjs",
+    "portal_recipes": "recipes/templates/homeschool-portals/",
+    "scoring_spec": "docs/research/PAPER_04_AGENT_DISTRIBUTION_MCP_AND_WISHBENCH.md"
+  }
+}

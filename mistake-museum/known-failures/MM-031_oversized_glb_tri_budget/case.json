@@ -1,0 +1,8 @@
+{
+  "id": "MM-031_oversized_glb_tri_budget",
+  "title": "Pantry GLB with 4000 triangles exceeds 2500-tri WebGL2 budget (FC-ASSET-01)",
+  "kind": "pantry",
+  "expectedCode": "FC-ASSET-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

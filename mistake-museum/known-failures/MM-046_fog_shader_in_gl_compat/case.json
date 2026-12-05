@@ -1,0 +1,8 @@
+{
+  "id": "MM-046_fog_shader_in_gl_compat",
+  "title": "Volumetric shader_type fog in gl_compatibility project triggers FC-SHADER-01",
+  "kind": "project",
+  "expectedCode": "FC-SHADER-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

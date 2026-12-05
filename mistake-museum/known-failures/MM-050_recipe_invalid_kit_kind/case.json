@@ -1,0 +1,8 @@
+{
+  "id": "MM-050_recipe_invalid_kit_kind",
+  "title": "wishsmith.recipe/2 specifying unsupported technique_kit.kind triggers RC-KIT-01",
+  "kind": "recipe",
+  "expectedCode": "RC-KIT-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

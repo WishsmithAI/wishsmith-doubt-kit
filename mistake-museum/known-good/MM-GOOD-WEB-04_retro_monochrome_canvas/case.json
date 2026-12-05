@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-WEB-04_retro_monochrome_canvas",
+  "title": "High-contrast dark-on-white monochrome arcade canvas (guards Chrome Dino style false positive)",
+  "kind": "web",
+  "requiresBrowser": true
+}

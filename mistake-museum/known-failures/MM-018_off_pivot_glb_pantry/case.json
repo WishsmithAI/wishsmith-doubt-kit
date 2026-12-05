@@ -1,0 +1,8 @@
+{
+  "id": "MM-018_off_pivot_glb_pantry",
+  "title": "Pantry GLB with off-pivot minY=0.75 and no pivot_y_offset triggers FC-FLOAT-01",
+  "kind": "pantry",
+  "expectedCode": "FC-FLOAT-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": "wishsmith.recipe/1",
+  "id": "unsafe_recipe_test",
+  "script": "res://hack.gd",
+  "game": {
+    "title": "Unsafe Test",
+    "genre_style": "cozy_village",
+    "seed": 1,
+    "rating": "kids_5",
+    "calm_default": true,
+    "curriculum": {
+      "subject": "Test",
+      "grade_band": "K-1",
+      "learning_goals": ["Test goal"],
+      "stations": [
+        {
+          "id": "st_one",
+          "title": "One",
+          "prompt": "Pick the first option?",
+          "choices": ["A", "B", "C"],
+          "answer_index": 0,
+          "explanation": "A is right!",
+          "at": [0, 0, -4],
+          "color": "#3A86FF"
+        }
+      ]
+    }
+  },
+  "chars": [
+    {
+      "id": "ch_p",
+      "name": "Player",
+      "role": "player",
+      "palette": { "primary": "#3A86FF", "secondary": "#FFD166", "accent": "#264653" },
+      "height_m": 1.5,
+      "speed_mps": 5.0,
+      "spawn": [0, 0, 2],
+      "grounded": true,
+      "dialog_lines": ["Hi!"]
+    }
+  ],
+  "anims": [
+    { "id": "an_p", "target_char_id": "ch_p", "kind": "idle_bob", "fps": 24, "amplitude_m": 0.05, "loop": true }
+  ],
+  "arc": {
+    "title": "Test Arc",
+    "opening_prompt": "Test opening prompt.",
+    "acts": [
+      {
+        "id": "act_1",
+        "title": "Act One",
+        "objective_kind": "complete_stations",
+        "target_count": 1,
+        "station_ids": ["st_one"],
+        "reward_badge": "Star",
+        "completion_text": "Done!"
+      }
+    ],
+    "ending_celebration": "All done!"
+  },
+  "rooms": [
+    {
+      "id": "rm_1",
+      "name": "Room",
+      "size_m": [8, 4, 8],
+      "floor_y": 0,
+      "wall_color": "#EAE2B7",
+      "floor_color": "#8D99AE",
+      "entry_spawn": [0, 0, 2],
+      "props": [
+        { "id": "pr_1", "kind": "desk", "at": [0, 0, -2], "size_m": [1, 1, 1], "color": "#B07D4F", "solid": true }
+      ]
+    }
+  ],
+  "towns": [
+    {
+      "id": "tw_1",
+      "name": "Town",
+      "ground_y": 0,
+      "radius_m": 20,
+      "sky_top": "#4EA8DE",
+      "sky_horizon": "#CAF0F8",
+      "ground_color": "#74C69D",
+      "landmarks": [
+        { "id": "lm_1", "name": "Arch", "kind": "arch", "at": [0, 0, -8], "size_m": [3, 3, 1], "color": "#D4A373", "solid": true }
+      ]
+    }
+  ],
+  "export_target": {
+    "engine": "godot-4.4.1",
+    "platforms": ["linux"],
+    "renderer": "gl_compatibility",
+    "viewport": [1280, 720],
+    "headless_smoke_ticks": 10,
+    "output_dir": "build/unsafe"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-WEB-03_white_margin_centered_canvas",
+  "title": "Centered 600x400 HTML5 canvas on default white #FFFFFF page body (guards white-margin blowout)",
+  "kind": "web",
+  "requiresBrowser": true
+}

@@ -1,0 +1,8 @@
+{
+  "id": "MM-030_thread_breaks_web_export",
+  "title": "Script spawning Thread.new() while Web preset has variant/thread_support=false triggers FC-WEB-01",
+  "kind": "project",
+  "expectedCode": "FC-WEB-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

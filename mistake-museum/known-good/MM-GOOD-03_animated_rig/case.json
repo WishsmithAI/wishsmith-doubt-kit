@@ -1,0 +1,7 @@
+{
+  "id": "MM-GOOD-03_animated_rig",
+  "title": "CharacterBody3D with Skeleton3D and AnimationPlayer grounded via CollisionShape3D base passes cleanly",
+  "kind": "project",
+  "expectPass": true,
+  "requiresGodot": true
+}

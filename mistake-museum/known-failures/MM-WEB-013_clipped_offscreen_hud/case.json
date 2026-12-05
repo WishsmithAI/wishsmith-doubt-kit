@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-013_clipped_offscreen_hud",
+  "title": "HTML5 fixed HUD positioned offscreen at left:-120px triggers FC-RT-HUD-CLIP (auto-fixable)",
+  "kind": "web",
+  "expectedCode": "FC-RT-HUD-CLIP",
+  "autoFixable": true,
+  "requiresBrowser": true
+}

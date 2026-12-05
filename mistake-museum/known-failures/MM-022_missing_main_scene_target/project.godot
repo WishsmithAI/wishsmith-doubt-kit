@@ -1,0 +1,6 @@
+config_version=5
+
+[application]
+
+config/name="MM022 Missing Main"
+run/main_scene="res://scenes/does_not_exist.tscn"

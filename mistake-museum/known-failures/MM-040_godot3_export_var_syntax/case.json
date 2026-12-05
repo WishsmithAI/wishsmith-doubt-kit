@@ -1,0 +1,8 @@
+{
+  "id": "MM-040_godot3_export_var_syntax",
+  "title": "Godot 3 export var declaration instead of @export var triggers FC-GD-01",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

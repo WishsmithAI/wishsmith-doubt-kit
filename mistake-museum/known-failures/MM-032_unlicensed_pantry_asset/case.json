@@ -1,0 +1,8 @@
+{
+  "id": "MM-032_unlicensed_pantry_asset",
+  "title": "Pantry manifest declaring CC-BY-NC-4.0 violates strict CC0-1.0 pantry gate (FC-ASSET-01)",
+  "kind": "pantry",
+  "expectedCode": "FC-ASSET-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

@@ -1,0 +1,44 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(20, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rig"]
+radius = 0.35
+height = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_torso"]
+size = Vector3(0.5, 0.8, 0.3)
+
+[node name="Main" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 2.2, 5)
+
+[node name="GroundBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundBody"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="GroundMesh" type="MeshInstance3D" parent="GroundBody"]
+mesh = SubResource("PlaneMesh_ground")
+metadata/ground_surface = true
+
+[node name="HeroRig" type="CharacterBody3D" parent="."]
+metadata/wishsmith_entity = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HeroRig"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_rig")
+
+[node name="Skeleton3D" type="Skeleton3D" parent="HeroRig"]
+
+[node name="TorsoVisual" type="MeshInstance3D" parent="HeroRig/Skeleton3D"]
+position = Vector3(0, 1.15, 0)
+mesh = SubResource("BoxMesh_torso")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="HeroRig"]

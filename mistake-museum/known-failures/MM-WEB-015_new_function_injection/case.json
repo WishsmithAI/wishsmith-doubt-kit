@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-015_new_function_injection",
+  "title": "HTML5 first-party script uses disallowed new Function() dynamic code execution",
+  "kind": "web",
+  "expectedCode": "FC-GD-02",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

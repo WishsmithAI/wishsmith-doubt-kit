@@ -1,0 +1,203 @@
+{
+  "schema_version": "wishsmith.recipe/2",
+  "id": "critter_biology_meadow",
+  "game": {
+    "title": "Critter Biology Meadow",
+    "genre_style": "creature_collector",
+    "seed": 2088,
+    "rating": "kids_7",
+    "calm_default": true,
+    "curriculum": {
+      "subject": "Life Science: Habitats & Food Webs",
+      "grade_band": "Grades 2-5",
+      "learning_goals": [
+        "Distinguish producers, herbivores, and decomposers in a meadow",
+        "Match wild critters to shelter, water, and food needs",
+        "Observe pollination partnerships between bees and wildflowers"
+      ],
+      "stations": [
+        {
+          "id": "st_pond_producers",
+          "title": "Sunlit Producer Patch",
+          "prompt": "Clover and wildflowers make their own food from sunlight. What role are they in a food web?",
+          "choices": ["Producers", "Apex predators", "Decomposers"],
+          "answer_index": 0,
+          "explanation": "Green plants use sunlight to make food, so they are the producers at the base of the food web!",
+          "at": [7, 0, -5],
+          "color": "#52B788"
+        },
+        {
+          "id": "st_pollinator_trail",
+          "title": "Pollinator Blossom Ring",
+          "prompt": "How do meadow bees help wildflower bushes make new seeds?",
+          "choices": ["By carrying pollen between flowers", "By digging deep burrows", "By shading the leaves"],
+          "answer_index": 0,
+          "explanation": "Bees carry pollen from flower to flower, helping plants grow fruit and seeds!",
+          "at": [-7, 0, -6],
+          "color": "#FFB703"
+        },
+        {
+          "id": "st_log_decomposers",
+          "title": "Mossy Log Shelter",
+          "prompt": "What do mushrooms and beetles on a fallen log do for the meadow soil?",
+          "choices": ["Recycle old leaves into rich soil", "Turn soil into solid rock", "Freeze the pond water"],
+          "answer_index": 0,
+          "explanation": "Decomposers break down dead leaves and wood, returning nutrients to the soil!",
+          "at": [0, 0, -13],
+          "color": "#8ECAE6"
+        }
+      ]
+    }
+  },
+  "chars": [
+    {
+      "id": "ch_explorer",
+      "name": "Scout Maya",
+      "role": "player",
+      "palette": { "primary": "#52B788", "secondary": "#F4A261", "accent": "#264653" },
+      "height_m": 1.6,
+      "speed_mps": 6.2,
+      "spawn": [0, 0, 4],
+      "grounded": true,
+      "dialog_lines": ["Let's record every meadow habitat!"]
+    },
+    {
+      "id": "ch_clover",
+      "name": "Ranger Clover",
+      "role": "mentor",
+      "palette": { "primary": "#2D6A4F", "secondary": "#D8F3DC", "accent": "#E9C46A" },
+      "height_m": 1.6,
+      "speed_mps": 3.0,
+      "spawn": [2.2, 0, -1.0],
+      "grounded": true,
+      "dialog_lines": [
+        "Every critter in this meadow depends on plants, water, and clean soil!",
+        "Check all 3 field stations to complete your Meadow Field Guide."
+      ]
+    },
+    {
+      "id": "ch_sproutfox",
+      "name": "Dewhop",
+      "role": "creature",
+      "palette": { "primary": "#74C69D", "secondary": "#FFF3B0", "accent": "#40916C" },
+      "height_m": 0.9,
+      "speed_mps": 4.5,
+      "spawn": [4.5, 0, -3.5],
+      "grounded": true,
+      "dialog_lines": ["Dewhop nibbles clover leaves near the sunny grass!"]
+    },
+    {
+      "id": "ch_breeze_bug",
+      "name": "Amberbell",
+      "role": "creature",
+      "palette": { "primary": "#FFB703", "secondary": "#FB8500", "accent": "#023047" },
+      "height_m": 0.85,
+      "speed_mps": 4.0,
+      "spawn": [-4.5, 0, -4.0],
+      "grounded": true,
+      "dialog_lines": ["Amberbell carries golden pollen across the meadow!"]
+    }
+  ],
+  "anims": [
+    { "id": "an_scout_idle", "target_char_id": "ch_explorer", "kind": "idle_bob", "fps": 24, "amplitude_m": 0.04, "loop": true },
+    { "id": "an_clover_wave", "target_char_id": "ch_clover", "kind": "wave", "fps": 24, "amplitude_m": 0.06, "loop": true },
+    { "id": "an_dewhop_hop", "target_char_id": "ch_sproutfox", "kind": "hop", "fps": 30, "amplitude_m": 0.15, "loop": true },
+    { "id": "an_amber_celebrate", "target_char_id": "ch_breeze_bug", "kind": "celebrate", "fps": 24, "amplitude_m": 0.1, "loop": true }
+  ],
+  "arc": {
+    "title": "Meadow Habitat Field Guide",
+    "opening_prompt": "Inspect the 3 habitat stations to classify producers, pollinators, and decomposers!",
+    "acts": [
+      {
+        "id": "act_field_study",
+        "title": "Complete Meadow Field Guide",
+        "objective_kind": "complete_stations",
+        "target_count": 3,
+        "station_ids": ["st_pond_producers", "st_pollinator_trail", "st_log_decomposers"],
+        "reward_badge": "Junior Naturalist",
+        "completion_text": "Field Guide complete! You mapped the whole meadow ecosystem."
+      }
+    ],
+    "ending_celebration": "Meadow Field Guide Complete! All habitats and food-web roles discovered!"
+  },
+  "rooms": [
+    {
+      "id": "rm_field_lab",
+      "name": "Meadow Field Lab",
+      "size_m": [12, 4.5, 12],
+      "floor_y": 0,
+      "wall_color": "#D8F3DC",
+      "floor_color": "#95D5B2",
+      "entry_spawn": [0, 0, 3],
+      "props": [
+        { "id": "pr_specimen_bench", "kind": "workbench", "at": [0, 0, -3.0], "size_m": [2.6, 0.9, 1.0], "color": "#8D6E63", "solid": true },
+        { "id": "pr_fern_pot", "kind": "plant", "at": [-3.5, 0, -3.5], "size_m": [0.9, 1.4, 0.9], "color": "#40916C", "solid": true },
+        { "id": "pr_guide_shelf", "kind": "bookshelf", "at": [3.8, 0, -3.5], "size_m": [1.8, 2.2, 0.7], "color": "#7F5539", "solid": true },
+        { "id": "pr_lab_pedestal", "kind": "pedestal", "at": [0, 0, -0.5], "size_m": [1.0, 1.1, 1.0], "color": "#B7E4C7", "solid": true }
+      ]
+    }
+  ],
+  "towns": [
+    {
+      "id": "tw_clover_meadow",
+      "name": "Clover Research Meadow",
+      "ground_y": 0,
+      "radius_m": 48,
+      "sky_top": "#3D9BE9",
+      "sky_horizon": "#E0FBFC",
+      "ground_color": "#55A65E",
+      "landmarks": [
+        { "id": "lm_meadow_pond", "name": "Mirror Pond", "kind": "pond", "at": [0, 0, -18], "size_m": [7.5, 0.18, 5.5], "color": "#48CAE4", "solid": false },
+        { "id": "lm_tall_grass_e", "name": "Sunlit Tall Grass", "kind": "tall_grass", "at": [10, 0, -9], "size_m": [3.2, 1.3, 3.2], "color": "#57CC99", "solid": false },
+        { "id": "lm_tall_grass_w", "name": "Clover Patch", "kind": "tall_grass", "at": [-10, 0, -9], "size_m": [3.2, 1.3, 3.2], "color": "#38A3A5", "solid": false },
+        { "id": "lm_oak_tree_1", "name": "Shady Oak", "kind": "tree", "at": [-13, 0, -15], "size_m": [2.4, 4.5, 2.4], "color": "#2D6A4F", "solid": true },
+        { "id": "lm_oak_tree_2", "name": "Blossom Tree", "kind": "tree", "at": [13, 0, -15], "size_m": [2.4, 4.5, 2.4], "color": "#52B788", "solid": true }
+      ]
+    }
+  ],
+  "technique_kit": {
+    "kind": "creature_collector",
+    "token_types": [
+      { "id": "producer_leaf", "label": "Producer Leaf", "color": "#52B788" },
+      { "id": "pollinator_bloom", "label": "Pollinator Bloom", "color": "#FFB703" },
+      { "id": "decomposer_log", "label": "Decomposer Log", "color": "#8ECAE6" }
+    ],
+    "habitats": [
+      {
+        "zone_id": "hab_sun_clover",
+        "species_name": "Sunburst Cloverfin",
+        "clue": "Makes food from sunlight (Food-Web Base)",
+        "required_token": "producer_leaf",
+        "fact": "Green plants are producers that turn sunlight into food for the meadow!",
+        "at": [6.5, 0, -5.5],
+        "color": "#52B788"
+      },
+      {
+        "zone_id": "hab_blossom_bee",
+        "species_name": "Amberbell Bee",
+        "clue": "Carries golden pollen between wildflowers",
+        "required_token": "pollinator_bloom",
+        "fact": "Pollinators move pollen flower-to-flower so plants can grow seeds!",
+        "at": [-6.5, 0, -6.0],
+        "color": "#FFB703"
+      },
+      {
+        "zone_id": "hab_moss_beetle",
+        "species_name": "Mossback Beetle",
+        "clue": "Recycles fallen leaves into rich soil",
+        "required_token": "decomposer_log",
+        "fact": "Decomposers return vital nutrients back to the meadow floor!",
+        "at": [0.0, 0, -11.5],
+        "color": "#8ECAE6"
+      }
+    ]
+  },
+  "export_target": {
+    "engine": "godot-4.4.1",
+    "platforms": ["windows", "linux", "web"],
+    "renderer": "gl_compatibility",
+    "viewport": [1280, 720],
+    "headless_smoke_ticks": 30,
+    "output_dir": "build/critter_biology_meadow"
+  }
+}

@@ -1,0 +1,107 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+
+const SKIP_DIRS = new Set(['.git', '.godot', '.wishsmith-cache', 'node_modules', 'Library', 'Temp', 'Obj', 'Logs', 'dist', 'build', 'build-web']);
+const PNG_SIG = '89504e470d0a1a0a';
+const MAX_WAV_BYTES = 5 * 1024 * 1024; // 5 MB uncompressed WAV ceiling
+
+function walkAssets(dir, out = []) {
+  if (!existsSync(dir)) return out;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP_DIRS.has(e.name)) continue;
+    const full = join(dir, e.name);
+    if (e.isDirectory()) walkAssets(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+/**
+ * Pure-Node zero-dependency header check for PNG textures (FC-TEX-01) and WAV audio (FC-AUDIO-01).
+ */
+export function runAssetHygieneChecks(projectDir, opts = {}) {
+  const absDir = resolve(projectDir);
+  const maxTexDim = opts.maxTexDim || 4096;
+  const maxTexPixels = opts.maxTexPixels || (opts.engine === 'web_game' ? 2048 * 2048 : 4096 * 4096);
+  const findings = [];
+  let pngsChecked = 0;
+  let wavsChecked = 0;
+
+  for (const full of walkAssets(absDir)) {
+    const rel = relative(absDir, full).replace(/\\/g, '/');
+    const lower = rel.toLowerCase();
+
+    if (lower.endsWith('.png')) {
+      pngsChecked++;
+      let buf;
+      try {
+        buf = readFileSync(full);
+      } catch (err) {
+        findings.push({ severity: 'error', code: 'FC-TEX-01', file: rel, detail: `unreadable PNG file: ${err.message}`, autoFixable: false });
+        continue;
+      }
+      if (buf.length < 24 || buf.subarray(0, 8).toString('hex') !== PNG_SIG || buf.subarray(12, 16).toString('ascii') !== 'IHDR') {
+        findings.push({
+          severity: 'error',
+          code: 'FC-TEX-01',
+          file: rel,
+          detail: `corrupt or invalid PNG header (${buf.length} bytes)`,
+          autoFixable: false,
+        });
+        continue;
+      }
+      const w = buf.readUInt32BE(16);
+      const h = buf.readUInt32BE(20);
+      if (w === 0 || h === 0) {
+        findings.push({ severity: 'error', code: 'FC-TEX-01', file: rel, detail: `zero-dimension PNG (${w}x${h})`, autoFixable: false });
+      } else if (w > maxTexDim || h > maxTexDim || w * h > maxTexPixels) {
+        findings.push({
+          severity: 'error',
+          code: 'FC-TEX-01',
+          file: rel,
+          detail: `oversized PNG texture ${w}x${h} (${(w * h / 1e6).toFixed(2)} MP) exceeds ${(maxTexPixels / 1e6).toFixed(1)} MP / ${maxTexDim}px budget (risk of WebGL/VRAM OOM)`,
+          autoFixable: false,
+        });
+      }
+      continue;
+    }
+
+    if (lower.endsWith('.wav')) {
+      wavsChecked++;
+      let st;
+      let buf;
+      try {
+        st = statSync(full);
+        buf = readFileSync(full);
+      } catch (err) {
+        findings.push({ severity: 'error', code: 'FC-AUDIO-01', file: rel, detail: `unreadable WAV file: ${err.message}`, autoFixable: false });
+        continue;
+      }
+      const riff = buf.length >= 12 ? buf.subarray(0, 4).toString('ascii') : '';
+      const wave = buf.length >= 12 ? buf.subarray(8, 12).toString('ascii') : '';
+      if (buf.length < 44 || riff !== 'RIFF' || wave !== 'WAVE') {
+        findings.push({
+          severity: 'error',
+          code: 'FC-AUDIO-01',
+          file: rel,
+          detail: `corrupt or invalid RIFF/WAVE header (${buf.length} bytes)`,
+          autoFixable: false,
+        });
+      } else if (st.size > MAX_WAV_BYTES) {
+        findings.push({
+          severity: 'error',
+          code: 'FC-AUDIO-01',
+          file: rel,
+          detail: `oversized uncompressed WAV (${(st.size / (1024 * 1024)).toFixed(2)} MB > 5 MB limit); convert to .ogg or .mp3`,
+          autoFixable: false,
+        });
+      }
+    }
+  }
+
+  return {
+    ok: findings.every((f) => f.severity !== 'error'),
+    findings,
+    stats: { pngsChecked, wavsChecked, maxTexDim },
+  };
+}

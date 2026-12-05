@@ -1,0 +1,8 @@
+{
+  "schema": "wishsmith.handoff_job/1",
+  "job_id": "example_voxel_fractions",
+  "submitted_by": "external-agent",
+  "recipe": "recipes/templates/homeschool-portals/voxel_fractions_quarry.recipe.json",
+  "tier": "full",
+  "notes": "Copy or submit a new job with `wishsmith handoff submit --recipe <path>`"
+}

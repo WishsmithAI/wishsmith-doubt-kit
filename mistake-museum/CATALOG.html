@@ -1,0 +1,2099 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wishsmith AI — Mistake Museum Encyclopedia (132 Live Checks)</title>
+  <style>
+    :root { --bg:#0b1120; --surface:#111827; --surface2:#1e293b; --border:#283548; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:28px 20px 64px; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+    .wrap { max-width:1280px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
+    .hero { background:linear-gradient(135deg,#111827 0%,#1e1b4b 100%); border:1px solid var(--border); border-radius:16px; padding:24px 28px; }
+    .brand { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:var(--accent); }
+    h1 { margin:4px 0 8px; font-size:26px; }
+    .sub { color:var(--muted); margin:0; font-size:14px; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-top:16px; }
+    .stat { background:rgba(15,23,42,0.72); border:1px solid var(--border); border-radius:12px; padding:12px 16px; }
+    .stat span { display:block; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+    .stat strong { font-size:26px; }
+    .card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:18px 20px; }
+    .controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+    .pill-btn { background:var(--surface2); color:var(--text); border:1px solid var(--border); border-radius:99px; padding:6px 13px; font-size:12px; font-weight:600; cursor:pointer; }
+    .pill-btn.active { background:#0284c7; border-color:#38bdf8; }
+    .search { flex:1; min-width:220px; background:#0f172a; color:var(--text); border:1px solid var(--border); border-radius:9px; padding:8px 13px; font-size:13px; }
+    .count-note { font-size:12px; color:var(--muted); margin-bottom:8px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+    th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:0.06em; }
+    .id-tag { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; color:#e2e8f0; }
+    .code-tag { background:#0f172a; border:1px solid var(--border); padding:2px 6px; border-radius:5px; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:12px; color:#7dd3fc; }
+    .badge { font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; white-space:nowrap; }
+    .badge.fail { background:rgba(239,68,68,0.2); color:#fca5a5; }
+    .badge.good { background:rgba(34,197,94,0.2); color:#86efac; }
+    .badge.fix { background:rgba(168,85,247,0.22); color:#d8b4fe; }
+    .eng-tag { font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; white-space:nowrap; background:var(--surface2); }
+    .eng-godot4 { color:#93c5fd; }
+    .eng-web { color:#fde047; }
+    .eng-unity { color:#cbd5e1; }
+    .eng-pantry { color:#6ee7b7; }
+    .eng-recipe { color:#f9a8d4; }
+    .tier-tag { font-size:11px; color:var(--muted); font-family:ui-monospace,monospace; }
+    .yes { color:#86efac; font-weight:700; }
+    .no { color:var(--muted); }
+    .footer { text-align:center; color:var(--muted); font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="brand">Wishsmith AI · Open-Source Game Bug Encyclopedia</div>
+      <h1>The Mistake Museum</h1>
+      <p class="sub">Every bug we caught in Godot 4, HTML5/WebGL, Unity, GLB assets, and Recipes is permanently preserved as an automated regression trap and paired with false-positive guards.</p>
+      <div class="stats">
+        <div class="stat"><span>Total Live Checks</span><strong>132</strong></div>
+        <div class="stat"><span>Failure Traps</span><strong>94</strong></div>
+        <div class="stat"><span>Known-Good Guards</span><strong>19</strong></div>
+        <div class="stat"><span>Auto-Fix Proofs</span><strong>19</strong></div>
+        <div class="stat"><span>Auto-Fixable Cases</span><strong>39</strong></div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="controls">
+        <button class="pill-btn active" onclick="setEngine('all', this)">All Engines</button>
+        <button class="pill-btn" onclick="setEngine('godot4', this)">Godot 4</button>
+        <button class="pill-btn" onclick="setEngine('web', this)">HTML5 / WebGL</button>
+        <button class="pill-btn" onclick="setEngine('unity', this)">Unity</button>
+        <button class="pill-btn" onclick="setEngine('pantry', this)">GLB Pantry</button>
+        <button class="pill-btn" onclick="setEngine('recipe', this)">Recipe Schema</button>
+        <button class="pill-btn" id="btn-good" onclick="toggleFlag('good', this)">Known-Good Only</button>
+        <button class="pill-btn" id="btn-fix" onclick="toggleFlag('autofix', this)">Auto-Fixable Only</button>
+        <input id="q" type="search" class="search" placeholder="Search ID, error code (e.g. FC-RT-SUNK, FC-WEB), or bug description..." oninput="renderFilter()" />
+      </div>
+      <div class="count-note" id="count-note">Showing 132 of 132 checks</div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>ID</th><th>Type</th><th>Engine</th><th>Expected Code</th><th>Tier</th><th>Auto-Fix</th><th>Description</th></tr></thead>
+          <tbody>
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-001_floating_prop meshinstance3d prop floats 2m above ground_y fc-float-01 godot4 failure static">
+        <td><code class="id-tag">MM-001_floating_prop</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-FLOAT-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>MeshInstance3D prop floats 2m above ground_y</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-002_sunk_camera_underground camera3d placed underground below ground_y fc-cam-01 godot4 failure static">
+        <td><code class="id-tag">MM-002_sunk_camera_underground</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-CAM-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Camera3D placed underground below ground_y</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-003_missing_collision_shape staticbody3d wall has no collisionshape3d child fc-phys-01 godot4 failure static">
+        <td><code class="id-tag">MM-003_missing_collision_shape</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PHYS-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>StaticBody3D wall has no CollisionShape3D child</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-004_zero_scale_transform meshinstance3d has degenerate zero scale in transform3d fc-scale-01 godot4 failure static">
+        <td><code class="id-tag">MM-004_zero_scale_transform</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-SCALE-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>MeshInstance3D has degenerate zero scale in Transform3D</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-005_godot3_hallucinated_syntax gdscript uses deprecated godot 3 extends spatial and export var fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-005_godot3_hallucinated_syntax</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>GDScript uses deprecated Godot 3 extends Spatial and export var</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-006_broken_res_path scene references missing res:// script path fc-res-01 godot4 failure static">
+        <td><code class="id-tag">MM-006_broken_res_path</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RES-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Scene references missing res:// script path</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="recipe"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-007_unsafe_recipe_code_injection recipe injects forbidden script/res:// code reference rc-nc-01 recipe failure static">
+        <td><code class="id-tag">MM-007_unsafe_recipe_code_injection</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-recipe">Recipe Schema</span></td>
+        <td><code class="code-tag">RC-NC-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Recipe injects forbidden script/res:// code reference</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-008_player_falls_through_void visual floor without staticbody3d collider lets characterbody3d fall into void at runtime fc-rt-fall godot4 failure godot-rt">
+        <td><code class="id-tag">MM-008_player_falls_through_void</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RT-FALL</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Visual floor without StaticBody3D collider lets CharacterBody3D fall into void at runtime</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="godot-rt"
+          data-search="mm-009_floating_above_table lamp hovering 0.55m above desk triggers fc-rt-float with snap_delta_y=-0.55 fc-rt-float godot4 failure godot-rt">
+        <td><code class="id-tag">MM-009_floating_above_table</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RT-FLOAT</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Lamp hovering 0.55m above desk triggers FC-RT-FLOAT with snap_delta_y=-0.55</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="visual"
+          data-search="mm-010_blown_out_plaza overexposed pure-white viewport triggers fc-vis-blowout fc-vis-blowout godot4 failure visual">
+        <td><code class="id-tag">MM-010_blown_out_plaza</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-VIS-BLOWOUT</code></td>
+        <td><span class="tier-tag">visual</span></td>
+        <td><span class="no">No</span></td>
+        <td>Overexposed pure-white viewport triggers FC-VIS-BLOWOUT</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="visual"
+          data-search="mm-011_flat_grey_shader flat unshaded grey silhouette viewport triggers fc-vis-flat fc-vis-flat godot4 failure visual">
+        <td><code class="id-tag">MM-011_flat_grey_shader</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-VIS-FLAT</code></td>
+        <td><span class="tier-tag">visual</span></td>
+        <td><span class="no">No</span></td>
+        <td>Flat unshaded grey silhouette viewport triggers FC-VIS-FLAT</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-012_trapped_player characterbody3d boxed inside tight walls at spawn triggers fc-rt-stuck under real input bot fc-rt-stuck godot4 failure godot-rt">
+        <td><code class="id-tag">MM-012_trapped_player</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RT-STUCK</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>CharacterBody3D boxed inside tight walls at spawn triggers FC-RT-STUCK under real input bot</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-013_overlapping_hud_labels two visible hud labels colliding in rect2 triggers fc-rt-hud-overlap fc-rt-hud-overlap godot4 failure godot-rt">
+        <td><code class="id-tag">MM-013_overlapping_hud_labels</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RT-HUD-OVERLAP</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Two visible HUD labels colliding in Rect2 triggers FC-RT-HUD-OVERLAP</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-014_collision_mask_mismatch characterbody3d collision_mask=2 shares no bits with staticbody3d collision_layer=1 (fc-mask-01) fc-mask-01 godot4 failure static">
+        <td><code class="id-tag">MM-014_collision_mask_mismatch</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-MASK-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>CharacterBody3D collision_mask=2 shares no bits with StaticBody3D collision_layer=1 (FC-MASK-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-015_concave_dynamic_shape rigidbody3d using concavepolygonshape3d triggers fc-shape-01 fc-shape-01 godot4 failure static">
+        <td><code class="id-tag">MM-015_concave_dynamic_shape</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-SHAPE-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>RigidBody3D using ConcavePolygonShape3D triggers FC-SHAPE-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-016_jolt_area_static_mismatch jolt physics active with area3d overlapping staticbody3d while areas_detect_static_bodies is off (fc-jolt-01) fc-jolt-01 godot4 failure static">
+        <td><code class="id-tag">MM-016_jolt_area_static_mismatch</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-JOLT-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Jolt Physics active with Area3D overlapping StaticBody3D while areas_detect_static_bodies is off (FC-JOLT-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-017_sunk_crate_in_floor staticbody3d crate sunk 0.45m below floor surface triggers fc-rt-sunk at runtime fc-rt-sunk godot4 failure godot-rt">
+        <td><code class="id-tag">MM-017_sunk_crate_in_floor</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RT-SUNK</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>StaticBody3D crate sunk 0.45m below floor surface triggers FC-RT-SUNK at runtime</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-018_off_pivot_glb_pantry pantry glb with off-pivot miny=0.75 and no pivot_y_offset triggers fc-float-01 fc-float-01 pantry failure static">
+        <td><code class="id-tag">MM-018_off_pivot_glb_pantry</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">FC-FLOAT-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Pantry GLB with off-pivot minY=0.75 and no pivot_y_offset triggers FC-FLOAT-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-019_area_trigger_mask_mismatch area3d trigger mask=4 shares no bits with player layer=1 (fc-mask-01) fc-mask-01 godot4 failure static">
+        <td><code class="id-tag">MM-019_area_trigger_mask_mismatch</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-MASK-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Area3D trigger mask=4 shares no bits with Player layer=1 (FC-MASK-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-020_godot3_move_and_slide_args godot 3 move_and_slide(velocity, vector3.up) two-argument call triggers fc-gd-01 fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-020_godot3_move_and_slide_args</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Godot 3 move_and_slide(velocity, Vector3.UP) two-argument call triggers FC-GD-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-021_variant_inference_parse_error gdscript := variant inference on json.parse_string fails strict godot 4.4 parser (fc-rt-err) fc-rt-err godot4 failure godot-rt">
+        <td><code class="id-tag">MM-021_variant_inference_parse_error</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RT-ERR</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>GDScript := Variant inference on JSON.parse_string fails strict Godot 4.4 parser (FC-RT-ERR)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-022_missing_main_scene_target project.godot run/main_scene points to nonexistent scene file (fc-res-01) fc-res-01 godot4 failure static">
+        <td><code class="id-tag">MM-022_missing_main_scene_target</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RES-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>project.godot run/main_scene points to nonexistent scene file (FC-RES-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-023_null_node_runtime_crash dereferencing missing child node in _ready throws runtime script error (fc-rt-err) fc-rt-err godot4 failure godot-rt">
+        <td><code class="id-tag">MM-023_null_node_runtime_crash</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RT-ERR</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Dereferencing missing child node in _ready throws runtime SCRIPT ERROR (FC-RT-ERR)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-024_missing_move_and_slide_stuck characterbody3d computes velocity from input but forgets move_and_slide() (fc-rt-stuck) fc-rt-stuck godot4 failure godot-rt">
+        <td><code class="id-tag">MM-024_missing_move_and_slide_stuck</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RT-STUCK</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>CharacterBody3D computes velocity from Input but forgets move_and_slide() (FC-RT-STUCK)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-025_broken_interact_handler player walks to station_broken and presses interact but no modal opens (fc-rt-interact) fc-rt-interact godot4 failure godot-rt">
+        <td><code class="id-tag">MM-025_broken_interact_handler</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RT-INTERACT</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Player walks to Station_broken and presses interact but no modal opens (FC-RT-INTERACT)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="visual"
+          data-search="mm-026_clipped_hud_button visible hud button extends past 1280px right viewport edge triggering fc-rt-hud-clip fc-rt-hud-clip godot4 failure visual">
+        <td><code class="id-tag">MM-026_clipped_hud_button</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RT-HUD-CLIP</code></td>
+        <td><span class="tier-tag">visual</span></td>
+        <td><span class="no">No</span></td>
+        <td>Visible HUD Button extends past 1280px right viewport edge triggering FC-RT-HUD-CLIP</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-027_negative_scale_inverted_normal meshinstance3d with negative scale (-1, 1, 1) flips face normals (fc-scale-01) fc-scale-01 godot4 failure static">
+        <td><code class="id-tag">MM-027_negative_scale_inverted_normal</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-SCALE-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>MeshInstance3D with negative scale (-1, 1, 1) flips face normals (FC-SCALE-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-028_onready_godot3_syntax godot 3 onready var annotation instead of @onready var triggers fc-gd-01 fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-028_onready_godot3_syntax</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Godot 3 onready var annotation instead of @onready var triggers FC-GD-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-029_forward_plus_shader_compat shader using hint_normal_roughness_texture in gl_compatibility project triggers fc-shader-01 fc-shader-01 godot4 failure static">
+        <td><code class="id-tag">MM-029_forward_plus_shader_compat</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-SHADER-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Shader using hint_normal_roughness_texture in gl_compatibility project triggers FC-SHADER-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-030_thread_breaks_web_export script spawning thread.new() while web preset has variant/thread_support=false triggers fc-web-01 fc-web-01 web failure static">
+        <td><code class="id-tag">MM-030_thread_breaks_web_export</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-WEB-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Script spawning Thread.new() while Web preset has variant/thread_support=false triggers FC-WEB-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-031_oversized_glb_tri_budget pantry glb with 4000 triangles exceeds 2500-tri webgl2 budget (fc-asset-01) fc-asset-01 pantry failure static">
+        <td><code class="id-tag">MM-031_oversized_glb_tri_budget</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">FC-ASSET-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Pantry GLB with 4000 triangles exceeds 2500-tri WebGL2 budget (FC-ASSET-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-032_unlicensed_pantry_asset pantry manifest declaring cc-by-nc-4.0 violates strict cc0-1.0 pantry gate (fc-asset-01) fc-asset-01 pantry failure static">
+        <td><code class="id-tag">MM-032_unlicensed_pantry_asset</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">FC-ASSET-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Pantry manifest declaring CC-BY-NC-4.0 violates strict CC0-1.0 pantry gate (FC-ASSET-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-033_os_execute_security_block script calling os.execute is blocked by static security check (fc-gd-02) fc-gd-02 godot4 failure static">
+        <td><code class="id-tag">MM-033_os_execute_security_block</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-02</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Script calling OS.execute is blocked by static security check (FC-GD-02)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="recipe"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-034_kid_safety_banned_word recipe text containing violence keyword triggers rc-ks-01 kid-safety gate rc-ks-01 recipe failure static">
+        <td><code class="id-tag">MM-034_kid_safety_banned_word</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-recipe">Recipe Schema</span></td>
+        <td><code class="code-tag">RC-KS-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Recipe text containing violence keyword triggers RC-KS-01 kid-safety gate</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-035_http_telemetry_in_kids_portal kids portal script instantiating httprequest triggers coppa zero-tracking gate (fc-priv-01) fc-priv-01 web failure static">
+        <td><code class="id-tag">MM-035_http_telemetry_in_kids_portal</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-PRIV-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Kids portal script instantiating HTTPRequest triggers COPPA zero-tracking gate (FC-PRIV-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-036_no_camera_in_project 3d project containing zero camera3d nodes renders nothing at launch (fc-cam-01) fc-cam-01 godot4 failure static">
+        <td><code class="id-tag">MM-036_no_camera_in_project</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-CAM-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>3D project containing zero Camera3D nodes renders nothing at launch (FC-CAM-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-037_missing_project_godot project directory missing project.godot manifest triggers fc-proj-01 fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-037_missing_project_godot</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Project directory missing project.godot manifest triggers FC-PROJ-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-038_godot3_config_version_4 godot 3 project.godot with config_version=4 triggers fc-proj-01 fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-038_godot3_config_version_4</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Godot 3 project.godot with config_version=4 triggers FC-PROJ-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-039_invalid_baked_recipe_json corrupted json in data/recipe_baked.json triggers fc-asset-01 fc-asset-01 godot4 failure static">
+        <td><code class="id-tag">MM-039_invalid_baked_recipe_json</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-ASSET-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Corrupted JSON in data/recipe_baked.json triggers FC-ASSET-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-040_godot3_export_var_syntax godot 3 export var declaration instead of @export var triggers fc-gd-01 fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-040_godot3_export_var_syntax</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Godot 3 export var declaration instead of @export var triggers FC-GD-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-041_godot3_rigidbody_base_class godot 3 extends rigidbody base class instead of rigidbody3d triggers fc-gd-01 fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-041_godot3_rigidbody_base_class</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Godot 3 extends RigidBody base class instead of RigidBody3D triggers FC-GD-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-042_godot3_kinematicbody2d_base godot 3 extends kinematicbody2d base class instead of characterbody2d triggers fc-gd-01 fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-042_godot3_kinematicbody2d_base</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Godot 3 extends KinematicBody2D base class instead of CharacterBody2D triggers FC-GD-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-043_missing_script_res_preload gdscript preload(&quot;res://scripts/ghost_helper.gd&quot;) missing on disk triggers fc-res-01 fc-res-01 godot4 failure static">
+        <td><code class="id-tag">MM-043_missing_script_res_preload</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RES-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>GDScript preload(&quot;res://scripts/ghost_helper.gd&quot;) missing on disk triggers FC-RES-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-044_zero_size_collision_box collisionshape3d with degenerate zero-thickness boxshape3d size=(1,0,1) triggers fc-scale-01 fc-scale-01 godot4 failure static">
+        <td><code class="id-tag">MM-044_zero_size_collision_box</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-SCALE-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>CollisionShape3D with degenerate zero-thickness BoxShape3D size=(1,0,1) triggers FC-SCALE-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-045_concave_character_shape characterbody3d using concavepolygonshape3d triggers fc-shape-01 fc-shape-01 godot4 failure static">
+        <td><code class="id-tag">MM-045_concave_character_shape</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-SHAPE-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>CharacterBody3D using ConcavePolygonShape3D triggers FC-SHAPE-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-046_fog_shader_in_gl_compat volumetric shader_type fog in gl_compatibility project triggers fc-shader-01 fc-shader-01 godot4 failure static">
+        <td><code class="id-tag">MM-046_fog_shader_in_gl_compat</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-SHADER-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Volumetric shader_type fog in gl_compatibility project triggers FC-SHADER-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-047_unembedded_glb_texture_uri pantry glb referencing unembedded external textures/colormap.png uri triggers fc-asset-01 fc-asset-01 pantry failure static">
+        <td><code class="id-tag">MM-047_unembedded_glb_texture_uri</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">FC-ASSET-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Pantry GLB referencing unembedded external Textures/colormap.png URI triggers FC-ASSET-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-048_corrupt_glb_header non-gltf garbage binary masquerading as pantry .glb triggers fc-asset-01 fc-asset-01 pantry failure static">
+        <td><code class="id-tag">MM-048_corrupt_glb_header</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">FC-ASSET-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Non-glTF garbage binary masquerading as pantry .glb triggers FC-ASSET-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="recipe"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-049_recipe_path_traversal recipe custom_assets path containing ../ parent traversal triggers rc-nc-01 rc-nc-01 recipe failure static">
+        <td><code class="id-tag">MM-049_recipe_path_traversal</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-recipe">Recipe Schema</span></td>
+        <td><code class="code-tag">RC-NC-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Recipe custom_assets path containing ../ parent traversal triggers RC-NC-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="recipe"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-050_recipe_invalid_kit_kind wishsmith.recipe/2 specifying unsupported technique_kit.kind triggers rc-kit-01 rc-kit-01 recipe failure static">
+        <td><code class="id-tag">MM-050_recipe_invalid_kit_kind</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-recipe">Recipe Schema</span></td>
+        <td><code class="code-tag">RC-KIT-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>wishsmith.recipe/2 specifying unsupported technique_kit.kind triggers RC-KIT-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-051_baked_landmark_floating baked recipe_baked.json landmark spawned at y=3.5 above ground_y=0 triggers fc-float-01 fc-float-01 godot4 failure static">
+        <td><code class="id-tag">MM-051_baked_landmark_floating</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-FLOAT-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Baked recipe_baked.json landmark spawned at y=3.5 above ground_y=0 triggers FC-FLOAT-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-052_negative_transform3d_det meshinstance3d with negative-determinant transform3d (-1,0,0...) flips normals (fc-scale-01) fc-scale-01 godot4 failure static">
+        <td><code class="id-tag">MM-052_negative_transform3d_det</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-SCALE-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>MeshInstance3D with negative-determinant Transform3D (-1,0,0...) flips normals (FC-SCALE-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-053_area3d_zero_collision_mask area3d trigger with collision_mask=0 can never detect any body (fc-mask-01) fc-mask-01 godot4 failure static">
+        <td><code class="id-tag">MM-053_area3d_zero_collision_mask</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-MASK-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Area3D trigger with collision_mask=0 can never detect any body (FC-MASK-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="visual"
+          data-search="mm-054_pitch_black_unlit_scene pitch-black scene with zero ambient or directional lighting triggers fc-vis-blowout dark screen check fc-vis-blowout godot4 failure visual">
+        <td><code class="id-tag">MM-054_pitch_black_unlit_scene</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-VIS-BLOWOUT</code></td>
+        <td><span class="tier-tag">visual</span></td>
+        <td><span class="no">No</span></td>
+        <td>Pitch-black scene with zero ambient or directional lighting triggers FC-VIS-BLOWOUT dark screen check</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-055_external_analytics_in_kids_portal kids portal script referencing google-analytics telemetry triggers coppa gate (fc-priv-01) fc-priv-01 web failure static">
+        <td><code class="id-tag">MM-055_external_analytics_in_kids_portal</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-PRIV-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Kids portal script referencing google-analytics telemetry triggers COPPA gate (FC-PRIV-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="recipe"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-056_bridge_kit_invalid_material wishsmith.recipe/2 bridge_engineer span references unknown material id rc-kit-01 recipe failure static">
+        <td><code class="id-tag">MM-056_bridge_kit_invalid_material</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-recipe">Recipe Schema</span></td>
+        <td><code class="code-tag">RC-KIT-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>wishsmith.recipe/2 bridge_engineer span references unknown material ID</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-ast-001_godot_corrupt_png godot 4 project contains corrupt png texture triggering fc-tex-01 fc-tex-01 godot4 failure static">
+        <td><code class="id-tag">MM-AST-001_godot_corrupt_png</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-TEX-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Godot 4 project contains corrupt PNG texture triggering FC-TEX-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-ast-002_godot_oversized_8k_png godot 4 project contains oversized 8192x8192 png texture triggering fc-tex-01 fc-tex-01 godot4 failure static">
+        <td><code class="id-tag">MM-AST-002_godot_oversized_8k_png</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-TEX-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Godot 4 project contains oversized 8192x8192 PNG texture triggering FC-TEX-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-ast-003_godot_corrupt_wav godot 4 project contains corrupt wav audio triggering fc-audio-01 fc-audio-01 godot4 failure static">
+        <td><code class="id-tag">MM-AST-003_godot_corrupt_wav</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-AUDIO-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Godot 4 project contains corrupt WAV audio triggering FC-AUDIO-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-ast-004_unity_corrupt_png unity project contains corrupt png texture triggering fc-tex-01 fc-tex-01 unity failure static">
+        <td><code class="id-tag">MM-AST-004_unity_corrupt_png</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-TEX-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Unity project contains corrupt PNG texture triggering FC-TEX-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-ast-005_unity_corrupt_wav unity project contains corrupt wav audio triggering fc-audio-01 fc-audio-01 unity failure static">
+        <td><code class="id-tag">MM-AST-005_unity_corrupt_wav</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-AUDIO-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Unity project contains corrupt WAV audio triggering FC-AUDIO-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-uni-001_missing_mono_script_guid unity scene monobehaviour referencing nonexistent .meta guid triggers fc-uni-guid-01 fc-uni-guid-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-001_missing_mono_script_guid</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-GUID-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Unity scene MonoBehaviour referencing nonexistent .meta GUID triggers FC-UNI-GUID-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-uni-002_zero_local_scale unity transform with m_localscale {x: 0, y: 1, z: 1} triggers fc-uni-scale-01 fc-uni-scale-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-002_zero_local_scale</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-SCALE-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Unity Transform with m_LocalScale {x: 0, y: 1, z: 1} triggers FC-UNI-SCALE-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-uni-003_negative_local_scale unity transform with negative scale determinant {x: -1, y: 1, z: 1} triggers fc-uni-scale-01 fc-uni-scale-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-003_negative_local_scale</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-SCALE-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Unity Transform with negative scale determinant {x: -1, y: 1, z: 1} triggers FC-UNI-SCALE-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-uni-004_camera_underground unity main camera placed below ground at y=-3.2 triggers fc-uni-cam-01 fc-uni-cam-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-004_camera_underground</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-CAM-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Unity Main Camera placed below ground at y=-3.2 triggers FC-UNI-CAM-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-uni-005_missing_camera_in_scene unity scene with zero camera components triggers fc-uni-cam-01 fc-uni-cam-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-005_missing_camera_in_scene</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-CAM-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Unity scene with zero Camera components triggers FC-UNI-CAM-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-uni-006_dynamic_rb_nonconvex_meshcollider unity dynamic rigidbody paired with non-convex meshcollider (m_convex: 0) triggers fc-uni-phys-01 fc-uni-phys-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-006_dynamic_rb_nonconvex_meshcollider</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-PHYS-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Unity dynamic Rigidbody paired with non-convex MeshCollider (m_Convex: 0) triggers FC-UNI-PHYS-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-uni-007_legacy_application_loadlevel unity c# script calling removed application.loadlevel() triggers fc-uni-cs-01 fc-uni-cs-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-007_legacy_application_loadlevel</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-CS-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Unity C# script calling removed Application.LoadLevel() triggers FC-UNI-CS-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-uni-008_legacy_rigidbody_velocity unity c# script using removed rigidbody.velocity property triggers fc-uni-cs-01 fc-uni-cs-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-008_legacy_rigidbody_velocity</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-CS-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Unity C# script using removed rigidbody.velocity property triggers FC-UNI-CS-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-uni-009_process_start_security_block unity c# script calling process.start() is blocked by fc-gd-02 security gate fc-gd-02 unity failure static">
+        <td><code class="id-tag">MM-UNI-009_process_start_security_block</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-GD-02</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Unity C# script calling Process.Start() is blocked by FC-GD-02 security gate</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-uni-010_floating_mesh_renderer unity meshrenderer prop floating at y=5.5 above ground triggers fc-uni-float-01 fc-uni-float-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-010_floating_mesh_renderer</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-FLOAT-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Unity MeshRenderer prop floating at y=5.5 above ground triggers FC-UNI-FLOAT-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-uni-011_coppa_unity_analytics kid-safe unity project embeds unityanalytics telemetry call triggering fc-priv-01 fc-priv-01 web failure static">
+        <td><code class="id-tag">MM-UNI-011_coppa_unity_analytics</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-PRIV-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Kid-safe Unity project embeds UnityAnalytics telemetry call triggering FC-PRIV-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-uni-012_legacy_gameobject_active unity c# script uses removed legacy gameobject.active = false api (fc-uni-cs-01) fc-uni-cs-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-012_legacy_gameobject_active</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-CS-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Unity C# script uses removed legacy gameObject.active = false API (FC-UNI-CS-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-001_js_syntax_error html5 game script with broken js syntax triggers fc-web-syntax fc-web-syntax web failure static">
+        <td><code class="id-tag">MM-WEB-001_js_syntax_error</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-WEB-SYNTAX</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game script with broken JS syntax triggers FC-WEB-SYNTAX</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-002_missing_script_src html5 index.html references missing local script ./missing_engine.js (fc-res-01) fc-res-01 web failure static">
+        <td><code class="id-tag">MM-WEB-002_missing_script_src</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-RES-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 index.html references missing local script ./missing_engine.js (FC-RES-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-003_missing_canvas_element html5 game defines neither &lt;canvas&gt; nor dynamic canvas/webgl renderer (fc-web-canvas) fc-web-canvas web failure static">
+        <td><code class="id-tag">MM-WEB-003_missing_canvas_element</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-WEB-CANVAS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game defines neither &lt;canvas&gt; nor dynamic Canvas/WebGL renderer (FC-WEB-CANVAS)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-004_eval_security_block html5 game calling dynamic eval() is blocked by fc-gd-02 security gate fc-gd-02 web failure static">
+        <td><code class="id-tag">MM-WEB-004_eval_security_block</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-GD-02</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game calling dynamic eval() is blocked by FC-GD-02 security gate</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-005_coppa_analytics_script kid-safe html5 game loading google-analytics script triggers coppa gate (fc-priv-01) fc-priv-01 web failure static">
+        <td><code class="id-tag">MM-WEB-005_coppa_analytics_script</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-PRIV-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Kid-safe HTML5 game loading google-analytics script triggers COPPA gate (FC-PRIV-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-006_missing_fetch_asset html5 game fetch(&quot;./assets/missing_level.json&quot;) missing on disk triggers fc-res-01 fc-res-01 web failure static">
+        <td><code class="id-tag">MM-WEB-006_missing_fetch_asset</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-RES-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game fetch(&quot;./assets/missing_level.json&quot;) missing on disk triggers FC-RES-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-web-007_runtime_uncaught_exception html5 game throwing uncaught referenceerror at runtime caught live via cdp (fc-rt-err) fc-rt-err web failure browser">
+        <td><code class="id-tag">MM-WEB-007_runtime_uncaught_exception</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-RT-ERR</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game throwing uncaught ReferenceError at runtime caught live via CDP (FC-RT-ERR)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-web-008_console_error_spam html5 game logging console.error at startup caught live via cdp (fc-rt-err) fc-rt-err web failure browser">
+        <td><code class="id-tag">MM-WEB-008_console_error_spam</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-RT-ERR</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game logging console.error at startup caught live via CDP (FC-RT-ERR)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-web-009_blank_flat_canvas html5 game rendering a completely flat single-color grey screen triggers fc-vis-flat fc-vis-flat web failure browser">
+        <td><code class="id-tag">MM-WEB-009_blank_flat_canvas</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-VIS-FLAT</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game rendering a completely flat single-color grey screen triggers FC-VIS-FLAT</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-web-010_pitch_black_canvas html5 game rendering a pitch-black unlit viewport triggers fc-vis-blowout fc-vis-blowout web failure browser">
+        <td><code class="id-tag">MM-WEB-010_pitch_black_canvas</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-VIS-BLOWOUT</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game rendering a pitch-black unlit viewport triggers FC-VIS-BLOWOUT</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-web-011_overlapping_dom_hud two visible dom hud badges overlapping on screen trigger live fc-rt-hud-overlap via cdp fc-rt-hud-overlap web failure browser">
+        <td><code class="id-tag">MM-WEB-011_overlapping_dom_hud</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-RT-HUD-OVERLAP</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>Two visible DOM HUD badges overlapping on screen trigger live FC-RT-HUD-OVERLAP via CDP</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-web-012_frozen_unresponsive_canvas interactive html5 canvas ignoring all keyboard input with 0 frame diff triggers fc-rt-stuck fc-rt-stuck web failure browser">
+        <td><code class="id-tag">MM-WEB-012_frozen_unresponsive_canvas</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-RT-STUCK</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>Interactive HTML5 canvas ignoring all keyboard input with 0 frame diff triggers FC-RT-STUCK</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="browser"
+          data-search="mm-web-013_clipped_offscreen_hud html5 fixed hud positioned offscreen at left:-120px triggers fc-rt-hud-clip (auto-fixable) fc-rt-hud-clip web failure browser">
+        <td><code class="id-tag">MM-WEB-013_clipped_offscreen_hud</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-RT-HUD-CLIP</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>HTML5 fixed HUD positioned offscreen at left:-120px triggers FC-RT-HUD-CLIP (auto-fixable)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="browser"
+          data-search="mm-web-014_zero_sized_canvas html5 game declares zero-dimension &lt;canvas width=&quot;0&quot; height=&quot;0&quot;&gt; (auto-fixable) fc-web-canvas web failure browser">
+        <td><code class="id-tag">MM-WEB-014_zero_sized_canvas</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-WEB-CANVAS</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>HTML5 game declares zero-dimension &lt;canvas width=&quot;0&quot; height=&quot;0&quot;&gt; (auto-fixable)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-015_new_function_injection html5 first-party script uses disallowed new function() dynamic code execution fc-gd-02 web failure static">
+        <td><code class="id-tag">MM-WEB-015_new_function_injection</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-GD-02</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 first-party script uses disallowed new Function() dynamic code execution</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-016_coppa_sendbeacon_leak kid-safe html5 game calls navigator.sendbeacon() telemetry leak fc-priv-01 web failure static">
+        <td><code class="id-tag">MM-WEB-016_coppa_sendbeacon_leak</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-PRIV-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Kid-safe HTML5 game calls navigator.sendBeacon() telemetry leak</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-017_corrupt_json_data html5 game ships malformed level.json triggering fc-asset-01 fc-asset-01 web failure static">
+        <td><code class="id-tag">MM-WEB-017_corrupt_json_data</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-ASSET-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game ships malformed level.json triggering FC-ASSET-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-018_broken_css_link html5 index.html links to missing local stylesheet missing.css fc-res-01 web failure static">
+        <td><code class="id-tag">MM-WEB-018_broken_css_link</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-RES-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 index.html links to missing local stylesheet missing.css</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-019_corrupt_png_texture html5 game includes corrupt/truncated png sprite triggering fc-tex-01 fc-tex-01 web failure static">
+        <td><code class="id-tag">MM-WEB-019_corrupt_png_texture</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-TEX-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game includes corrupt/truncated PNG sprite triggering FC-TEX-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-020_oversized_4k_web_texture html5 game ships 4096x4096 (16.7 mp) png exceeding webgl 4.19 mp texture budget fc-tex-01 web failure static">
+        <td><code class="id-tag">MM-WEB-020_oversized_4k_web_texture</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-TEX-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game ships 4096x4096 (16.7 MP) PNG exceeding WebGL 4.19 MP texture budget</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-web-021_corrupt_wav_audio html5 game includes corrupt wav sound file triggering fc-audio-01 fc-audio-01 web failure static">
+        <td><code class="id-tag">MM-WEB-021_corrupt_wav_audio</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-AUDIO-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>HTML5 game includes corrupt WAV sound file triggering FC-AUDIO-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-good-01_lamp_on_table lamp resting cleanly on 0.85m desk passes static xz support and 5-ray runtime grounding expect_pass (0 findings) godot4 known-good godot-rt">
+        <td><code class="id-tag">MM-GOOD-01_lamp_on_table</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Lamp resting cleanly on 0.85m desk passes static XZ support and 5-ray runtime grounding</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-good-02_sloped_ramp crate seated flush on a 25-degree sloped ramp passes via rfc-01 slope_allowance expect_pass (0 findings) godot4 known-good godot-rt">
+        <td><code class="id-tag">MM-GOOD-02_sloped_ramp</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Crate seated flush on a 25-degree sloped ramp passes via RFC-01 slope_allowance</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-good-03_animated_rig characterbody3d with skeleton3d and animationplayer grounded via collisionshape3d base passes cleanly expect_pass (0 findings) godot4 known-good godot-rt">
+        <td><code class="id-tag">MM-GOOD-03_animated_rig</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>CharacterBody3D with Skeleton3D and AnimationPlayer grounded via CollisionShape3D base passes cleanly</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-good-04_multi_story_interior upstairs bed resting cleanly on second-story floor slab at y=3.2m passes static and runtime checks expect_pass (0 findings) godot4 known-good godot-rt">
+        <td><code class="id-tag">MM-GOOD-04_multi_story_interior</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Upstairs bed resting cleanly on second-story floor slab at y=3.2m passes static and runtime checks</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-good-05_bridge_over_canyon bridge resting on canyon rim ledges with deep void under center ray passes via 5-ray corner hits expect_pass (0 findings) godot4 known-good godot-rt">
+        <td><code class="id-tag">MM-GOOD-05_bridge_over_canyon</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Bridge resting on canyon rim ledges with deep void under center ray passes via 5-ray corner hits</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-good-06_stacked_crates_tower three stacked staticbody3d crates resting cleanly on one another pass 5-ray grounding with 0 findings expect_pass (0 findings) godot4 known-good godot-rt">
+        <td><code class="id-tag">MM-GOOD-06_stacked_crates_tower</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Three stacked StaticBody3D crates resting cleanly on one another pass 5-ray grounding with 0 findings</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-good-07_floating_cloud_metadata decorative sky cloud high at y=12 tagged allow_float=true passes with 0 false positives expect_pass (0 findings) godot4 known-good godot-rt">
+        <td><code class="id-tag">MM-GOOD-07_floating_cloud_metadata</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Decorative sky cloud high at y=12 tagged allow_float=true passes with 0 false positives</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-good-08_clean_gl_compat_shader valid gl_compatibility water spatial shader passes static and runtime checks with 0 false positives expect_pass (0 findings) godot4 known-good godot-rt">
+        <td><code class="id-tag">MM-GOOD-08_clean_gl_compat_shader</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Valid gl_compatibility water spatial shader passes static and runtime checks with 0 false positives</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-09_custom_bespoke_glb_pantry bespoke creator starlight_obelisk.glb passes strict cc0 glb pantry audit with 0 findings expect_pass (0 findings) pantry known-good static">
+        <td><code class="id-tag">MM-GOOD-09_custom_bespoke_glb_pantry</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Bespoke creator starlight_obelisk.glb passes strict CC0 GLB pantry audit with 0 findings</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="godot-rt"
+          data-search="mm-good-10_clean_hud_layout_visual well-lit colorful 3d scene with non-overlapping anchored hud passes full visual sanity &amp; hud rect2 audit expect_pass (0 findings) godot4 known-good godot-rt">
+        <td><code class="id-tag">MM-GOOD-10_clean_hud_layout_visual</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">godot-rt</span></td>
+        <td><span class="no">No</span></td>
+        <td>Well-lit colorful 3D scene with non-overlapping anchored HUD passes full visual sanity &amp; HUD Rect2 audit</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-glb-01_auto_detected_pantry universal glb asset pack with grounded cc0 sculpture passes pantry gate with 0 findings expect_pass (0 findings) pantry known-good static">
+        <td><code class="id-tag">MM-GOOD-GLB-01_auto_detected_pantry</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Universal GLB asset pack with grounded CC0 sculpture passes pantry gate with 0 findings</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-uni-01_clean_unity_3d_scene clean unity 3d scene with valid .meta guid, camera above ground, convex rigidbody, and modern c# passes with 0 findings expect_pass (0 findings) unity known-good static">
+        <td><code class="id-tag">MM-GOOD-UNI-01_clean_unity_3d_scene</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Clean Unity 3D scene with valid .meta GUID, Camera above ground, convex Rigidbody, and modern C# passes with 0 findings</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-uni-02_kinematic_nonconvex_mesh unity kinematic rigidbody (m_iskinematic: 1) with non-convex meshcollider is valid and produces 0 false positives expect_pass (0 findings) unity known-good static">
+        <td><code class="id-tag">MM-GOOD-UNI-02_kinematic_nonconvex_mesh</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Unity kinematic Rigidbody (m_IsKinematic: 1) with non-convex MeshCollider is valid and produces 0 false positives</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-good-web-01_canvas2d_interactive interactive html5 canvas2d game responding cleanly to live cdp keyboard input passes with 0 findings expect_pass (0 findings) web known-good browser">
+        <td><code class="id-tag">MM-GOOD-WEB-01_canvas2d_interactive</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>Interactive HTML5 Canvas2D game responding cleanly to live CDP keyboard input passes with 0 findings</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-good-web-02_static_title_screen static html5 title screen flagged data-wishsmith-static=&quot;true&quot; passes live cdp check with 0 false positives expect_pass (0 findings) web known-good browser">
+        <td><code class="id-tag">MM-GOOD-WEB-02_static_title_screen</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>Static HTML5 title screen flagged data-wishsmith-static=&quot;true&quot; passes live CDP check with 0 false positives</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-good-web-03_white_margin_centered_canvas centered 600x400 html5 canvas on default white #ffffff page body (guards white-margin blowout) expect_pass (0 findings) web known-good browser">
+        <td><code class="id-tag">MM-GOOD-WEB-03_white_margin_centered_canvas</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>Centered 600x400 HTML5 canvas on default white #FFFFFF page body (guards white-margin blowout)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-good-web-04_retro_monochrome_canvas high-contrast dark-on-white monochrome arcade canvas (guards chrome dino style false positive) expect_pass (0 findings) web known-good browser">
+        <td><code class="id-tag">MM-GOOD-WEB-04_retro_monochrome_canvas</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>High-contrast dark-on-white monochrome arcade canvas (guards Chrome Dino style false positive)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-good-web-05_multipage_entry_and_sprite_strip multi-page index.html hub linking to play.html + 2441x130 horizontal 2d sprite strip png expect_pass (0 findings) web known-good browser">
+        <td><code class="id-tag">MM-GOOD-WEB-05_multipage_entry_and_sprite_strip</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>Multi-page index.html hub linking to play.html + 2441x130 horizontal 2D sprite strip PNG</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-web-06_vendored_min_js_warn_only non-kid-safe html5 game with vendor/helper.min.js using new function passes with warn only expect_pass (0 findings) web known-good static">
+        <td><code class="id-tag">MM-GOOD-WEB-06_vendored_min_js_warn_only</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Non-kid-safe HTML5 game with vendor/helper.min.js using new Function passes with warn only</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="0"
+          data-tier="static"
+          data-search="chaos_broken_fixture_detect multi-bug chaos fixture end-to-end check (chaos_broken_fixture_detect) multi_code_detect godot4 autofix static">
+        <td><code class="id-tag">CHAOS_BROKEN_FIXTURE_DETECT</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">MULTI_CODE_DETECT</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Multi-bug chaos fixture end-to-end check (CHAOS_BROKEN_FIXTURE_DETECT)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="runtime"
+          data-search="chaos_broken_fixture_repair multi-bug chaos fixture end-to-end check (chaos_broken_fixture_repair) autofix_pass godot4 autofix runtime">
+        <td><code class="id-tag">CHAOS_BROKEN_FIXTURE_REPAIR</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Multi-bug chaos fixture end-to-end check (CHAOS_BROKEN_FIXTURE_REPAIR)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="runtime"
+          data-search="mm-009_autofix_table_snap live deterministic auto-fix &amp; post-check proof (mm-009_autofix_table_snap) autofix_pass godot4 autofix runtime">
+        <td><code class="id-tag">MM-009_AUTOFIX_TABLE_SNAP</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-009_AUTOFIX_TABLE_SNAP)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-014_autofix_mask live deterministic auto-fix &amp; post-check proof (mm-014_autofix_mask) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-014_AUTOFIX_MASK</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-014_AUTOFIX_MASK)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="runtime"
+          data-search="mm-017_autofix_staticbody_sunk live deterministic auto-fix &amp; post-check proof (mm-017_autofix_staticbody_sunk) autofix_pass godot4 autofix runtime">
+        <td><code class="id-tag">MM-017_AUTOFIX_STATICBODY_SUNK</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-017_AUTOFIX_STATICBODY_SUNK)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-027_autofix_neg_scale live deterministic auto-fix &amp; post-check proof (mm-027_autofix_neg_scale) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-027_AUTOFIX_NEG_SCALE</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-027_AUTOFIX_NEG_SCALE)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-052_autofix_neg_transform3d live deterministic auto-fix &amp; post-check proof (mm-052_autofix_neg_transform3d) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-052_AUTOFIX_NEG_TRANSFORM3D</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-052_AUTOFIX_NEG_TRANSFORM3D)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-020_autofix_gd3_syntax live deterministic auto-fix &amp; post-check proof (mm-020_autofix_gd3_syntax) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-020_AUTOFIX_GD3_SYNTAX</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-020_AUTOFIX_GD3_SYNTAX)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-002_autofix_underground_cam live deterministic auto-fix &amp; post-check proof (mm-002_autofix_underground_cam) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-002_AUTOFIX_UNDERGROUND_CAM</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-002_AUTOFIX_UNDERGROUND_CAM)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-uni-002_autofix_scale live deterministic auto-fix &amp; post-check proof (mm-uni-002_autofix_scale) autofix_pass unity autofix static">
+        <td><code class="id-tag">MM-UNI-002_AUTOFIX_SCALE</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-UNI-002_AUTOFIX_SCALE)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-uni-006_autofix_convex live deterministic auto-fix &amp; post-check proof (mm-uni-006_autofix_convex) autofix_pass unity autofix static">
+        <td><code class="id-tag">MM-UNI-006_AUTOFIX_CONVEX</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-UNI-006_AUTOFIX_CONVEX)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-web-005_autofix_coppa live deterministic auto-fix &amp; post-check proof (mm-web-005_autofix_coppa) autofix_pass web autofix static">
+        <td><code class="id-tag">MM-WEB-005_AUTOFIX_COPPA</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-WEB-005_AUTOFIX_COPPA)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="runtime"
+          data-search="mm-web-013_autofix_hud_clip live deterministic auto-fix &amp; post-check proof (mm-web-013_autofix_hud_clip) autofix_pass web autofix runtime">
+        <td><code class="id-tag">MM-WEB-013_AUTOFIX_HUD_CLIP</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-WEB-013_AUTOFIX_HUD_CLIP)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="runtime"
+          data-search="mm-web-014_autofix_canvas_size live deterministic auto-fix &amp; post-check proof (mm-web-014_autofix_canvas_size) autofix_pass web autofix runtime">
+        <td><code class="id-tag">MM-WEB-014_AUTOFIX_CANVAS_SIZE</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-WEB-014_AUTOFIX_CANVAS_SIZE)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="autofix"
+          data-autofix="0"
+          data-tier="runtime"
+          data-search="mm-ast-006_oversized_wav_e2e ephemeral &gt;5 mb uncompressed wav detection proof (mm-ast-006_oversized_wav_e2e) fc-audio-01 web autofix runtime">
+        <td><code class="id-tag">MM-AST-006_OVERSIZED_WAV_E2E</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-AUDIO-01</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="no">No</span></td>
+        <td>Ephemeral &gt;5 MB uncompressed WAV detection proof (MM-AST-006_OVERSIZED_WAV_E2E)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="runtime"
+          data-search="heal_godot_broken_e2e one-command wishsmith heal closed-loop verification (heal_godot_broken_e2e) autofix_pass godot4 autofix runtime">
+        <td><code class="id-tag">HEAL_GODOT_BROKEN_E2E</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>One-command wishsmith heal closed-loop verification (HEAL_GODOT_BROKEN_E2E)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="runtime"
+          data-search="heal_unity_broken_e2e one-command wishsmith heal closed-loop verification (heal_unity_broken_e2e) autofix_pass unity autofix runtime">
+        <td><code class="id-tag">HEAL_UNITY_BROKEN_E2E</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>One-command wishsmith heal closed-loop verification (HEAL_UNITY_BROKEN_E2E)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="runtime"
+          data-search="heal_web_clipped_hud_e2e one-command wishsmith heal closed-loop verification (heal_web_clipped_hud_e2e) autofix_pass web autofix runtime">
+        <td><code class="id-tag">HEAL_WEB_CLIPPED_HUD_E2E</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>One-command wishsmith heal closed-loop verification (HEAL_WEB_CLIPPED_HUD_E2E)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="autofix"
+          data-autofix="0"
+          data-tier="runtime"
+          data-search="compile_web_recipe_live_e2e dual-target --target web recipe compilation + live cdp input verification (compile_web_recipe_live_e2e) autofix_pass web autofix runtime">
+        <td><code class="id-tag">COMPILE_WEB_RECIPE_LIVE_E2E</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="no">No</span></td>
+        <td>Dual-target --target web recipe compilation + live CDP input verification (COMPILE_WEB_RECIPE_LIVE_E2E)</td>
+      </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Generated offline by <code>wishsmith museum-catalog</code> · 100% self-contained static HTML · MIT License · wishsmithai.ai
+    </footer>
+  </div>
+  <script>
+    let engineFilter = 'all';
+    let onlyGood = false;
+    let onlyAutofix = false;
+    function setEngine(eng, btn) {
+      engineFilter = eng;
+      document.querySelectorAll('.pill-btn').forEach((b) => { if (b.id !== 'btn-good' && b.id !== 'btn-fix') b.classList.remove('active'); });
+      if (btn) btn.classList.add('active');
+      renderFilter();
+    }
+    function toggleFlag(kind, btn) {
+      if (kind === 'good') onlyGood = !onlyGood;
+      if (kind === 'autofix') onlyAutofix = !onlyAutofix;
+      btn.classList.toggle('active');
+      renderFilter();
+    }
+    function renderFilter() {
+      const q = (document.getElementById('q').value || '').trim().toLowerCase();
+      const rows = document.querySelectorAll('.cat-row');
+      let shown = 0;
+      rows.forEach((r) => {
+        const engOk = engineFilter === 'all' || r.dataset.engine === engineFilter;
+        const goodOk = !onlyGood || r.dataset.cat === 'known-good';
+        const fixOk = !onlyAutofix || r.dataset.autofix === '1';
+        const qOk = !q || (r.dataset.search || '').includes(q);
+        const vis = engOk && goodOk && fixOk && qOk;
+        r.style.display = vis ? '' : 'none';
+        if (vis) shown++;
+      });
+      document.getElementById('count-note').textContent = 'Showing ' + shown + ' of ' + rows.length + ' checks';
+    }
+  </script>
+</body>
+</html>

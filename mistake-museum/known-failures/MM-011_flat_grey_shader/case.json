@@ -1,0 +1,9 @@
+{
+  "id": "MM-011_flat_grey_shader",
+  "title": "Flat unshaded grey silhouette viewport triggers FC-VIS-FLAT",
+  "kind": "project",
+  "expectedCode": "FC-VIS-FLAT",
+  "autoFixable": false,
+  "requiresGodot": true,
+  "requiresVisual": true
+}

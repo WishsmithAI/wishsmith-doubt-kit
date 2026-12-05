@@ -1,0 +1,39 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ledge"]
+size = Vector3(4, 2, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ledge"]
+size = Vector3(4, 2, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bridge"]
+size = Vector3(6, 0.3, 2)
+
+[node name="Main" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 3.5, 8)
+
+[node name="WestRim" type="StaticBody3D" parent="."]
+position = Vector3(-4, -1, 0)
+
+[node name="RimMeshW" type="MeshInstance3D" parent="WestRim"]
+mesh = SubResource("BoxMesh_ledge")
+metadata/ground_surface = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WestRim"]
+shape = SubResource("BoxShape3D_ledge")
+
+[node name="EastRim" type="StaticBody3D" parent="."]
+position = Vector3(4, -1, 0)
+
+[node name="RimMeshE" type="MeshInstance3D" parent="EastRim"]
+mesh = SubResource("BoxMesh_ledge")
+metadata/ground_surface = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EastRim"]
+shape = SubResource("BoxShape3D_ledge")
+
+[node name="CanyonBridge" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.15, 0)
+mesh = SubResource("BoxMesh_bridge")

@@ -1,0 +1,8 @@
+{
+  "id": "MM-001_floating_prop",
+  "title": "MeshInstance3D prop floats 2m above ground_y",
+  "kind": "project",
+  "expectedCode": "FC-FLOAT-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

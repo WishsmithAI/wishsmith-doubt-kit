@@ -1,0 +1,517 @@
+#!/usr/bin/env node
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { validateRecipeFile } from '../recipes/schema/validator.mjs';
+import { compileWebRecipe } from '../recipes/compiler/compile_web.mjs';
+import { runFloatCheck } from '../doubt-kit/float-check/cli.mjs';
+import { runPantryAudit } from '../doubt-kit/float-check/checks/pantry_check.mjs';
+import { findBrowserBinary } from '../doubt-kit/adapters/web_game_adapter.mjs';
+import { runFloatFix } from '../doubt-kit/float-fix/cli.mjs';
+import { runGatekeeper } from '../doubt-kit/gatekeeper/evaluator.mjs';
+import { runHealLoop } from '../doubt-kit/heal/cli.mjs';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const KNOWN_DIR = resolve(__dirname, 'known-failures');
+const KNOWN_GOOD_DIR = resolve(__dirname, 'known-good');
+const BROKEN_FIXTURE_DIR = resolve(__dirname, 'broken-game-fixture');
+
+export function recordFailure({ id, title, code, fixtureDir, autoFixable = false, kind = 'project' }) {
+  if (!id || !code || !fixtureDir) {
+    throw new Error('recordFailure requires id, code, and fixtureDir');
+  }
+  const dest = join(KNOWN_DIR, id);
+  if (existsSync(dest)) {
+    throw new Error(`Museum case '${id}' already exists`);
+  }
+  mkdirSync(dest, { recursive: true });
+  cpSync(resolve(fixtureDir), dest, { recursive: true });
+  writeFileSync(
+    join(dest, 'case.json'),
+    JSON.stringify(
+      {
+        id,
+        title: title || id,
+        kind,
+        expectedCode: code,
+        autoFixable: Boolean(autoFixable),
+        requiresGodot: code.startsWith('FC-RT'),
+        recordedAt: new Date().toISOString(),
+      },
+      null,
+      2,
+    ) + '\n',
+    'utf8',
+  );
+  return dest;
+}
+
+export function runMuseumSuite(opts = {}) {
+  const godotPath = opts.godotPath || process.env.GODOT || null;
+  const browserPath = findBrowserBinary(opts.browserPath || null);
+  const requireVisual = Boolean(opts.requireVisual);
+  const hasDisplay =
+    process.platform === 'win32' ||
+    process.platform === 'darwin' ||
+    Boolean(process.env.DISPLAY || process.env.WAYLAND_DISPLAY);
+  const results = [];
+  let passed = 0;
+  let failed = 0;
+  let skipped = 0;
+
+  const caseDirs = readdirSync(KNOWN_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name)
+    .sort();
+
+  for (const name of caseDirs) {
+    const dir = join(KNOWN_DIR, name);
+    const meta = JSON.parse(readFileSync(join(dir, 'case.json'), 'utf8'));
+
+    if ((meta.requiresGodot || meta.requiresVisual) && !meta.requiresBrowser && !godotPath) {
+      skipped++;
+      results.push({ id: meta.id, status: 'SKIPPED_NO_GODOT', expectedCode: meta.expectedCode });
+      continue;
+    }
+
+    if (meta.requiresBrowser && !browserPath) {
+      skipped++;
+      results.push({ id: meta.id, status: 'SKIPPED_NO_BROWSER', expectedCode: meta.expectedCode });
+      continue;
+    }
+
+    if (meta.requiresVisual && !meta.requiresBrowser && !hasDisplay) {
+      if (requireVisual) {
+        failed++;
+        results.push({ id: meta.id, status: 'FAIL', expectedCode: meta.expectedCode, detail: 'no visual display available' });
+      } else {
+        skipped++;
+        results.push({ id: meta.id, status: 'SKIPPED_NO_DISPLAY', expectedCode: meta.expectedCode });
+      }
+      continue;
+    }
+
+    let codes = [];
+    if (meta.kind === 'recipe') {
+      const r = validateRecipeFile(join(dir, 'recipe.json'));
+      codes = r.errors.map((e) => e.code);
+    } else if (meta.kind === 'pantry') {
+      const r = runPantryAudit(dir);
+      codes = r.findings.map((f) => f.code);
+    } else if (meta.kind === 'web') {
+      const tier = meta.requiresBrowser ? (meta.requiresVisual ? 'visual' : 'full') : 'fast';
+      const r = runFloatCheck(dir, { tier, engine: 'web_game', browserPath });
+      codes = r.findings.map((f) => f.code);
+    } else if (meta.kind === 'unity') {
+      const r = runFloatCheck(dir, { tier: 'fast', engine: 'unity_static' });
+      codes = r.findings.map((f) => f.code);
+    } else {
+      const tier = meta.requiresVisual ? 'visual' : meta.requiresGodot ? 'full' : 'fast';
+      const r = runFloatCheck(dir, { tier, godotPath });
+      codes = r.findings.map((f) => f.code);
+    }
+
+    const ok = codes.includes(meta.expectedCode);
+    if (ok) passed++;
+    else failed++;
+    results.push({ id: meta.id, status: ok ? 'PASS' : 'FAIL', expectedCode: meta.expectedCode, observedCodes: codes });
+  }
+
+  // Known-good positive false-positive guards (MUST PASS with 0 findings)
+  if (existsSync(KNOWN_GOOD_DIR)) {
+    const goodDirs = readdirSync(KNOWN_GOOD_DIR, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name)
+      .sort();
+
+    for (const name of goodDirs) {
+      const dir = join(KNOWN_GOOD_DIR, name);
+      const meta = JSON.parse(readFileSync(join(dir, 'case.json'), 'utf8'));
+      if (meta.kind === 'pantry') {
+        const pantryRes = runPantryAudit(dir);
+        const ok = pantryRes.ok && pantryRes.findings.length === 0;
+        if (ok) passed++;
+        else failed++;
+        results.push({
+          id: meta.id,
+          status: ok ? 'PASS' : 'FAIL',
+          expectPass: true,
+          observedCodes: pantryRes.findings.map((f) => f.code),
+        });
+        continue;
+      }
+      if (meta.kind === 'unity') {
+        const uRes = runFloatCheck(dir, { tier: 'fast', engine: 'unity_static' });
+        const ok = uRes.ok && uRes.findings.length === 0;
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: meta.id, status: ok ? 'PASS' : 'FAIL', expectPass: true, observedCodes: uRes.findings.map((f) => f.code) });
+        continue;
+      }
+      if (meta.kind === 'web') {
+        const tier = meta.requiresBrowser && browserPath ? 'full' : 'fast';
+        const wRes = runFloatCheck(dir, { tier, engine: 'web_game', browserPath });
+        const blocking = wRes.findings.filter((f) => f.severity !== 'warn');
+        const ok = wRes.ok && blocking.length === 0;
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: meta.id, status: ok ? 'PASS' : 'FAIL', expectPass: true, observedCodes: blocking.map((f) => f.code) });
+        continue;
+      }
+      const fastRes = runFloatCheck(dir, { tier: 'fast' });
+
+      let runtimeRes = null;
+      let skippedRuntime = false;
+      let visualMissingDisplay = false;
+      if (meta.requiresVisual || meta.requiresGodot) {
+        if (!godotPath) {
+          skippedRuntime = true;
+        } else if (meta.requiresVisual && !hasDisplay) {
+          if (requireVisual) visualMissingDisplay = true;
+          else skippedRuntime = true;
+        } else {
+          runtimeRes = runFloatCheck(dir, { tier: meta.requiresVisual ? 'visual' : 'full', godotPath });
+        }
+      }
+
+      const fastOk = fastRes.ok && fastRes.findings.length === 0;
+      const runtimeOk = visualMissingDisplay
+        ? false
+        : runtimeRes
+          ? runtimeRes.ok && runtimeRes.findings.length === 0
+          : skippedRuntime || !(meta.requiresGodot || meta.requiresVisual);
+      const allFindings = [...fastRes.findings, ...(runtimeRes ? runtimeRes.findings : [])];
+      const ok = fastOk && runtimeOk;
+      if (ok) passed++;
+      else failed++;
+      results.push({
+        id: meta.id,
+        status: ok ? 'PASS' : 'FAIL',
+        expectPass: true,
+        skippedRuntime,
+        observedCodes: allFindings.map((f) => f.code),
+      });
+    }
+  }
+
+  // Chaos fixture check + auto-repair + gatekeeper verification
+  const brokenCheck = runFloatCheck(BROKEN_FIXTURE_DIR, { tier: 'fast' });
+  const brokenCodes = new Set(brokenCheck.findings.map((f) => f.code));
+  const expectedChaosCodes = ['FC-FLOAT-01', 'FC-PHYS-01', 'FC-SCALE-01', 'FC-CAM-01', 'FC-GD-01'];
+  const chaosDetectedAll = expectedChaosCodes.every((c) => brokenCodes.has(c)) && brokenCheck.findings.length >= 6;
+  if (chaosDetectedAll) passed++;
+  else failed++;
+  results.push({
+    id: 'CHAOS_BROKEN_FIXTURE_DETECT',
+    status: chaosDetectedAll ? 'PASS' : 'FAIL',
+    expectedCodes: expectedChaosCodes,
+    observedCount: brokenCheck.findings.length,
+    observedCodes: [...brokenCodes],
+  });
+
+  const tmpCopy = mkdtempSync(join(tmpdir(), 'wishsmith-chaos-'));
+  try {
+    cpSync(BROKEN_FIXTURE_DIR, tmpCopy, { recursive: true });
+    const fixRes = runFloatFix(tmpCopy, { apply: true });
+    const postCheck = runFloatCheck(tmpCopy, { tier: godotPath ? 'full' : 'fast', godotPath });
+    const gateRes = runGatekeeper(tmpCopy, { tier: godotPath ? 'full' : 'fast', godotPath });
+    const repairOk = fixRes.ok && postCheck.ok && gateRes.verdict === 'PASS';
+    if (repairOk) passed++;
+    else failed++;
+    results.push({
+      id: 'CHAOS_BROKEN_FIXTURE_REPAIR',
+      status: repairOk ? 'PASS' : 'FAIL',
+      fixesApplied: fixRes.fixesPlannedOrApplied,
+      postCheckOk: postCheck.ok,
+      gateVerdict: gateRes.verdict,
+      remainingFindings: postCheck.findings,
+    });
+  } finally {
+    rmSync(tmpCopy, { recursive: true, force: true });
+  }
+
+  // Multi-surface auto-repair check: floating lamp snaps cleanly onto desk (y≈1.05), NOT slammed to floor
+  const tableDir = join(KNOWN_DIR, 'MM-009_floating_above_table');
+  if (existsSync(tableDir)) {
+    const tmpTable = mkdtempSync(join(tmpdir(), 'wishsmith-table-fix-'));
+    try {
+      cpSync(tableDir, tmpTable, { recursive: true });
+      const fixRes = runFloatFix(tmpTable, { apply: true, godotPath });
+      const postCheck = runFloatCheck(tmpTable, { tier: godotPath ? 'full' : 'fast', godotPath });
+      const repairedTscn = readFileSync(join(tmpTable, 'scenes', 'main.tscn'), 'utf8');
+      const lampMatch = repairedTscn.match(/\[node name="TableLamp"[\s\S]*?position = Vector3\([^,]+,\s*([+-]?[\d.]+),/);
+      const lampY = lampMatch ? Number(lampMatch[1]) : -999;
+      const onDeskOk = fixRes.ok && postCheck.ok && lampY >= 1.0 && lampY <= 1.1;
+      if (onDeskOk) passed++;
+      else failed++;
+      results.push({
+        id: 'MM-009_AUTOFIX_TABLE_SNAP',
+        status: onDeskOk ? 'PASS' : 'FAIL',
+        repairedLampY: lampY,
+        fixesApplied: fixRes.fixesPlannedOrApplied,
+      });
+    } finally {
+      rmSync(tmpTable, { recursive: true, force: true });
+    }
+  }
+
+  // Collision bitmask auto-repair check (FIX-MASK-01)
+  const maskDir = join(KNOWN_DIR, 'MM-014_collision_mask_mismatch');
+  if (existsSync(maskDir)) {
+    const tmpMask = mkdtempSync(join(tmpdir(), 'wishsmith-mask-fix-'));
+    try {
+      cpSync(maskDir, tmpMask, { recursive: true });
+      const fixRes = runFloatFix(tmpMask, { apply: true });
+      const postCheck = runFloatCheck(tmpMask, { tier: 'fast' });
+      const maskOk = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-MASK-01');
+      if (maskOk) passed++;
+      else failed++;
+      results.push({
+        id: 'MM-014_AUTOFIX_MASK',
+        status: maskOk ? 'PASS' : 'FAIL',
+        fixesApplied: fixRes.fixesPlannedOrApplied,
+      });
+    } finally {
+      rmSync(tmpMask, { recursive: true, force: true });
+    }
+  }
+
+  // StaticBody3D sunk crate auto-repair check (prevents parent+child double-shift)
+  const sunkDir = join(KNOWN_DIR, 'MM-017_sunk_crate_in_floor');
+  if (existsSync(sunkDir) && godotPath) {
+    const tmpSunk = mkdtempSync(join(tmpdir(), 'wishsmith-sunk-fix-'));
+    try {
+      cpSync(sunkDir, tmpSunk, { recursive: true });
+      const fixRes = runFloatFix(tmpSunk, { apply: true, godotPath });
+      const postCheck = runFloatCheck(tmpSunk, { tier: 'full', godotPath });
+      const ok = fixRes.ok && postCheck.ok && fixRes.fixesPlannedOrApplied === 1;
+      if (ok) passed++;
+      else failed++;
+      results.push({ id: 'MM-017_AUTOFIX_STATICBODY_SUNK', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+    } finally {
+      rmSync(tmpSunk, { recursive: true, force: true });
+    }
+  }
+
+  // Negative scale & Transform3D determinant auto-repair checks (FIX-SCALE-01)
+  for (const [caseName, testId] of [
+    ['MM-027_negative_scale_inverted_normal', 'MM-027_AUTOFIX_NEG_SCALE'],
+    ['MM-052_negative_transform3d_det', 'MM-052_AUTOFIX_NEG_TRANSFORM3D'],
+  ]) {
+    const scDir = join(KNOWN_DIR, caseName);
+    if (existsSync(scDir)) {
+      const tmpSc = mkdtempSync(join(tmpdir(), 'wishsmith-scale-fix-'));
+      try {
+        cpSync(scDir, tmpSc, { recursive: true });
+        const fixRes = runFloatFix(tmpSc, { apply: true });
+        const postCheck = runFloatCheck(tmpSc, { tier: 'fast' });
+        const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-SCALE-01');
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: testId, status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+      } finally {
+        rmSync(tmpSc, { recursive: true, force: true });
+      }
+    }
+  }
+
+  // Godot 3->4 GDScript syntax auto-repair check (FIX-GD-01)
+  const gdDir = join(KNOWN_DIR, 'MM-020_godot3_move_and_slide_args');
+  if (existsSync(gdDir)) {
+    const tmpGd = mkdtempSync(join(tmpdir(), 'wishsmith-gd-fix-'));
+    try {
+      cpSync(gdDir, tmpGd, { recursive: true });
+      const fixRes = runFloatFix(tmpGd, { apply: true });
+      const postCheck = runFloatCheck(tmpGd, { tier: 'fast' });
+      const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-GD-01');
+      if (ok) passed++;
+      else failed++;
+      results.push({ id: 'MM-020_AUTOFIX_GD3_SYNTAX', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+    } finally {
+      rmSync(tmpGd, { recursive: true, force: true });
+    }
+  }
+
+  // Underground Camera3D auto-repair check (FIX-CAM-01)
+  const camDir = join(KNOWN_DIR, 'MM-002_sunk_camera_underground');
+  if (existsSync(camDir)) {
+    const tmpCam = mkdtempSync(join(tmpdir(), 'wishsmith-cam-fix-'));
+    try {
+      cpSync(camDir, tmpCam, { recursive: true });
+      const fixRes = runFloatFix(tmpCam, { apply: true });
+      const postCheck = runFloatCheck(tmpCam, { tier: 'fast' });
+      const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-CAM-01');
+      if (ok) passed++;
+      else failed++;
+      results.push({ id: 'MM-002_AUTOFIX_UNDERGROUND_CAM', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+    } finally {
+      rmSync(tmpCam, { recursive: true, force: true });
+    }
+  }
+
+  // Unity static YAML auto-repair checks (FIX-UNI-SCALE-01 & FIX-UNI-PHYS-01)
+  for (const [caseName, testId, expectedFixCode] of [
+    ['MM-UNI-002_zero_local_scale', 'MM-UNI-002_AUTOFIX_SCALE', 'FIX-UNI-SCALE-01'],
+    ['MM-UNI-006_dynamic_rb_nonconvex_meshcollider', 'MM-UNI-006_AUTOFIX_CONVEX', 'FIX-UNI-PHYS-01'],
+  ]) {
+    const uDir = join(KNOWN_DIR, caseName);
+    if (existsSync(uDir)) {
+      const tmpU = mkdtempSync(join(tmpdir(), 'wishsmith-uni-fix-'));
+      try {
+        cpSync(uDir, tmpU, { recursive: true });
+        const fixRes = runFloatFix(tmpU, { apply: true, engine: 'unity_static' });
+        const postCheck = runFloatCheck(tmpU, { tier: 'fast', engine: 'unity_static' });
+        const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === expectedFixCode);
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: testId, status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+      } finally {
+        rmSync(tmpU, { recursive: true, force: true });
+      }
+    }
+  }
+
+  // HTML5 / Web deterministic auto-repair checks (FIX-WEB-PRIV-01, FIX-WEB-HUD-01, FIX-WEB-CANVAS-01)
+  for (const [caseName, testId, expectedFixCode, needsBrowser] of [
+    ['MM-WEB-005_coppa_analytics_script', 'MM-WEB-005_AUTOFIX_COPPA', 'FIX-WEB-PRIV-01', false],
+    ['MM-WEB-013_clipped_offscreen_hud', 'MM-WEB-013_AUTOFIX_HUD_CLIP', 'FIX-WEB-HUD-01', true],
+    ['MM-WEB-014_zero_sized_canvas', 'MM-WEB-014_AUTOFIX_CANVAS_SIZE', 'FIX-WEB-CANVAS-01', true],
+  ]) {
+    const wDir = join(KNOWN_DIR, caseName);
+    if (existsSync(wDir)) {
+      if (needsBrowser && !browserPath) {
+        skipped++;
+        results.push({ id: testId, status: 'SKIPPED_NO_BROWSER' });
+        continue;
+      }
+      const tmpW = mkdtempSync(join(tmpdir(), 'wishsmith-web-fix-'));
+      try {
+        cpSync(wDir, tmpW, { recursive: true });
+        const fixRes = runFloatFix(tmpW, { apply: true, engine: 'web_game', browserPath: needsBrowser ? browserPath : null });
+        const postCheck = runFloatCheck(tmpW, { tier: needsBrowser ? 'full' : 'fast', engine: 'web_game', browserPath });
+        const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === expectedFixCode);
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: testId, status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+      } finally {
+        rmSync(tmpW, { recursive: true, force: true });
+      }
+    }
+  }
+
+  // Oversized uncompressed > 5 MB WAV audio detection proof (ephemeral in tmpdir to keep git lightweight)
+  {
+    const tmpWav = mkdtempSync(join(tmpdir(), 'wishsmith-wav-big-'));
+    try {
+      writeFileSync(join(tmpWav, 'index.html'), '<!doctype html><html><body><canvas id="c" width="800" height="600"></canvas></body></html>\n', 'utf8');
+      const bigWav = Buffer.alloc(5 * 1024 * 1024 + 1024, 0);
+      bigWav.write('RIFF', 0, 'ascii');
+      bigWav.write('WAVE', 8, 'ascii');
+      writeFileSync(join(tmpWav, 'bgm.wav'), bigWav);
+      const chk = runFloatCheck(tmpWav, { tier: 'fast', engine: 'web_game' });
+      const ok = !chk.ok && chk.findings.some((f) => f.code === 'FC-AUDIO-01');
+      if (ok) passed++;
+      else failed++;
+      results.push({ id: 'MM-AST-006_OVERSIZED_WAV_E2E', status: ok ? 'PASS' : 'FAIL', expectedCode: 'FC-AUDIO-01' });
+    } finally {
+      rmSync(tmpWav, { recursive: true, force: true });
+    }
+  }
+
+  // Closed-loop wishsmith heal E2E proofs across Godot 4, Unity, and HTML5 Web
+  {
+    const tmpHG = mkdtempSync(join(tmpdir(), 'wishsmith-heal-gd-'));
+    try {
+      cpSync(BROKEN_FIXTURE_DIR, tmpHG, { recursive: true });
+      const h = runHealLoop(tmpHG, { tier: 'fast', apply: true });
+      const ok = h.ok && h.before.verdict === 'BLOCK' && h.after.overall === 100 && Boolean(h.reportHtml) && existsSync(h.reportHtml);
+      if (ok) passed++;
+      else failed++;
+      results.push({ id: 'HEAL_GODOT_BROKEN_E2E', status: ok ? 'PASS' : 'FAIL', fixesApplied: h.fixesApplied });
+    } finally {
+      rmSync(tmpHG, { recursive: true, force: true });
+    }
+  }
+  {
+    const uScale = join(KNOWN_DIR, 'MM-UNI-002_zero_local_scale');
+    const tmpHU = mkdtempSync(join(tmpdir(), 'wishsmith-heal-uni-'));
+    try {
+      cpSync(uScale, tmpHU, { recursive: true });
+      const h = runHealLoop(tmpHU, { engine: 'unity_static', tier: 'fast', apply: true });
+      const ok = h.ok && h.after.overall === 100 && Boolean(h.reportHtml) && existsSync(h.reportHtml);
+      if (ok) passed++;
+      else failed++;
+      results.push({ id: 'HEAL_UNITY_BROKEN_E2E', status: ok ? 'PASS' : 'FAIL', fixesApplied: h.fixesApplied });
+    } finally {
+      rmSync(tmpHU, { recursive: true, force: true });
+    }
+  }
+  if (browserPath) {
+    const wHud = join(KNOWN_DIR, 'MM-WEB-013_clipped_offscreen_hud');
+    const tmpHW = mkdtempSync(join(tmpdir(), 'wishsmith-heal-web-'));
+    try {
+      cpSync(wHud, tmpHW, { recursive: true });
+      const h = runHealLoop(tmpHW, { engine: 'web_game', tier: 'full', apply: true, browserPath });
+      const ok = h.ok && h.before.errors >= 1 && h.after.overall === 100 && Boolean(h.reportHtml) && existsSync(h.reportHtml);
+      if (ok) passed++;
+      else failed++;
+      results.push({ id: 'HEAL_WEB_CLIPPED_HUD_E2E', status: ok ? 'PASS' : 'FAIL', fixesApplied: h.fixesApplied });
+    } finally {
+      rmSync(tmpHW, { recursive: true, force: true });
+    }
+
+    const tmpCW = mkdtempSync(join(tmpdir(), 'wishsmith-compile-web-'));
+    try {
+      const recipePath = resolve(__dirname, '..', 'recipes', 'templates', 'showcase-games', 'lantern_keep_courtyard.recipe.json');
+      const comp = compileWebRecipe(recipePath, tmpCW);
+      const chk = comp.ok ? runFloatCheck(tmpCW, { engine: 'web_game', tier: 'full', browserPath }) : { ok: false };
+      const ok = comp.ok && chk.ok && Number(chk.runtimeStats?.input_frame_diff || 0) > 0;
+      if (ok) passed++;
+      else failed++;
+      results.push({ id: 'COMPILE_WEB_RECIPE_LIVE_E2E', status: ok ? 'PASS' : 'FAIL', diff: chk.runtimeStats?.input_frame_diff || 0 });
+    } finally {
+      rmSync(tmpCW, { recursive: true, force: true });
+    }
+  }
+
+  return { ok: failed === 0, passed, failed, skipped, godotUsed: Boolean(godotPath), browserUsed: Boolean(browserPath), results };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
+  const args = process.argv.slice(2);
+  const jsonFlag = args.includes('--json');
+
+  if (args.includes('--record')) {
+    const getArg = (flag) => {
+      const idx = args.indexOf(flag);
+      return idx !== -1 && args[idx + 1] ? args[idx + 1] : null;
+    };
+    const dest = recordFailure({
+      id: getArg('--id'),
+      title: getArg('--title'),
+      code: getArg('--code'),
+      fixtureDir: getArg('--fixture'),
+      autoFixable: getArg('--auto-fixable') === 'true',
+      kind: getArg('--kind') || 'project',
+    });
+    console.log(`MUSEUM_RECORD ok path=${dest}`);
+    process.exit(0);
+  }
+
+  let godotPath = process.env.GODOT || null;
+  const gIdx = args.indexOf('--godot');
+  if (gIdx !== -1 && args[gIdx + 1]) godotPath = args[gIdx + 1];
+  const requireVisual = args.includes('--visual');
+
+  const suite = runMuseumSuite({ godotPath, requireVisual });
+  if (jsonFlag) {
+    console.log(JSON.stringify(suite, null, 2));
+  } else {
+    for (const r of suite.results) {
+      console.log(`${r.status} ${r.id}${r.expectedCode ? ` (${r.expectedCode})` : ''}`);
+    }
+    console.log(`MUSEUM ok=${suite.ok} passed=${suite.passed} failed=${suite.failed} skipped=${suite.skipped}`);
+  }
+  process.exit(suite.ok ? 0 : 1);
+}

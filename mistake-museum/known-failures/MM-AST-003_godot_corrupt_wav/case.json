@@ -1,0 +1,8 @@
+{
+  "id": "MM-AST-003_godot_corrupt_wav",
+  "title": "Godot 4 project contains corrupt WAV audio triggering FC-AUDIO-01",
+  "kind": "project",
+  "expectedCode": "FC-AUDIO-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

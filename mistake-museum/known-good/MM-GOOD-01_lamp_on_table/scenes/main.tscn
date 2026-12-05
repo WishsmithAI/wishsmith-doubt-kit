@@ -1,0 +1,48 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(20, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_desk"]
+size = Vector3(2, 0.85, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_desk"]
+size = Vector3(2, 0.85, 1.2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lamp"]
+top_radius = 0.14
+bottom_radius = 0.18
+height = 0.4
+
+[node name="Main" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 2.2, 5)
+
+[node name="GroundBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundBody"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="GroundMesh" type="MeshInstance3D" parent="GroundBody"]
+mesh = SubResource("PlaneMesh_ground")
+metadata/ground_surface = true
+
+[node name="DeskBody" type="StaticBody3D" parent="."]
+metadata/wishsmith_entity = true
+
+[node name="DeskMesh" type="MeshInstance3D" parent="DeskBody"]
+position = Vector3(0, 0.425, 0)
+mesh = SubResource("BoxMesh_desk")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DeskBody"]
+position = Vector3(0, 0.425, 0)
+shape = SubResource("BoxShape3D_desk")
+
+[node name="TableLamp" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("CylinderMesh_lamp")

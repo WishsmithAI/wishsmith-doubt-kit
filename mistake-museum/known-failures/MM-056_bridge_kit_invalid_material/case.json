@@ -1,0 +1,7 @@
+{
+  "id": "MM-056_bridge_kit_invalid_material",
+  "title": "wishsmith.recipe/2 bridge_engineer span references unknown material ID",
+  "kind": "recipe",
+  "expectedCode": "RC-KIT-01",
+  "autoFixable": false
+}

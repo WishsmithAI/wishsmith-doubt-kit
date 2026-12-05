@@ -1,0 +1,52 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/walker.gd" id="1_walk"]
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(20, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hero"]
+radius = 0.35
+height = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_st"]
+size = Vector3(1, 1.5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_st"]
+size = Vector3(1, 1.5, 1)
+
+[node name="Main" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 2.5, 6)
+
+[node name="GroundBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundBody"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="GroundMesh" type="MeshInstance3D" parent="GroundBody"]
+mesh = SubResource("PlaneMesh_floor")
+metadata/ground_surface = true
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(0, 0, 2)
+script = ExtResource("1_walk")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("CapsuleShape3D_hero")
+
+[node name="Station_broken" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -2)
+
+[node name="StationMesh" type="MeshInstance3D" parent="Station_broken"]
+position = Vector3(0, 0.75, 0)
+mesh = SubResource("BoxMesh_st")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Station_broken"]
+position = Vector3(0, 0.75, 0)
+shape = SubResource("BoxShape3D_st")

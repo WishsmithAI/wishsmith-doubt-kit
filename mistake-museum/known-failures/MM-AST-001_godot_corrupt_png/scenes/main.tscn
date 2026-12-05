@@ -1,0 +1,4 @@
+[gd_scene format=3]
+[node name="Main" type="Node3D"]
+[node name="Cam" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 5)

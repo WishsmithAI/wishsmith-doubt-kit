@@ -1,0 +1,9 @@
+{
+  "id": "MM-054_pitch_black_unlit_scene",
+  "title": "Pitch-black scene with zero ambient or directional lighting triggers FC-VIS-BLOWOUT dark screen check",
+  "kind": "project",
+  "expectedCode": "FC-VIS-BLOWOUT",
+  "autoFixable": false,
+  "requiresGodot": true,
+  "requiresVisual": true
+}

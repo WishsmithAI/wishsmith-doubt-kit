@@ -1,0 +1,8 @@
+{
+  "id": "MM-044_zero_size_collision_box",
+  "title": "CollisionShape3D with degenerate zero-thickness BoxShape3D size=(1,0,1) triggers FC-SCALE-01",
+  "kind": "project",
+  "expectedCode": "FC-SCALE-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

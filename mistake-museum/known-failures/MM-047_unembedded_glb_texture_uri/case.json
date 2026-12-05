@@ -1,0 +1,8 @@
+{
+  "id": "MM-047_unembedded_glb_texture_uri",
+  "title": "Pantry GLB referencing unembedded external Textures/colormap.png URI triggers FC-ASSET-01",
+  "kind": "pantry",
+  "expectedCode": "FC-ASSET-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

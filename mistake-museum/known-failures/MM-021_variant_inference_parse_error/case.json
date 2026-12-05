@@ -1,0 +1,8 @@
+{
+  "id": "MM-021_variant_inference_parse_error",
+  "title": "GDScript := Variant inference on JSON.parse_string fails strict Godot 4.4 parser (FC-RT-ERR)",
+  "kind": "project",
+  "expectedCode": "FC-RT-ERR",
+  "autoFixable": false,
+  "requiresGodot": true
+}

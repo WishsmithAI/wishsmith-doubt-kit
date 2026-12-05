@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-010_pitch_black_canvas",
+  "title": "HTML5 game rendering a pitch-black unlit viewport triggers FC-VIS-BLOWOUT",
+  "kind": "web",
+  "expectedCode": "FC-VIS-BLOWOUT",
+  "autoFixable": false,
+  "requiresBrowser": true
+}

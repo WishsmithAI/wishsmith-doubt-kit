@@ -1,0 +1,7 @@
+{
+  "id": "MM-GOOD-05_bridge_over_canyon",
+  "title": "Bridge resting on canyon rim ledges with deep void under center ray passes via 5-ray corner hits",
+  "kind": "project",
+  "expectPass": true,
+  "requiresGodot": true
+}

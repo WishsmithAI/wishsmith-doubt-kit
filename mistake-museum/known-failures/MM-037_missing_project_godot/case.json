@@ -1,0 +1,8 @@
+{
+  "id": "MM-037_missing_project_godot",
+  "title": "Project directory missing project.godot manifest triggers FC-PROJ-01",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

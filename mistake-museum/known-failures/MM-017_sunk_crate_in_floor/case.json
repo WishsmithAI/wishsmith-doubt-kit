@@ -1,0 +1,8 @@
+{
+  "id": "MM-017_sunk_crate_in_floor",
+  "title": "StaticBody3D crate sunk 0.45m below floor surface triggers FC-RT-SUNK at runtime",
+  "kind": "project",
+  "expectedCode": "FC-RT-SUNK",
+  "autoFixable": false,
+  "requiresGodot": true
+}

@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-012_frozen_unresponsive_canvas",
+  "title": "Interactive HTML5 canvas ignoring all keyboard input with 0 frame diff triggers FC-RT-STUCK",
+  "kind": "web",
+  "expectedCode": "FC-RT-STUCK",
+  "autoFixable": false,
+  "requiresBrowser": true
+}

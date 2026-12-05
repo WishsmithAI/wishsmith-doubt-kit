@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-006_missing_fetch_asset",
+  "title": "HTML5 game fetch(\"./assets/missing_level.json\") missing on disk triggers FC-RES-01",
+  "kind": "web",
+  "expectedCode": "FC-RES-01",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

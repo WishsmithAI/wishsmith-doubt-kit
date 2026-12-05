@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-06_stacked_crates_tower",
+  "title": "Three stacked StaticBody3D crates resting cleanly on one another pass 5-ray grounding with 0 findings",
+  "kind": "project",
+  "requiresGodot": true
+}

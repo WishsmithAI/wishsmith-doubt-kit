@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-003_missing_canvas_element",
+  "title": "HTML5 game defines neither <canvas> nor dynamic Canvas/WebGL renderer (FC-WEB-CANVAS)",
+  "kind": "web",
+  "expectedCode": "FC-WEB-CANVAS",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

@@ -1,0 +1,8 @@
+{
+  "id": "MM-014_collision_mask_mismatch",
+  "title": "CharacterBody3D collision_mask=2 shares no bits with StaticBody3D collision_layer=1 (FC-MASK-01)",
+  "kind": "project",
+  "expectedCode": "FC-MASK-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

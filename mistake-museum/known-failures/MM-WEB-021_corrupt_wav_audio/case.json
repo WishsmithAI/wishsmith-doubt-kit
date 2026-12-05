@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-021_corrupt_wav_audio",
+  "title": "HTML5 game includes corrupt WAV sound file triggering FC-AUDIO-01",
+  "kind": "web",
+  "expectedCode": "FC-AUDIO-01",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

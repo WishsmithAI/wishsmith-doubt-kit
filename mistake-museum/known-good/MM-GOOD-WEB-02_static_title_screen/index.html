@@ -1,0 +1,10 @@
+<!doctype html><html><body data-wishsmith-static="true" style="margin:0">
+<canvas id="c" width="1280" height="720"></canvas>
+<button id="play-btn" data-hud="true" style="position:fixed;bottom:40px;left:560px;width:160px;height:44px">Play Now</button>
+<script>
+const ctx = document.getElementById('c').getContext('2d');
+const g = ctx.createLinearGradient(0,0,1280,720); g.addColorStop(0,'#1e3a8a'); g.addColorStop(1,'#38bdf8');
+ctx.fillStyle = g; ctx.fillRect(0,0,1280,720);
+ctx.fillStyle = '#4ade80'; ctx.fillRect(0,520,1280,200);
+ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(640,260,90,0,Math.PI*2); ctx.fill();
+</script></body></html>

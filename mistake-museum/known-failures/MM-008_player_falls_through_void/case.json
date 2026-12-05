@@ -1,0 +1,8 @@
+{
+  "id": "MM-008_player_falls_through_void",
+  "title": "Visual floor without StaticBody3D collider lets CharacterBody3D fall into void at runtime",
+  "kind": "project",
+  "expectedCode": "FC-RT-FALL",
+  "autoFixable": false,
+  "requiresGodot": true
+}

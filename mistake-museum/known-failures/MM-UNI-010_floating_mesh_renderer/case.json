@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-010_floating_mesh_renderer",
+  "title": "Unity MeshRenderer prop floating at y=5.5 above ground triggers FC-UNI-FLOAT-01",
+  "kind": "unity",
+  "expectedCode": "FC-UNI-FLOAT-01",
+  "autoFixable": false
+}

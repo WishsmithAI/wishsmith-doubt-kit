@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-007_legacy_application_loadlevel",
+  "title": "Unity C# script calling removed Application.LoadLevel() triggers FC-UNI-CS-01",
+  "kind": "unity",
+  "expectedCode": "FC-UNI-CS-01",
+  "autoFixable": true
+}

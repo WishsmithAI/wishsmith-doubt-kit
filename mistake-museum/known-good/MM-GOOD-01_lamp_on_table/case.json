@@ -1,0 +1,7 @@
+{
+  "id": "MM-GOOD-01_lamp_on_table",
+  "title": "Lamp resting cleanly on 0.85m desk passes static XZ support and 5-ray runtime grounding",
+  "kind": "project",
+  "expectPass": true,
+  "requiresGodot": true
+}

@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-WEB-01_canvas2d_interactive",
+  "title": "Interactive HTML5 Canvas2D game responding cleanly to live CDP keyboard input passes with 0 findings",
+  "kind": "web",
+  "requiresBrowser": true
+}

@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-08_clean_gl_compat_shader",
+  "title": "Valid gl_compatibility water spatial shader passes static and runtime checks with 0 false positives",
+  "kind": "project",
+  "requiresGodot": true
+}

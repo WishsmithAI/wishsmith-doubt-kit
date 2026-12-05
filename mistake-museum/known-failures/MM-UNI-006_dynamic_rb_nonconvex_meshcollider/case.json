@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-006_dynamic_rb_nonconvex_meshcollider",
+  "title": "Unity dynamic Rigidbody paired with non-convex MeshCollider (m_Convex: 0) triggers FC-UNI-PHYS-01",
+  "kind": "unity",
+  "expectedCode": "FC-UNI-PHYS-01",
+  "autoFixable": true
+}

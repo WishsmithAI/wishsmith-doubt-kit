@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-WEB-06_vendored_min_js_warn_only",
+  "title": "Non-kid-safe HTML5 game with vendor/helper.min.js using new Function passes with warn only",
+  "kind": "web",
+  "requiresBrowser": false
+}

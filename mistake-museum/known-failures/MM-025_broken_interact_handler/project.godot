@@ -1,0 +1,25 @@
+config_version=5
+
+[application]
+
+config/name="MM025 Broken Interact"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+
+[input]
+
+move_left={"deadzone":0.2,"events":[]}
+move_right={"deadzone":0.2,"events":[]}
+move_forward={"deadzone":0.2,"events":[]}
+move_back={"deadzone":0.2,"events":[]}
+interact={"deadzone":0.5,"events":[]}
+choice_1={"deadzone":0.5,"events":[]}

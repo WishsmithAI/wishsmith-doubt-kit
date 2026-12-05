@@ -1,0 +1,5 @@
+{
+  "id": "MM-GOOD-UNI-01_clean_unity_3d_scene",
+  "title": "Clean Unity 3D scene with valid .meta GUID, Camera above ground, convex Rigidbody, and modern C# passes with 0 findings",
+  "kind": "unity"
+}

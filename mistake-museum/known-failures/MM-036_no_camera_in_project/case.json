@@ -1,0 +1,8 @@
+{
+  "id": "MM-036_no_camera_in_project",
+  "title": "3D project containing zero Camera3D nodes renders nothing at launch (FC-CAM-01)",
+  "kind": "project",
+  "expectedCode": "FC-CAM-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

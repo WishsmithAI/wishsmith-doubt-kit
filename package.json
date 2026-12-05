@@ -1,0 +1,37 @@
+{
+  "name": "@wishsmithai/wishsmith-doubt-kit",
+  "version": "0.4.0",
+  "description": "Wishsmith AI (wishsmithai.ai) offline multi-engine Doubt Kit (Godot 4, HTML5/WebGL CDP, offline Unity YAML/C#, universal GLB), dual-target Godot+HTML5 recipe compiler, self-healing loop (wishsmith heal), offline HTML Diagnostic Studio, 9-tool MCP server, 132-check Mistake Museum, and Google Colab QA lab.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WishsmithAI/wishsmith-doubt-kit.git"
+  },
+  "homepage": "https://wishsmithai.ai",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "wishsmith": "./bin/wishsmith.mjs",
+    "wishsmith-mcp": "./bin/wishsmith-mcp.mjs",
+    "float-check": "./doubt-kit/float-check/cli.mjs",
+    "float-fix": "./doubt-kit/float-fix/cli.mjs",
+    "gatekeeper": "./doubt-kit/gatekeeper/cli.mjs",
+    "wishsmith-compile": "./recipes/compiler/compile_recipe.mjs"
+  },
+  "scripts": {
+    "validate:templates": "node ./bin/wishsmith.mjs validate-recipe ./recipes/templates/homeschool-portals/voxel_fractions_quarry.recipe.json && node ./bin/wishsmith.mjs validate-recipe ./recipes/templates/homeschool-portals/critter_biology_meadow.recipe.json && node ./bin/wishsmith.mjs validate-recipe ./recipes/templates/homeschool-portals/willow_creek_reading_town.recipe.json && node ./bin/wishsmith.mjs validate-recipe ./recipes/templates/showcase-games/timber_creek_bridge_lab.recipe.json && node ./bin/wishsmith.mjs validate-recipe ./recipes/templates/showcase-games/sunbeam_botany_greenhouse.recipe.json && node ./bin/wishsmith.mjs validate-recipe ./recipes/templates/showcase-games/lantern_keep_courtyard.recipe.json",
+    "pantry:check": "node ./bin/wishsmith.mjs pantry-check",
+    "museum:test": "node ./bin/wishsmith.mjs museum-test",
+    "museum:catalog": "node ./bin/wishsmith.mjs museum-catalog",
+    "mcp:test": "node ./bin/wishsmith-mcp.mjs --self-test",
+    "handoff:test": "node ./handoff/handoff.mjs --self-test",
+    "chaos:test": "node ./pipeline/chaos-stress-test.mjs",
+    "wishbench": "node ./bin/wishsmith.mjs wishbench",
+    "pages:build": "node ./pipeline/build-pages-site.mjs",
+    "release:verify": "node ./pipeline/verify-standalone-release.mjs",
+    "test": "npm run validate:templates && npm run pantry:check && npm run museum:test && npm run mcp:test && npm run handoff:test && npm run chaos:test"
+  },
+  "dependencies": {}
+}

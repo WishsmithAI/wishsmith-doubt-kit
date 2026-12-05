@@ -1,0 +1,8 @@
+{
+  "id": "MM-053_area3d_zero_collision_mask",
+  "title": "Area3D trigger with collision_mask=0 can never detect any body (FC-MASK-01)",
+  "kind": "project",
+  "expectedCode": "FC-MASK-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

@@ -1,0 +1,8 @@
+{
+  "id": "MM-025_broken_interact_handler",
+  "title": "Player walks to Station_broken and presses interact but no modal opens (FC-RT-INTERACT)",
+  "kind": "project",
+  "expectedCode": "FC-RT-INTERACT",
+  "autoFixable": false,
+  "requiresGodot": true
+}

@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-009_process_start_security_block",
+  "title": "Unity C# script calling Process.Start() is blocked by FC-GD-02 security gate",
+  "kind": "unity",
+  "expectedCode": "FC-GD-02",
+  "autoFixable": false
+}

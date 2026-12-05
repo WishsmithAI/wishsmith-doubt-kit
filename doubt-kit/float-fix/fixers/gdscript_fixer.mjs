@@ -1,0 +1,69 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { relative } from 'node:path';
+import { walkFiles } from '../../float-check/checks/static_checks.mjs';
+
+export function fixGdscriptsInProject(absDir, apply = false) {
+  const fixes = [];
+  const files = walkFiles(absDir).filter((f) => f.endsWith('.gd'));
+
+  for (const fullPath of files) {
+    const rel = relative(absDir, fullPath).replace(/\\/g, '/');
+    const orig = readFileSync(fullPath, 'utf8');
+    const lines = orig.split(/\r?\n/);
+    let changed = false;
+    const outLines = [];
+
+    lines.forEach((line, idx) => {
+      let next = line;
+      const ln = idx + 1;
+
+      if (/^(\s*)extends\s+Spatial\b/.test(next)) {
+        next = next.replace(/^(\s*)extends\s+Spatial\b/, '$1extends Node3D');
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded extends Spatial -> extends Node3D' });
+        changed = true;
+      } else if (/^(\s*)extends\s+KinematicBody2D\b/.test(next)) {
+        next = next.replace(/^(\s*)extends\s+KinematicBody2D\b/, '$1extends CharacterBody2D');
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded extends KinematicBody2D -> extends CharacterBody2D' });
+        changed = true;
+      } else if (/^(\s*)extends\s+KinematicBody\b/.test(next)) {
+        next = next.replace(/^(\s*)extends\s+KinematicBody\b/, '$1extends CharacterBody3D');
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded extends KinematicBody -> extends CharacterBody3D' });
+        changed = true;
+      } else if (/^(\s*)extends\s+RigidBody\b/.test(next)) {
+        next = next.replace(/^(\s*)extends\s+RigidBody\b/, '$1extends RigidBody3D');
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded extends RigidBody -> extends RigidBody3D' });
+        changed = true;
+      }
+
+      if (/^(\s*)export\s+var\b/.test(next)) {
+        next = next.replace(/^(\s*)export\s+var\b/, '$1@export var');
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded export var -> @export var' });
+        changed = true;
+      }
+      if (/^(\s*)onready\s+var\b/.test(next)) {
+        next = next.replace(/^(\s*)onready\s+var\b/, '$1@onready var');
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded onready var -> @onready var' });
+        changed = true;
+      }
+
+      const masMatch = next.match(/^(\s*)(?:[A-Za-z0-9_]+\s*=\s*)?move_and_slide\(\s*([^,)]+)\s*,\s*[^)]+\)/);
+      if (masMatch) {
+        const indent = masMatch[1];
+        const velExpr = masMatch[2].trim();
+        outLines.push(`${indent}velocity = ${velExpr}`);
+        outLines.push(`${indent}move_and_slide()`);
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded Godot 3 move_and_slide(vel, up) -> velocity + move_and_slide()' });
+        changed = true;
+        return;
+      }
+
+      outLines.push(next);
+    });
+
+    if (changed && apply) {
+      writeFileSync(fullPath, outLines.join('\n'), 'utf8');
+    }
+  }
+
+  return fixes;
+}

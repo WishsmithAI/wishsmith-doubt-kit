@@ -1,0 +1,183 @@
+{
+  "schema_version": "wishsmith.recipe/2",
+  "id": "voxel_fractions_quarry",
+  "game": {
+    "title": "Voxel Fractions Quarry",
+    "genre_style": "voxel_builder",
+    "seed": 1042,
+    "rating": "kids_7",
+    "calm_default": true,
+    "curriculum": {
+      "subject": "Mathematics: Fractions & Area",
+      "grade_band": "Grades 2-4",
+      "learning_goals": [
+        "Split unit blocks into halves, thirds, and quarters",
+        "Measure rectangular bridge area by counting square tiles",
+        "Match equivalent fractions using quarry ore stacks"
+      ],
+      "stations": [
+        {
+          "id": "st_half_bridge",
+          "title": "Half-Bridge Span",
+          "prompt": "A quarry bridge needs 8 stone blocks. You placed 4 blocks. What fraction is built?",
+          "choices": ["One quarter (1/4)", "One half (1/2)", "Three quarters (3/4)"],
+          "answer_index": 1,
+          "explanation": "4 out of 8 equal blocks is 4/8, which equals one half (1/2)!",
+          "at": [6, 0, -6],
+          "color": "#3A86FF"
+        },
+        {
+          "id": "st_area_pad",
+          "title": "Quarry Floor Grid",
+          "prompt": "A build pad is 3 blocks wide and 4 blocks long. How many square blocks fill it?",
+          "choices": ["7 blocks", "12 blocks", "16 blocks"],
+          "answer_index": 1,
+          "explanation": "3 rows of 4 square blocks equals 3 x 4 = 12 blocks of area!",
+          "at": [-7, 0, -5],
+          "color": "#FFBE0B"
+        },
+        {
+          "id": "st_equiv_ore",
+          "title": "Equivalent Ore Stack",
+          "prompt": "Which fraction of a 6-cube tower equals 1/3?",
+          "choices": ["2 out of 6 cubes", "3 out of 6 cubes", "1 out of 6 cubes"],
+          "answer_index": 0,
+          "explanation": "2/6 divides both top and bottom by 2 to make 1/3!",
+          "at": [0, 0, -12],
+          "color": "#2EC4B6"
+        }
+      ]
+    }
+  },
+  "chars": [
+    {
+      "id": "ch_builder",
+      "name": "Builder Alex",
+      "role": "player",
+      "palette": { "primary": "#3A86FF", "secondary": "#FFD166", "accent": "#264653" },
+      "height_m": 1.6,
+      "speed_mps": 6.0,
+      "spawn": [0, 0, 4],
+      "grounded": true,
+      "dialog_lines": ["Ready to measure and build!"]
+    },
+    {
+      "id": "ch_pip",
+      "name": "Mentor Pip",
+      "role": "mentor",
+      "palette": { "primary": "#F4A261", "secondary": "#2A9D8F", "accent": "#E9C46A" },
+      "height_m": 1.5,
+      "speed_mps": 3.0,
+      "spawn": [4.2, 0, 0.5],
+      "grounded": true,
+      "dialog_lines": [
+        "Welcome to the Quarry! Walk onto the 4x4 blueprint pad, pick pigments (1-3), and press E or A to place blocks.",
+        "Press Q to remove a block, or R anytime to inspect the Geometry Study Room!"
+      ]
+    },
+    {
+      "id": "ch_blockbot",
+      "name": "Surveyor Cube",
+      "role": "companion",
+      "palette": { "primary": "#2EC4B6", "secondary": "#CBF3F0", "accent": "#FF9F1C" },
+      "height_m": 1.1,
+      "speed_mps": 4.2,
+      "spawn": [-4.2, 0, 0.5],
+      "grounded": true,
+      "dialog_lines": ["Every voxel block snaps flush to the ground grid!"]
+    }
+  ],
+  "anims": [
+    { "id": "an_builder_idle", "target_char_id": "ch_builder", "kind": "idle_bob", "fps": 24, "amplitude_m": 0.04, "loop": true },
+    { "id": "an_pip_wave", "target_char_id": "ch_pip", "kind": "wave", "fps": 24, "amplitude_m": 0.08, "loop": true },
+    { "id": "an_bot_hop", "target_char_id": "ch_blockbot", "kind": "hop", "fps": 30, "amplitude_m": 0.12, "loop": true }
+  ],
+  "arc": {
+    "title": "Rebuild the Fraction Bridge",
+    "opening_prompt": "Solve all 3 fraction stations in the quarry to certify the bridge!",
+    "acts": [
+      {
+        "id": "act_quarry_mastery",
+        "title": "Certify Quarry Calculations",
+        "objective_kind": "complete_stations",
+        "target_count": 3,
+        "station_ids": ["st_half_bridge", "st_area_pad", "st_equiv_ore"],
+        "reward_badge": "Quarry Architect",
+        "completion_text": "All 3 fraction bridges verified! Great measurement work."
+      }
+    ],
+    "ending_celebration": "Bridge Certified! You mastered halves, area grids, and equivalent fractions!"
+  },
+  "rooms": [
+    {
+      "id": "rm_geometry_studio",
+      "name": "Geometry Study Room",
+      "size_m": [12, 4.5, 12],
+      "floor_y": 0,
+      "wall_color": "#EAE2B7",
+      "floor_color": "#8D99AE",
+      "entry_spawn": [0, 0, 3],
+      "props": [
+        { "id": "pr_draft_desk", "kind": "desk", "at": [0, 0, -2.5], "size_m": [2.4, 0.85, 1.1], "color": "#B07D4F", "solid": true },
+        { "id": "pr_fraction_shelf", "kind": "bookshelf", "at": [-4.2, 0, -4.0], "size_m": [1.8, 2.2, 0.7], "color": "#6D4C3D", "solid": true },
+        { "id": "pr_cube_crate", "kind": "crate", "at": [3.5, 0, -3.2], "size_m": [1.0, 1.0, 1.0], "color": "#E09F3E", "solid": true },
+        { "id": "pr_study_lamp", "kind": "lamp", "at": [2.2, 0, -2.5], "size_m": [0.5, 1.6, 0.5], "color": "#FFD166", "solid": true }
+      ]
+    }
+  ],
+  "towns": [
+    {
+      "id": "tw_quarry_plaza",
+      "name": "Sunstone Quarry Plaza",
+      "ground_y": 0,
+      "radius_m": 45,
+      "sky_top": "#4EA8DE",
+      "sky_horizon": "#CAF0F8",
+      "ground_color": "#4F9D69",
+      "landmarks": [
+        { "id": "lm_quarry_arch", "name": "Measurement Arch", "kind": "arch", "at": [0, 0, -18], "size_m": [6.0, 4.2, 1.6], "color": "#D4A373", "solid": true },
+        { "id": "lm_stepped_block_a", "name": "Sandstone Voxel Stack", "kind": "quarry_block", "at": [11, 0, -8], "size_m": [3.0, 2.4, 3.0], "color": "#E9C46A", "solid": true },
+        { "id": "lm_stepped_block_b", "name": "Slate Voxel Stack", "kind": "quarry_block", "at": [-12, 0, -8], "size_m": [3.0, 3.0, 3.0], "color": "#577590", "solid": true },
+        { "id": "lm_bridge_pad_1", "name": "Half-Span Bridge Pad", "kind": "bridge_pad", "at": [6, 0, -11], "size_m": [4.0, 0.4, 2.5], "color": "#A8DADC", "solid": true },
+        { "id": "lm_quarry_lantern", "name": "Plaza Lantern", "kind": "lantern", "at": [4, 0, 1], "size_m": [0.6, 2.8, 0.6], "color": "#F4A261", "solid": true }
+      ]
+    }
+  ],
+  "technique_kit": {
+    "kind": "voxel_builder",
+    "grid": { "origin": [-1.5, 0, -5.5], "size": [4, 1, 4] },
+    "palette": [
+      { "id": "gold", "hex": "#F4A261", "label": "Gold Stone" },
+      { "id": "blue", "hex": "#457B9D", "label": "Blue Slate" },
+      { "id": "sand", "hex": "#E9C46A", "label": "Sandstone" }
+    ],
+    "missions": [
+      {
+        "id": "m_half_bridge",
+        "prompt": "Place 4 blocks: 1/2 Gold Stone + 1/2 Blue Slate!",
+        "validator": { "total_blocks": 4, "ratios": { "gold": 0.5, "blue": 0.5 } },
+        "success_text": "2 Gold + 2 Blue = 4/4, so each stone color is exactly 1/2!"
+      },
+      {
+        "id": "m_area_pad",
+        "prompt": "Build a 6-block Sandstone pad (3 x 2 = 6 square blocks)!",
+        "validator": { "total_blocks": 6, "ratios": { "sand": 1.0 } },
+        "success_text": "6 Sandstone tiles make a 3 x 2 area floor!"
+      },
+      {
+        "id": "m_equiv_thirds",
+        "prompt": "Build 6 blocks: 1/3 (2/6) Gold + 2/3 (4/6) Blue!",
+        "validator": { "total_blocks": 6, "ratios": { "gold": 0.3333, "blue": 0.6667 } },
+        "success_text": "2 out of 6 equals 1/3 — Equivalent Fractions Mastered!"
+      }
+    ]
+  },
+  "export_target": {
+    "engine": "godot-4.4.1",
+    "platforms": ["windows", "linux", "web"],
+    "renderer": "gl_compatibility",
+    "viewport": [1280, 720],
+    "headless_smoke_ticks": 30,
+    "output_dir": "build/voxel_fractions_quarry"
+  }
+}

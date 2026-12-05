@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-008_console_error_spam",
+  "title": "HTML5 game logging console.error at startup caught live via CDP (FC-RT-ERR)",
+  "kind": "web",
+  "expectedCode": "FC-RT-ERR",
+  "autoFixable": false,
+  "requiresBrowser": true
+}

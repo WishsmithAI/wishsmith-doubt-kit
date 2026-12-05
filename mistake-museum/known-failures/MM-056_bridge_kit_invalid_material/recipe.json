@@ -1,0 +1,91 @@
+{
+  "schema_version": "wishsmith.recipe/2",
+  "id": "bad_bridge_mat",
+  "game": {
+    "title": "Bad Bridge",
+    "genre_style": "voxel_craft",
+    "rating": "kids_7",
+    "curriculum": {
+      "subject": "engineering",
+      "grade_band": "Grades 3-5",
+      "learning_goals": [
+        "Spans"
+      ],
+      "stations": []
+    }
+  },
+  "towns": [
+    {
+      "id": "t1",
+      "name": "Yard",
+      "ground_y": 0,
+      "ground_color": "#5E9E56",
+      "sky_top": "#4EA8DE",
+      "sky_horizon": "#CAF0F8",
+      "landmarks": []
+    }
+  ],
+  "rooms": [
+    {
+      "id": "r1",
+      "name": "Room",
+      "floor_y": 0,
+      "wall_color": "#EAE2B7",
+      "floor_color": "#8D99AE",
+      "props": []
+    }
+  ],
+  "chars": [
+    {
+      "id": "hero",
+      "name": "Sam",
+      "role": "player",
+      "spawn": [
+        0,
+        0,
+        4
+      ],
+      "speed_mps": 6,
+      "palette": {
+        "primary": "#3A86FF",
+        "secondary": "#FFD166",
+        "accent": "#264653"
+      }
+    }
+  ],
+  "arc": {
+    "opening_prompt": "Build!",
+    "ending_celebration": "Done!"
+  },
+  "export_target": {
+    "renderer": "gl_compatibility",
+    "viewport": [
+      1280,
+      720
+    ],
+    "output_dir": "build/bad_bridge_mat"
+  },
+  "technique_kit": {
+    "kind": "bridge_engineer",
+    "materials": [
+      {
+        "id": "timber",
+        "label": "Timber",
+        "color": "#D4A373"
+      }
+    ],
+    "spans": [
+      {
+        "span_id": "s1",
+        "title": "Creek",
+        "at": [
+          0,
+          0,
+          -4
+        ],
+        "clue": "Use stone",
+        "required_material": "nonexistent_steel"
+      }
+    ]
+  }
+}

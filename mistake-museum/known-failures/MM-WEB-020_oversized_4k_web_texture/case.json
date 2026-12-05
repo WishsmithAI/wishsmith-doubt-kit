@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-020_oversized_4k_web_texture",
+  "title": "HTML5 game ships 4096x4096 (16.7 MP) PNG exceeding WebGL 4.19 MP texture budget",
+  "kind": "web",
+  "expectedCode": "FC-TEX-01",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-001_js_syntax_error",
+  "title": "HTML5 game script with broken JS syntax triggers FC-WEB-SYNTAX",
+  "kind": "web",
+  "expectedCode": "FC-WEB-SYNTAX",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

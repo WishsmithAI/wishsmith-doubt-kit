@@ -1,0 +1,8 @@
+{
+  "id": "MM-042_godot3_kinematicbody2d_base",
+  "title": "Godot 3 extends KinematicBody2D base class instead of CharacterBody2D triggers FC-GD-01",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

@@ -1,0 +1,8 @@
+{
+  "id": "MM-048_corrupt_glb_header",
+  "title": "Non-glTF garbage binary masquerading as pantry .glb triggers FC-ASSET-01",
+  "kind": "pantry",
+  "expectedCode": "FC-ASSET-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

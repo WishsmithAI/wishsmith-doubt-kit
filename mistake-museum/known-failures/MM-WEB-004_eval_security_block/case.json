@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-004_eval_security_block",
+  "title": "HTML5 game calling dynamic eval() is blocked by FC-GD-02 security gate",
+  "kind": "web",
+  "expectedCode": "FC-GD-02",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

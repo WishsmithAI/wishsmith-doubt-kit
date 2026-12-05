@@ -1,0 +1,8 @@
+{
+  "id": "MM-015_concave_dynamic_shape",
+  "title": "RigidBody3D using ConcavePolygonShape3D triggers FC-SHAPE-01",
+  "kind": "project",
+  "expectedCode": "FC-SHAPE-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

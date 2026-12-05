@@ -1,0 +1,8 @@
+{
+  "id": "MM-027_negative_scale_inverted_normal",
+  "title": "MeshInstance3D with negative scale (-1, 1, 1) flips face normals (FC-SCALE-01)",
+  "kind": "project",
+  "expectedCode": "FC-SCALE-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

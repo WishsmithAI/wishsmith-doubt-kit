@@ -1,0 +1,12 @@
+{
+  "schema": "wishsmith.pantry/1",
+  "assets": [
+    {
+      "id": "ws:test.non_cc0@1.0.0",
+      "file": "models/crate.glb",
+      "license": "CC-BY-NC-4.0",
+      "pivot_y_offset": 0,
+      "allow_float": false
+    }
+  ]
+}

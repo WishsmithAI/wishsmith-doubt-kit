@@ -1,0 +1,8 @@
+{
+  "id": "MM-006_broken_res_path",
+  "title": "Scene references missing res:// script path",
+  "kind": "project",
+  "expectedCode": "FC-RES-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

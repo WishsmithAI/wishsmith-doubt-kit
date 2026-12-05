@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-004_camera_underground",
+  "title": "Unity Main Camera placed below ground at y=-3.2 triggers FC-UNI-CAM-01",
+  "kind": "unity",
+  "expectedCode": "FC-UNI-CAM-01",
+  "autoFixable": true
+}

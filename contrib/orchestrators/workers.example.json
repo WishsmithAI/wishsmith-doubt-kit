@@ -1,0 +1,24 @@
+{
+  "schema": "wishsmith.workers/1",
+  "note": "Copy to workers.json and fill in your private Tailscale hostnames and local Godot paths. Zero secrets stored here.",
+  "workers": [
+    {
+      "id": "laptop-worker-01",
+      "ssh_host": "worker-laptop-01.tailnet.ts.net",
+      "ssh_user": "runner",
+      "repo_dir": "~/wishsmith-doubt-kit",
+      "godot_bin": "/opt/godot/Godot_v4.4.1-stable_linux.x86_64",
+      "max_concurrent": 1,
+      "enabled": true
+    },
+    {
+      "id": "laptop-worker-02",
+      "ssh_host": "worker-laptop-02.tailnet.ts.net",
+      "ssh_user": "runner",
+      "repo_dir": "~/wishsmith-doubt-kit",
+      "godot_bin": "/opt/godot/Godot_v4.4.1-stable_linux.x86_64",
+      "max_concurrent": 1,
+      "enabled": true
+    }
+  ]
+}

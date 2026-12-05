@@ -1,0 +1,8 @@
+{
+  "id": "MM-004_zero_scale_transform",
+  "title": "MeshInstance3D has degenerate zero scale in Transform3D",
+  "kind": "project",
+  "expectedCode": "FC-SCALE-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

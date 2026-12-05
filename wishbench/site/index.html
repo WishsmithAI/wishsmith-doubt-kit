@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WishBench-QA — Offline Godot 4.4.1 Agent Verification Benchmark</title>
+  <style>
+    :root { --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --ok: #4ade80; --warn: #fbbf24; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    main { max-width: 980px; margin: 0 auto; padding: 36px 20px 64px; }
+    header h1 { margin: 0 0 8px; font-size: 2rem; color: var(--accent); }
+    header p { margin: 0 0 24px; color: var(--muted); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 24px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .card-head h2 { margin: 0; font-size: 1.25rem; }
+    .meta { margin: 4px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .pill { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #0284c7; color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .metric-box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .metric-box h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); }
+    .score { font-size: 2.2rem; font-weight: 800; color: var(--ok); margin-bottom: 8px; }
+    .score span { font-size: 1rem; color: var(--muted); font-weight: 500; }
+    ul { margin: 0; padding-left: 18px; font-size: 0.92rem; }
+    .note { color: var(--warn); font-size: 0.82rem; }
+    .notice { background: #1e293b; border: 1px dashed var(--warn); border-radius: 12px; padding: 20px; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.86rem; color: #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #0f172a; color: var(--accent); }
+    a { color: var(--accent); }
+    footer { margin-top: 32px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>WishBench-QA &amp; WishBench-Portals</h1>
+      <p>Reproducible, offline-first Godot 4.4.1 benchmark suite for 3D spatial grounding, physics reachability, real-input playtesting, and visual sanity. Zero cloud fees. Zero fabricated scores.</p>
+    </header>
+
+    <section>
+      <h2>Deterministic Compiler &amp; Doubt Kit Baseline</h2>
+      
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>wishsmith/deterministic-baseline-v0.3-multiengine</h2>
+            <p class="meta">Harness: <code>deterministic-compiler</code> &middot; Engine: <code>4.4.1-stable</code> &middot; Commit: <code>db7cbd81</code> &middot; Recorded: 2026-12-05T02:40:48.756Z</p>
+          </div>
+          <a class="pill" href="../results/baseline_deterministic.manifest.json">Manifest JSON</a>
+        </div>
+        <div class="grid">
+          <div class="metric-box">
+            <h3>Track A: WishBench-QA (132/132)</h3>
+            <div class="score">100<span>/100</span></div>
+            <ul>
+              <li>Pass@1 (Museum Recall + Precision): <strong>100.0%</strong></li>
+              <li>Pass@3 (Auto-Repair Recovery): <strong>100.0%</strong></li>
+              <li>ZSR (Zero Spatial Regressions): <strong>100.0%</strong></li>
+              <li>VSR (Visual Sanity Pass Rate): <strong>100.0%</strong></li>
+            </ul>
+          </div>
+          <div class="metric-box">
+            <h3>Track B: WishBench-Portals (6/6)</h3>
+            <div class="score">80<span>/100</span></div>
+            <ul>
+              <li>Pass@3 (Gatekeeper PASS): <strong>100.0%</strong></li>
+              <li>Real Input Bot Completion: <strong>100.0%</strong></li>
+              <li>Visual Sanity Pass Rate (VSR): <strong>100.0%</strong></li>
+              <li>Compiled WebAssembly Bundle (WBR): <strong>0.0%</strong> <span class="note">(local run without Godot Web export templates; presets verified)</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>External Model Leaderboard</h2>
+      
+      <div class="notice">
+        <strong>External LLM / Agent Leaderboard — Pending &ge; 3 Reproducible External Model Runs</strong>
+        <p>Per Wishsmith's Strict Honest-Benchmark Policy (<code>PAPER_04 §3.3</code>), zero estimated or placeholder model rows are published. Currently recorded external model manifests: <strong>0 / 3</strong>.</p>
+        <p>To submit an audited run with committed Gatekeeper JSON &amp; 4-panel contact sheets, run:</p>
+        <pre>node ./bin/wishsmith.mjs wishbench --model provider/model-version --harness claude-code --godot "$GODOT" --visual</pre>
+      </div>
+    </section>
+
+    <footer>
+      Generated by <code>wishbench/run_wishbench.mjs</code> &middot; Apache-2.0 &middot; <a href="../../docs/research/PAPER_04_AGENT_DISTRIBUTION_MCP_AND_WISHBENCH.md">Scoring Spec (Paper 04 §3.1)</a>
+    </footer>
+  </main>
+</body>
+</html>

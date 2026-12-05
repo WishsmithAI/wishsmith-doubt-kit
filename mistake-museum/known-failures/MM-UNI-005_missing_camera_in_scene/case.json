@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-005_missing_camera_in_scene",
+  "title": "Unity scene with zero Camera components triggers FC-UNI-CAM-01",
+  "kind": "unity",
+  "expectedCode": "FC-UNI-CAM-01",
+  "autoFixable": false
+}

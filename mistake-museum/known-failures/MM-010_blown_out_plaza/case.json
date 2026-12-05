@@ -1,0 +1,9 @@
+{
+  "id": "MM-010_blown_out_plaza",
+  "title": "Overexposed pure-white viewport triggers FC-VIS-BLOWOUT",
+  "kind": "project",
+  "expectedCode": "FC-VIS-BLOWOUT",
+  "autoFixable": false,
+  "requiresGodot": true,
+  "requiresVisual": true
+}

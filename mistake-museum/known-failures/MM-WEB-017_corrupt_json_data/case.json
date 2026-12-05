@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-017_corrupt_json_data",
+  "title": "HTML5 game ships malformed level.json triggering FC-ASSET-01",
+  "kind": "web",
+  "expectedCode": "FC-ASSET-01",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

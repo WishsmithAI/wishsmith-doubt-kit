@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-019_corrupt_png_texture",
+  "title": "HTML5 game includes corrupt/truncated PNG sprite triggering FC-TEX-01",
+  "kind": "web",
+  "expectedCode": "FC-TEX-01",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

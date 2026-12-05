@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-007_runtime_uncaught_exception",
+  "title": "HTML5 game throwing uncaught ReferenceError at runtime caught live via CDP (FC-RT-ERR)",
+  "kind": "web",
+  "expectedCode": "FC-RT-ERR",
+  "autoFixable": false,
+  "requiresBrowser": true
+}

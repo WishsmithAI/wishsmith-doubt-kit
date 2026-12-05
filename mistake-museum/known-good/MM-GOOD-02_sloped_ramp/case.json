@@ -1,0 +1,7 @@
+{
+  "id": "MM-GOOD-02_sloped_ramp",
+  "title": "Crate seated flush on a 25-degree sloped ramp passes via RFC-01 slope_allowance",
+  "kind": "project",
+  "expectPass": true,
+  "requiresGodot": true
+}

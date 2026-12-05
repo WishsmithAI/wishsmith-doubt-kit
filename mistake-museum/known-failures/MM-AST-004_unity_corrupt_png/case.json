@@ -1,0 +1,7 @@
+{
+  "id": "MM-AST-004_unity_corrupt_png",
+  "title": "Unity project contains corrupt PNG texture triggering FC-TEX-01",
+  "kind": "unity",
+  "expectedCode": "FC-TEX-01",
+  "autoFixable": false
+}

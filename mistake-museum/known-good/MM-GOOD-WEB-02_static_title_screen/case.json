@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-WEB-02_static_title_screen",
+  "title": "Static HTML5 title screen flagged data-wishsmith-static=\"true\" passes live CDP check with 0 false positives",
+  "kind": "web",
+  "requiresBrowser": true
+}

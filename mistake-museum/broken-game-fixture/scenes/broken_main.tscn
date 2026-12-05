@@ -1,0 +1,55 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/broken_hero.gd" id="1_hero"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(30, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crate"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lantern"]
+top_radius = 0.25
+bottom_radius = 0.25
+height = 1.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+size = Vector3(4, 2, 0.5)
+
+[node name="BrokenMain" type="Node3D"]
+script = ExtResource("1_hero")
+
+[node name="GroundBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundBody"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="GroundVisual" type="MeshInstance3D" parent="GroundBody"]
+mesh = SubResource("PlaneMesh_ground")
+metadata/ground_surface = true
+
+[node name="SunkCamera" type="Camera3D" parent="."]
+position = Vector3(0, -1.4, 6)
+
+[node name="FloatingCrate" type="MeshInstance3D" parent="."]
+position = Vector3(-3, 2.5, 0)
+mesh = SubResource("BoxMesh_crate")
+
+[node name="BuriedLantern" type="MeshInstance3D" parent="."]
+position = Vector3(3, -1.2, 0)
+mesh = SubResource("CylinderMesh_lantern")
+
+[node name="ColliderlessWall" type="StaticBody3D" parent="."]
+position = Vector3(0, 0, -5)
+
+[node name="WallMesh" type="MeshInstance3D" parent="ColliderlessWall"]
+position = Vector3(0, 1, 0)
+mesh = SubResource("BoxMesh_wall")
+
+[node name="ZeroScaleBush" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0.5, -2)
+mesh = SubResource("BoxMesh_crate")

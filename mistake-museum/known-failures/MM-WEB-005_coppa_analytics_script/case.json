@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-005_coppa_analytics_script",
+  "title": "Kid-safe HTML5 game loading google-analytics script triggers COPPA gate (FC-PRIV-01)",
+  "kind": "web",
+  "expectedCode": "FC-PRIV-01",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

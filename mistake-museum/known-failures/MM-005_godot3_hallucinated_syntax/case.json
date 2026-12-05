@@ -1,0 +1,8 @@
+{
+  "id": "MM-005_godot3_hallucinated_syntax",
+  "title": "GDScript uses deprecated Godot 3 extends Spatial and export var",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

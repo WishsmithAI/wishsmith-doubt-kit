@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-011_overlapping_dom_hud",
+  "title": "Two visible DOM HUD badges overlapping on screen trigger live FC-RT-HUD-OVERLAP via CDP",
+  "kind": "web",
+  "expectedCode": "FC-RT-HUD-OVERLAP",
+  "autoFixable": false,
+  "requiresBrowser": true
+}

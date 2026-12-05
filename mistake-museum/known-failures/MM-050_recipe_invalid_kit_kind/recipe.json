@@ -1,0 +1,125 @@
+{
+  "schema_version": "wishsmith.recipe/2",
+  "id": "invalid_kit_kind_test",
+  "game": {
+    "title": "Test Town",
+    "genre_style": "cozy_village",
+    "seed": 123,
+    "rating": "kids_7",
+    "calm_default": true,
+    "curriculum": {
+      "subject": "Reading",
+      "grade_band": "Grades 1-2",
+      "learning_goals": [
+        "Read signs"
+      ],
+      "stations": [
+        {
+          "id": "st_a",
+          "title": "Sign",
+          "prompt": "Pick A",
+          "choices": [
+            "A",
+            "B"
+          ],
+          "answer_index": 0,
+          "explanation": "Good",
+          "at": [
+            0,
+            0,
+            -4
+          ],
+          "color": "#3A86FF"
+        }
+      ]
+    }
+  },
+  "chars": [
+    {
+      "id": "ch_p",
+      "name": "Hero",
+      "role": "player",
+      "palette": {
+        "primary": "#112233",
+        "secondary": "#445566",
+        "accent": "#778899"
+      },
+      "height_m": 1.5,
+      "speed_mps": 5,
+      "spawn": [
+        0,
+        0,
+        2
+      ],
+      "grounded": true
+    }
+  ],
+  "anims": [
+    {
+      "id": "an_p",
+      "target_char_id": "ch_p",
+      "kind": "idle_bob",
+      "fps": 24,
+      "amplitude_m": 0.04,
+      "loop": true
+    }
+  ],
+  "arc": {
+    "title": "Arc",
+    "opening_prompt": "Explore!",
+    "acts": [
+      {
+        "id": "act_1",
+        "title": "Act 1",
+        "objective_kind": "complete_stations",
+        "target_count": 1,
+        "station_ids": [
+          "st_a"
+        ]
+      }
+    ],
+    "ending_celebration": "Done!"
+  },
+  "rooms": [
+    {
+      "id": "rm_1",
+      "name": "Room",
+      "size_m": [
+        8,
+        4,
+        8
+      ],
+      "floor_y": 0,
+      "entry_spawn": [
+        0,
+        0,
+        2
+      ],
+      "props": []
+    }
+  ],
+  "towns": [
+    {
+      "id": "tw_1",
+      "name": "Town",
+      "ground_y": 0,
+      "radius_m": 20,
+      "landmarks": []
+    }
+  ],
+  "export_target": {
+    "engine": "godot-4.4.1",
+    "platforms": [
+      "web"
+    ],
+    "renderer": "gl_compatibility",
+    "viewport": [
+      1280,
+      720
+    ],
+    "headless_smoke_ticks": 30
+  },
+  "technique_kit": {
+    "kind": "unsupported_arena_mode"
+  }
+}

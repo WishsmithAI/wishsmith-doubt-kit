@@ -1,0 +1,8 @@
+{
+  "id": "MM-051_baked_landmark_floating",
+  "title": "Baked recipe_baked.json landmark spawned at y=3.5 above ground_y=0 triggers FC-FLOAT-01",
+  "kind": "project",
+  "expectedCode": "FC-FLOAT-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

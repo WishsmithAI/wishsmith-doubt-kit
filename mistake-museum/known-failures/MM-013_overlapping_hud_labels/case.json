@@ -1,0 +1,8 @@
+{
+  "id": "MM-013_overlapping_hud_labels",
+  "title": "Two visible HUD labels colliding in Rect2 triggers FC-RT-HUD-OVERLAP",
+  "kind": "project",
+  "expectedCode": "FC-RT-HUD-OVERLAP",
+  "autoFixable": false,
+  "requiresGodot": true
+}

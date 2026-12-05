@@ -1,0 +1,8 @@
+{
+  "id": "MM-022_missing_main_scene_target",
+  "title": "project.godot run/main_scene points to nonexistent scene file (FC-RES-01)",
+  "kind": "project",
+  "expectedCode": "FC-RES-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

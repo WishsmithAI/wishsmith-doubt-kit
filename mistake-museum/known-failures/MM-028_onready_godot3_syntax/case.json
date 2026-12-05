@@ -1,0 +1,8 @@
+{
+  "id": "MM-028_onready_godot3_syntax",
+  "title": "Godot 3 onready var annotation instead of @onready var triggers FC-GD-01",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

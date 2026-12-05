@@ -1,0 +1,191 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+export const MAX_PANTRY_TRIS = 2500;
+
+/**
+ * Pure Node zero-dependency binary glTF 2.0 (.glb) inspector.
+ * Parses the JSON chunk to measure exact triangle count and vertex POSITION Y-min/Y-max bounds.
+ */
+export function inspectGlbFile(filePath) {
+  const buf = readFileSync(filePath);
+  if (buf.length < 20) {
+    return { ok: false, error: 'file too small for valid GLB header' };
+  }
+  const magic = buf.subarray(0, 4).toString('ascii');
+  if (magic !== 'glTF') {
+    return { ok: false, error: `invalid GLB magic '${magic}' (expected 'glTF')` };
+  }
+  const version = buf.readUInt32LE(4);
+  if (version !== 2) {
+    return { ok: false, error: `unsupported glTF version ${version} (expected 2)` };
+  }
+  const chunkLen = buf.readUInt32LE(12);
+  const chunkType = buf.subarray(16, 20).toString('ascii');
+  if (chunkType !== 'JSON' || 20 + chunkLen > buf.length) {
+    return { ok: false, error: 'missing or truncated GLB JSON chunk' };
+  }
+
+  let gltf;
+  try {
+    gltf = JSON.parse(buf.subarray(20, 20 + chunkLen).toString('utf8'));
+  } catch (err) {
+    return { ok: false, error: `invalid GLB JSON chunk: ${err.message}` };
+  }
+
+  const accessors = Array.isArray(gltf.accessors) ? gltf.accessors : [];
+  const meshes = Array.isArray(gltf.meshes) ? gltf.meshes : [];
+  let triangles = 0;
+  let minY = Infinity;
+  let maxY = -Infinity;
+
+  for (const mesh of meshes) {
+    for (const prim of mesh.primitives || []) {
+      const mode = prim.mode === undefined ? 4 : prim.mode; // 4 = TRIANGLES
+      if (prim.indices !== undefined && accessors[prim.indices]) {
+        const cnt = Number(accessors[prim.indices].count || 0);
+        if (mode === 4) triangles += Math.floor(cnt / 3);
+        else if (mode === 5 || mode === 6) triangles += Math.max(0, cnt - 2);
+      } else if (prim.attributes?.POSITION !== undefined && accessors[prim.attributes.POSITION]) {
+        const cnt = Number(accessors[prim.attributes.POSITION].count || 0);
+        if (mode === 4) triangles += Math.floor(cnt / 3);
+      }
+      if (prim.attributes?.POSITION !== undefined && accessors[prim.attributes.POSITION]) {
+        const posAcc = accessors[prim.attributes.POSITION];
+        if (Array.isArray(posAcc.min) && typeof posAcc.min[1] === 'number') {
+          minY = Math.min(minY, posAcc.min[1]);
+        }
+        if (Array.isArray(posAcc.max) && typeof posAcc.max[1] === 'number') {
+          maxY = Math.max(maxY, posAcc.max[1]);
+        }
+      }
+    }
+  }
+
+  const externalImages = [];
+  for (const img of Array.isArray(gltf.images) ? gltf.images : []) {
+    if (typeof img?.uri === 'string' && !img.uri.startsWith('data:')) {
+      externalImages.push(img.uri);
+    }
+  }
+
+  return {
+    ok: true,
+    bytes: buf.length,
+    meshes: meshes.length,
+    triangles,
+    minY: Number.isFinite(minY) ? Number(minY.toFixed(4)) : 0,
+    maxY: Number.isFinite(maxY) ? Number(maxY.toFixed(4)) : 0,
+    externalImages,
+  };
+}
+
+/**
+ * Validates an asset pantry directory containing index.json + models/*.glb.
+ * Enforces strict CC0-1.0 SPDX license, valid GLB v2 binary, <= MAX_PANTRY_TRIS, and bottom-pivot bounds.
+ */
+export function runPantryAudit(pantryDir, opts = {}) {
+  const absDir = resolve(pantryDir);
+  const maxTris = opts.maxTris || MAX_PANTRY_TRIS;
+  const findings = [];
+  const indexPath = join(absDir, 'index.json');
+
+  if (!existsSync(indexPath)) {
+    return {
+      ok: false,
+      findings: [{ severity: 'error', code: 'FC-ASSET-01', file: 'index.json', detail: 'missing pantry index.json' }],
+      stats: { assetsChecked: 0 },
+    };
+  }
+
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(indexPath, 'utf8'));
+  } catch (err) {
+    return {
+      ok: false,
+      findings: [{ severity: 'error', code: 'FC-ASSET-01', file: 'index.json', detail: `invalid index.json: ${err.message}` }],
+      stats: { assetsChecked: 0 },
+    };
+  }
+
+  const assets = Array.isArray(manifest.assets) ? manifest.assets : [];
+  let totalTris = 0;
+
+  for (const item of assets) {
+    const id = String(item.id || '(unnamed)');
+    const relPath = String(item.file || '');
+    const spdx = String(item.license || '');
+
+    if (spdx !== 'CC0-1.0') {
+      findings.push({
+        severity: 'error',
+        code: 'FC-ASSET-01',
+        file: relPath || 'index.json',
+        detail: `asset '${id}' license '${spdx}' is not strict CC0-1.0`,
+      });
+    }
+
+    const fullFile = join(absDir, relPath);
+    if (!relPath || !existsSync(fullFile)) {
+      findings.push({
+        severity: 'error',
+        code: 'FC-RES-01',
+        file: relPath || 'index.json',
+        detail: `asset '${id}' file missing: ${relPath}`,
+      });
+      continue;
+    }
+
+    const info = inspectGlbFile(fullFile);
+    if (!info.ok) {
+      findings.push({
+        severity: 'error',
+        code: 'FC-ASSET-01',
+        file: relPath,
+        detail: `asset '${id}' invalid GLB: ${info.error}`,
+      });
+      continue;
+    }
+
+    totalTris += info.triangles;
+    if (info.triangles > maxTris) {
+      findings.push({
+        severity: 'error',
+        code: 'FC-ASSET-01',
+        file: relPath,
+        detail: `asset '${id}' has ${info.triangles} triangles (exceeds WebGL2 budget ${maxTris})`,
+      });
+    }
+
+    if (info.externalImages && info.externalImages.length > 0) {
+      findings.push({
+        severity: 'error',
+        code: 'FC-ASSET-01',
+        file: relPath,
+        detail: `asset '${id}' references unembedded external image URI(s): ${info.externalImages.join(', ')}`,
+      });
+    }
+
+    const declaredPivotOffset = typeof item.pivot_y_offset === 'number' ? item.pivot_y_offset : 0;
+    const effectiveBottomY = info.minY + declaredPivotOffset;
+    if (!item.allow_float && Math.abs(effectiveBottomY) > 0.15) {
+      findings.push({
+        severity: 'error',
+        code: 'FC-FLOAT-01',
+        file: relPath,
+        detail: `asset '${id}' off-pivot bottom minY=${info.minY} (with pivot_y_offset=${declaredPivotOffset} -> ${effectiveBottomY.toFixed(3)})`,
+      });
+    }
+  }
+
+  return {
+    ok: findings.length === 0,
+    findings,
+    stats: {
+      assetsChecked: assets.length,
+      totalTriangles: totalTris,
+      maxTrisBudget: maxTris,
+    },
+  };
+}

@@ -1,0 +1,8 @@
+{
+  "id": "MM-034_kid_safety_banned_word",
+  "title": "Recipe text containing violence keyword triggers RC-KS-01 kid-safety gate",
+  "kind": "recipe",
+  "expectedCode": "RC-KS-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

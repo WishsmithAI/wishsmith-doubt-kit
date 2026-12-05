@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-011_coppa_unity_analytics",
+  "title": "Kid-safe Unity project embeds UnityAnalytics telemetry call triggering FC-PRIV-01",
+  "kind": "unity",
+  "expectedCode": "FC-PRIV-01",
+  "autoFixable": false
+}

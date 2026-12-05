@@ -1,0 +1,8 @@
+{
+  "id": "MM-009_floating_above_table",
+  "title": "Lamp hovering 0.55m above desk triggers FC-RT-FLOAT with snap_delta_y=-0.55",
+  "kind": "project",
+  "expectedCode": "FC-RT-FLOAT",
+  "autoFixable": true,
+  "requiresGodot": true
+}

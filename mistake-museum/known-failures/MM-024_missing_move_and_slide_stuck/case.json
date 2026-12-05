@@ -1,0 +1,8 @@
+{
+  "id": "MM-024_missing_move_and_slide_stuck",
+  "title": "CharacterBody3D computes velocity from Input but forgets move_and_slide() (FC-RT-STUCK)",
+  "kind": "project",
+  "expectedCode": "FC-RT-STUCK",
+  "autoFixable": false,
+  "requiresGodot": true
+}

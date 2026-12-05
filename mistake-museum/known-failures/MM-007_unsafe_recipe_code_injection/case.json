@@ -1,0 +1,8 @@
+{
+  "id": "MM-007_unsafe_recipe_code_injection",
+  "title": "Recipe injects forbidden script/res:// code reference",
+  "kind": "recipe",
+  "expectedCode": "RC-NC-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

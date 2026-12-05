@@ -1,0 +1,7 @@
+{
+  "id": "MM-GOOD-04_multi_story_interior",
+  "title": "Upstairs bed resting cleanly on second-story floor slab at y=3.2m passes static and runtime checks",
+  "kind": "project",
+  "expectPass": true,
+  "requiresGodot": true
+}

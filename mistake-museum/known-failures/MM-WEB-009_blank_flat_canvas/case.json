@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-009_blank_flat_canvas",
+  "title": "HTML5 game rendering a completely flat single-color grey screen triggers FC-VIS-FLAT",
+  "kind": "web",
+  "expectedCode": "FC-VIS-FLAT",
+  "autoFixable": false,
+  "requiresBrowser": true
+}

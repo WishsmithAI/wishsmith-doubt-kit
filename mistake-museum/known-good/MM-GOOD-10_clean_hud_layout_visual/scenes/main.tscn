@@ -1,0 +1,93 @@
+[gd_scene load_steps=9 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_grass"]
+albedo_color = Color(0.32, 0.64, 0.36, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_crate"]
+albedo_color = Color(0.88, 0.56, 0.24, 1)
+roughness = 0.65
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+size = Vector2(30, 30)
+material = SubResource("Mat_grass")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(30, 1, 30)
+
+[sub_resource type="BoxMesh" id="BoxMesh_box"]
+size = Vector3(1.6, 1.6, 1.6)
+material = SubResource("Mat_crate")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_box"]
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_day"]
+sky_top_color = Color(0.28, 0.62, 0.88, 1)
+sky_horizon_color = Color(0.78, 0.91, 0.96, 1)
+
+[sub_resource type="Sky" id="Sky_day"]
+sky_material = SubResource("SkyMat_day")
+
+[sub_resource type="Environment" id="Env_day"]
+background_mode = 2
+sky = SubResource("Sky_day")
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.9, 0.94, 1)
+ambient_light_energy = 0.45
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_day")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, 30, 0)
+light_energy = 0.95
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 2.6, 6.2)
+
+[node name="GroundBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundBody"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="GroundMesh" type="MeshInstance3D" parent="GroundBody"]
+mesh = SubResource("PlaneMesh_floor")
+metadata/ground_surface = true
+
+[node name="PlazaCube" type="StaticBody3D" parent="."]
+position = Vector3(0, 0.8, -1.5)
+metadata/wishsmith_entity = true
+
+[node name="Mesh" type="MeshInstance3D" parent="PlazaCube"]
+mesh = SubResource("BoxMesh_box")
+metadata/submesh_part = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlazaCube"]
+shape = SubResource("BoxShape3D_box")
+
+[node name="HudLayer" type="CanvasLayer" parent="."]
+
+[node name="TopTitle" type="Label" parent="HudLayer"]
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 340.0
+offset_bottom = 52.0
+text = "Clean Visual Scene"
+
+[node name="ScoreBadge" type="Label" parent="HudLayer"]
+offset_left = 1040.0
+offset_top = 18.0
+offset_right = 1250.0
+offset_bottom = 52.0
+text = "Score: 100 / 100"
+
+[node name="BottomHint" type="Label" parent="HudLayer"]
+offset_left = 340.0
+offset_top = 656.0
+offset_right = 940.0
+offset_bottom = 696.0
+text = "Clean Non-Overlapping HUD Layout"

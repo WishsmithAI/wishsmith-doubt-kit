@@ -1,0 +1,8 @@
+{
+  "id": "MM-019_area_trigger_mask_mismatch",
+  "title": "Area3D trigger mask=4 shares no bits with Player layer=1 (FC-MASK-01)",
+  "kind": "project",
+  "expectedCode": "FC-MASK-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

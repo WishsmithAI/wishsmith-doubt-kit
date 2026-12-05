@@ -1,0 +1,5 @@
+{
+  "id": "MM-GOOD-UNI-02_kinematic_nonconvex_mesh",
+  "title": "Unity kinematic Rigidbody (m_IsKinematic: 1) with non-convex MeshCollider is valid and produces 0 false positives",
+  "kind": "unity"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "MM-GOOD-10_clean_hud_layout_visual",
+  "title": "Well-lit colorful 3D scene with non-overlapping anchored HUD passes full visual sanity & HUD Rect2 audit",
+  "kind": "project",
+  "requiresGodot": true,
+  "requiresVisual": true
+}

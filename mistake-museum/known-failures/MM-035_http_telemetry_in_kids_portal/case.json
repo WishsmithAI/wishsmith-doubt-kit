@@ -1,0 +1,8 @@
+{
+  "id": "MM-035_http_telemetry_in_kids_portal",
+  "title": "Kids portal script instantiating HTTPRequest triggers COPPA zero-tracking gate (FC-PRIV-01)",
+  "kind": "project",
+  "expectedCode": "FC-PRIV-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

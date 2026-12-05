@@ -1,0 +1,7 @@
+{
+  "id": "MM-UNI-012_legacy_gameobject_active",
+  "title": "Unity C# script uses removed legacy gameObject.active = false API (FC-UNI-CS-01)",
+  "kind": "unity",
+  "expectedCode": "FC-UNI-CS-01",
+  "autoFixable": false
+}

@@ -1,0 +1,12 @@
+config_version=5
+
+[application]
+
+config/name="MM-013 Overlapping HUD Labels"
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720

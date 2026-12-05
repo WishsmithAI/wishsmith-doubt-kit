@@ -1,0 +1,8 @@
+{
+  "id": "MM-043_missing_script_res_preload",
+  "title": "GDScript preload(\"res://scripts/ghost_helper.gd\") missing on disk triggers FC-RES-01",
+  "kind": "project",
+  "expectedCode": "FC-RES-01",
+  "autoFixable": false,
+  "requiresGodot": false
+}

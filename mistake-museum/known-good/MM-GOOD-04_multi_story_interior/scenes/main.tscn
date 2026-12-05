@@ -1,0 +1,45 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
+size = Vector2(20, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slab"]
+size = Vector3(6, 0.2, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_slab"]
+size = Vector3(6, 0.2, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bed"]
+size = Vector3(1.4, 0.6, 2.0)
+
+[node name="Main" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 4.5, 8)
+
+[node name="GroundBody" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundBody"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="GroundMesh" type="MeshInstance3D" parent="GroundBody"]
+mesh = SubResource("PlaneMesh_ground")
+metadata/ground_surface = true
+
+[node name="SecondFloorSlab" type="StaticBody3D" parent="."]
+position = Vector3(0, 3.1, 0)
+
+[node name="SlabMesh" type="MeshInstance3D" parent="SecondFloorSlab"]
+mesh = SubResource("BoxMesh_slab")
+metadata/ground_surface = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SecondFloorSlab"]
+shape = SubResource("BoxShape3D_slab")
+
+[node name="UpstairsBed" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.5, 0)
+mesh = SubResource("BoxMesh_bed")

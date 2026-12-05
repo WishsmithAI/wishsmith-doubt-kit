@@ -1,0 +1,8 @@
+{
+  "id": "MM-052_negative_transform3d_det",
+  "title": "MeshInstance3D with negative-determinant Transform3D (-1,0,0...) flips normals (FC-SCALE-01)",
+  "kind": "project",
+  "expectedCode": "FC-SCALE-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}

@@ -1,0 +1,186 @@
+{
+  "schema_version": "wishsmith.recipe/2",
+  "id": "willow_creek_reading_town",
+  "game": {
+    "title": "Willow Creek Reading Town",
+    "genre_style": "cozy_village",
+    "seed": 3105,
+    "rating": "kids_5",
+    "calm_default": true,
+    "curriculum": {
+      "subject": "Language Arts: Reading & Story Sequence",
+      "grade_band": "Grades K-2",
+      "learning_goals": [
+        "Identify beginning, middle, and ending events in a short story",
+        "Choose accurate rhyming words and gentle vocabulary",
+        "Infer character feelings from cozy town clues"
+      ],
+      "stations": [
+        {
+          "id": "st_bakery_rhyme",
+          "title": "Bakery Rhyme Board",
+          "prompt": "Baker Plum is baking sweet bread! Which word rhymes with 'cake'?",
+          "choices": ["lake", "book", "tree"],
+          "answer_index": 0,
+          "explanation": "'Cake' and 'lake' both end with the '-ake' sound!",
+          "at": [6, 0, -5],
+          "color": "#F28482"
+        },
+        {
+          "id": "st_post_sequence",
+          "title": "Posthouse Story Order",
+          "prompt": "First Leo put on his boots. Next he walked outside. What makes the best ending?",
+          "choices": ["He splashed in a sunny puddle!", "He forgot to wake up.", "He ate breakfast first."],
+          "answer_index": 0,
+          "explanation": "Events happen in time order: boots on, walk outside, then splash in the puddle!",
+          "at": [-6, 0, -6],
+          "color": "#F6BD60"
+        },
+        {
+          "id": "st_library_clue",
+          "title": "Creekside Book Gazebo",
+          "prompt": "Sam smiled wide and shared his umbrella in the rain. How does Sam feel?",
+          "choices": ["Kind and cheerful", "Sleepy and grumpy", "Lost in the dark"],
+          "answer_index": 0,
+          "explanation": "Smiling wide and sharing shows Sam is kind and cheerful!",
+          "at": [0, 0, -12],
+          "color": "#84A59D"
+        }
+      ]
+    }
+  },
+  "chars": [
+    {
+      "id": "ch_reader",
+      "name": "Reader Leo",
+      "role": "player",
+      "palette": { "primary": "#F28482", "secondary": "#F7EDE2", "accent": "#84A59D" },
+      "height_m": 1.5,
+      "speed_mps": 5.5,
+      "spawn": [0, 0, 4],
+      "grounded": true,
+      "dialog_lines": ["Let's read every sign in Willow Creek!"]
+    },
+    {
+      "id": "ch_mayor_acorn",
+      "name": "Mayor Acorn",
+      "role": "mentor",
+      "palette": { "primary": "#F6BD60", "secondary": "#F5CAC3", "accent": "#6D597A" },
+      "height_m": 1.55,
+      "speed_mps": 2.8,
+      "spawn": [3.0, 0, 1.5],
+      "grounded": true,
+      "dialog_lines": [
+        "Good morning! Pick up each First, Next, and Last story postcard and deliver it to its cottage mailbox!",
+        "Press R anytime to see the cozy furniture you unlocked inside the Reading Nook!"
+      ]
+    },
+    {
+      "id": "ch_baker_plum",
+      "name": "Baker Wren",
+      "role": "villager",
+      "palette": { "primary": "#84A59D", "secondary": "#F7EDE2", "accent": "#F28482" },
+      "height_m": 1.45,
+      "speed_mps": 2.5,
+      "spawn": [6.5, 0, -2.0],
+      "grounded": true,
+      "dialog_lines": ["Warm muffins and joyful rhymes are ready on the porch!"]
+    }
+  ],
+  "anims": [
+    { "id": "an_leo_idle", "target_char_id": "ch_reader", "kind": "idle_bob", "fps": 24, "amplitude_m": 0.04, "loop": true },
+    { "id": "an_mayor_wave", "target_char_id": "ch_mayor_acorn", "kind": "wave", "fps": 24, "amplitude_m": 0.06, "loop": true },
+    { "id": "an_wren_bob", "target_char_id": "ch_baker_plum", "kind": "idle_bob", "fps": 20, "amplitude_m": 0.05, "loop": true }
+  ],
+  "arc": {
+    "title": "Finish the Town Storybook",
+    "opening_prompt": "Visit the 3 cozy reading stations to fill the missing pages of Willow Creek's storybook!",
+    "acts": [
+      {
+        "id": "act_storybook_pages",
+        "title": "Collect All Three Story Pages",
+        "objective_kind": "complete_stations",
+        "target_count": 3,
+        "station_ids": ["st_bakery_rhyme", "st_post_sequence", "st_library_clue"],
+        "reward_badge": "Town Storyteller",
+        "completion_text": "All 3 pages are bound into the Willow Creek Storybook!"
+      }
+    ],
+    "ending_celebration": "Storybook Finished! Willow Creek celebrates your reading adventure!"
+  },
+  "rooms": [
+    {
+      "id": "rm_reading_nook",
+      "name": "Willow Reading Nook",
+      "size_m": [12, 4.5, 12],
+      "floor_y": 0,
+      "wall_color": "#F7EDE2",
+      "floor_color": "#D4A373",
+      "entry_spawn": [0, 0, 3],
+      "props": [
+        { "id": "pr_story_rug", "kind": "rug", "at": [0, 0, -0.5], "size_m": [4.2, 0.08, 3.2], "color": "#F28482", "solid": false },
+        { "id": "pr_book_case", "kind": "bookshelf", "at": [-3.8, 0, -4.0], "size_m": [2.0, 2.3, 0.7], "color": "#8D6E63", "solid": true },
+        { "id": "pr_reading_desk", "kind": "desk", "at": [2.5, 0, -3.2], "size_m": [2.0, 0.85, 1.0], "color": "#BC6C25", "solid": true },
+        { "id": "pr_warm_lamp", "kind": "lamp", "at": [3.8, 0, -3.2], "size_m": [0.5, 1.65, 0.5], "color": "#F6BD60", "solid": true }
+      ]
+    }
+  ],
+  "towns": [
+    {
+      "id": "tw_willow_creek",
+      "name": "Willow Creek Village",
+      "ground_y": 0,
+      "radius_m": 44,
+      "sky_top": "#669BBC",
+      "sky_horizon": "#FDF0D5",
+      "ground_color": "#5E9E56",
+      "landmarks": [
+        { "id": "lm_bakery_cottage", "name": "Sunny Bakery Cottage", "kind": "cottage", "at": [10, 0, -10], "size_m": [4.6, 3.6, 4.2], "color": "#F5CAC3", "solid": true },
+        { "id": "lm_post_cottage", "name": "Acorn Posthouse", "kind": "cottage", "at": [-10, 0, -10], "size_m": [4.4, 3.5, 4.0], "color": "#F6BD60", "solid": true },
+        { "id": "lm_willow_pond", "name": "Duckling Creek Pond", "kind": "pond", "at": [0, 0, -19], "size_m": [7.0, 0.18, 4.5], "color": "#72EFDD", "solid": false },
+        { "id": "lm_lantern_east", "name": "Creek Lantern", "kind": "lantern", "at": [4, 0, 0], "size_m": [0.6, 2.8, 0.6], "color": "#F6BD60", "solid": true },
+        { "id": "lm_willow_tree", "name": "Old Story Willow", "kind": "tree", "at": [-12, 0, -2], "size_m": [2.6, 4.6, 2.6], "color": "#52B788", "solid": true }
+      ]
+    }
+  ],
+  "technique_kit": {
+    "kind": "cozy_village",
+    "mail_route": [
+      {
+        "step_order": 1,
+        "event_tag": "First (Beginning)",
+        "parcel_text": "First Leo put on his bright rain boots by the porch.",
+        "pickup_at": [-3.5, 0, -1.5],
+        "mailbox_at": [6.0, 0, -7.5],
+        "target_label": "Sunny Bakery Mailbox",
+        "unlock_prop": { "id": "nook_armchair", "kind": "chair", "at": [-2.2, 0, -1.5], "size_m": [1.1, 1.0, 1.1], "color": "#E07A5F", "solid": true }
+      },
+      {
+        "step_order": 2,
+        "event_tag": "Next (Middle)",
+        "parcel_text": "Next Leo walked down the lane to share his umbrella.",
+        "pickup_at": [0.0, 0, -3.0],
+        "mailbox_at": [-6.0, 0, -7.5],
+        "target_label": "Acorn Posthouse Mailbox",
+        "unlock_prop": { "id": "nook_ottoman", "kind": "table", "at": [-0.8, 0, -1.5], "size_m": [0.8, 0.55, 0.8], "color": "#F6BD60", "solid": true }
+      },
+      {
+        "step_order": 3,
+        "event_tag": "Last (Ending)",
+        "parcel_text": "Last the sun peeked out and everyone splashed in puddles!",
+        "pickup_at": [3.5, 0, -1.5],
+        "mailbox_at": [0.0, 0, -11.5],
+        "target_label": "Creekside Storybook Box",
+        "unlock_prop": { "id": "nook_globe", "kind": "lamp", "at": [2.2, 0, -1.2], "size_m": [0.65, 1.35, 0.65], "color": "#84A59D", "solid": true }
+      }
+    ]
+  },
+  "export_target": {
+    "engine": "godot-4.4.1",
+    "platforms": ["windows", "linux", "web"],
+    "renderer": "gl_compatibility",
+    "viewport": [1280, 720],
+    "headless_smoke_ticks": 30,
+    "output_dir": "build/willow_creek_reading_town"
+  }
+}

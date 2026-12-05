@@ -1,0 +1,8 @@
+{
+  "id": "MM-WEB-002_missing_script_src",
+  "title": "HTML5 index.html references missing local script ./missing_engine.js (FC-RES-01)",
+  "kind": "web",
+  "expectedCode": "FC-RES-01",
+  "autoFixable": false,
+  "requiresBrowser": false
+}

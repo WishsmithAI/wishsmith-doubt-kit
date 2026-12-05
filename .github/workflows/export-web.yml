@@ -1,0 +1,91 @@
+name: Homeschool Portals Web Export (HTML5 / WebGL2)
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'recipes/**'
+      - 'assets/pantry/**'
+      - 'pipeline/build-and-verify.sh'
+      - '.github/workflows/export-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-web-portals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cache Godot 4.4.1 binary and stripped Web export templates
+        id: godot-web-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/godot-4.4.1
+            ~/.local/share/godot/export_templates/4.4.1.stable
+          key: godot-4.4.1-web-nothreads-linux-v1
+
+      - name: Download Godot 4.4.1 + extract ONLY web_nothreads templates
+        if: steps.godot-web-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/godot-4.4.1 ~/.local/share/godot/export_templates/4.4.1.stable
+          curl -sSL "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip" -o /tmp/godot.zip
+          unzip -o /tmp/godot.zip -d /tmp/godot-4.4.1
+          chmod +x /tmp/godot-4.4.1/Godot_v4.4.1-stable_linux.x86_64
+          rm -f /tmp/godot.zip
+          # Download official export templates archive and keep ONLY single-threaded WebGL2 templates (~30 MB cached vs 1.2 GB full archive)
+          curl -sSL "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -o /tmp/templates.tpz
+          unzip -j /tmp/templates.tpz "templates/web_nothreads_*" "templates/version.txt" -d ~/.local/share/godot/export_templates/4.4.1.stable
+          rm -f /tmp/templates.tpz
+          ls -lh ~/.local/share/godot/export_templates/4.4.1.stable
+
+      - name: Verify CC0 Pantry Ingest Gate
+        run: node ./bin/wishsmith.mjs pantry-check
+
+      - name: Compile, Verify (Visual), and Export all 3 Homeschool Portals to Web
+        env:
+          GODOT: /tmp/godot-4.4.1/Godot_v4.4.1-stable_linux.x86_64
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0
+          mkdir -p dist-web
+          for r in recipes/templates/homeschool-portals/*.recipe.json; do
+            id="$(basename "$r" .recipe.json)"
+            xvfb-run -a -s "-screen 0 1280x720x24" bash ./pipeline/build-and-verify.sh \
+              --recipe "$r" \
+              --tier visual \
+              --godot "$GODOT" \
+              --export web \
+              --no-cache
+            mkdir -p "dist-web/$id"
+            cp -r "build/$id/dist/"* "dist-web/$id/"
+            cp "build/$id/CURRICULUM_CARD.md" "dist-web/$id/"
+          done
+
+      - name: Verify Zero-Tracking Static Web Bundle + Curriculum Cards
+        run: |
+          for id in voxel_fractions_quarry critter_biology_meadow willow_creek_reading_town; do
+            test -f "dist-web/$id/index.html"
+            test -f "dist-web/$id/index.wasm"
+            test -f "dist-web/$id/CURRICULUM_CARD.md"
+            # Confirm zero third-party analytics/CDN scripts in exported HTML
+            if grep -Eqi "(google-analytics|googletagmanager|facebook\.net|mixpanel|segment\.io)" "dist-web/$id/index.html"; then
+              echo "FAIL: third-party tracking detected in $id/index.html" >&2
+              exit 1
+            fi
+          done
+          echo "WEB_BUNDLE_AUDIT ok portals=3 zero_tracking=true"
+
+      - name: Upload Static HTML5 Web Builds Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: homeschool-portals-web-html5
+          path: dist-web/
+          retention-days: 14

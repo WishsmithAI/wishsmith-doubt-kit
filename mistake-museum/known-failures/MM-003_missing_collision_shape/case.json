@@ -1,0 +1,8 @@
+{
+  "id": "MM-003_missing_collision_shape",
+  "title": "StaticBody3D wall has no CollisionShape3D child",
+  "kind": "project",
+  "expectedCode": "FC-PHYS-01",
+  "autoFixable": true,
+  "requiresGodot": false
+}
