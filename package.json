@@ -1,6 +1,6 @@
 {
   "name": "@wishsmithai/wishsmith-doubt-kit",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Wishsmith AI (wishsmithai.ai) offline multi-engine Doubt Kit (Godot 4, HTML5/WebGL CDP, offline Unity YAML/C#, universal GLB), dual-target Godot+HTML5 recipe compiler, self-healing loop (wishsmith heal), offline HTML Diagnostic Studio, 9-tool MCP server, 146-check Mistake Museum, parallel 32-repo OSS hunter, and live 4-model GPU WishBench-QA harness.",
   "type": "module",
   "license": "Apache-2.0",

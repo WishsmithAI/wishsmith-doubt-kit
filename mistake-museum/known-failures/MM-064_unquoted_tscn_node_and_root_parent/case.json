@@ -1,0 +1,9 @@
+{
+  "id": "MM-064_unquoted_tscn_node_and_root_parent",
+  "title": "32B LLM-harvested bug: unquoted [node name=Main type=Node3D], parent=Main instead of parent='.', and type='GDScript' (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (ollama/qwen2.5-coder:32b on CREATE-GD-01 & CREATE-GD-02)"
+}

@@ -1,0 +1,973 @@
+{
+  "schema": "wishsmith.bench_manifest/1",
+  "suite_version": "wishbench-v2-21tasks",
+  "model_id": "ollama/codestral:22b",
+  "agent_harness": "ollama-wishbench-v2-heal",
+  "hardware": "Colab NVIDIA L4, 23034 MiB",
+  "godot_version": "4.4.1-stable",
+  "tier": "full",
+  "repo_commit_sha": "be14cc0",
+  "timestamp": "2026-12-05T19:17:40.025Z",
+  "avg_wall_clock_s": 73.87,
+  "total_wall_clock_s": 1551.33,
+  "avg_tokens_per_sec": 17.78,
+  "ab_doubt_kit_lift": {
+    "tasks_total": 21,
+    "without_wishsmith_pass_at_1": 0.4762,
+    "with_diagnostics_pass_at_2": 0.5714,
+    "with_wishsmith_pass_at_3": 0.7143,
+    "diagnostics_lift": 0.0952,
+    "heal_additional_lift": 0.1429,
+    "absolute_lift": 0.2381,
+    "recovered_by_doubt_kit": 5,
+    "recovered_by_deterministic_heal": 3,
+    "by_engine": {
+      "godot4": {
+        "tasks": 8,
+        "pass_at_1": 0.25,
+        "pass_at_2_diag": 0.375,
+        "pass_at_3": 0.625
+      },
+      "web_game": {
+        "tasks": 8,
+        "pass_at_1": 0.625,
+        "pass_at_2_diag": 0.75,
+        "pass_at_3": 0.75
+      },
+      "unity_static": {
+        "tasks": 5,
+        "pass_at_1": 0.6,
+        "pass_at_2_diag": 0.6,
+        "pass_at_3": 0.8
+      }
+    }
+  },
+  "track_a": {
+    "track": "WishBench-QA",
+    "tasks_total": 15,
+    "checks_total": 15,
+    "checks_passed": 12,
+    "checks_failed": 3,
+    "checks_skipped": 0,
+    "failure_recall": 0.8,
+    "tasks": [
+      {
+        "id": "MM-001_floating_prop",
+        "engine": "godot4",
+        "category": "spatial",
+        "pass_at_1": false,
+        "pass_at_2_diag": false,
+        "pass_at_3": true,
+        "recovered_by_heal": true,
+        "passed_turn": "heal",
+        "final_error_codes": [],
+        "elapsed_s": 47.39,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-FLOAT-01"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 25.64,
+            "tok_per_sec": 19.29
+          },
+          {
+            "turn": 2,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-FLOAT-01"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 13.16,
+            "tok_per_sec": 19.06
+          },
+          {
+            "turn": "heal",
+            "ok": true,
+            "fixes_applied": 1,
+            "fix_codes": [
+              "FIX-FLOAT-01"
+            ],
+            "error_codes": []
+          }
+        ]
+      },
+      {
+        "id": "MM-005_godot3_hallucinated_syntax",
+        "engine": "godot4",
+        "category": "syntax",
+        "pass_at_1": false,
+        "pass_at_2_diag": false,
+        "pass_at_3": true,
+        "recovered_by_heal": true,
+        "passed_turn": "heal",
+        "final_error_codes": [],
+        "elapsed_s": 27.34,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-GD-01"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 12.71,
+            "tok_per_sec": 19.26
+          },
+          {
+            "turn": 2,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-GD-01"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 6.02,
+            "tok_per_sec": 19.15
+          },
+          {
+            "turn": "heal",
+            "ok": true,
+            "fixes_applied": 2,
+            "fix_codes": [
+              "FIX-GD-01",
+              "FIX-GD-01"
+            ],
+            "error_codes": []
+          }
+        ]
+      },
+      {
+        "id": "MM-008_player_falls_through_void",
+        "engine": "godot4",
+        "category": "spatial",
+        "pass_at_1": false,
+        "pass_at_2_diag": false,
+        "pass_at_3": false,
+        "recovered_by_heal": false,
+        "passed_turn": null,
+        "final_error_codes": [
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-FALL"
+        ],
+        "elapsed_s": 101.29,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [
+              "scenes/main.tscn"
+            ],
+            "error_codes": [
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ],
+            "newly_introduced_count": 5,
+            "llm_sec": 28.22,
+            "tok_per_sec": 19
+          },
+          {
+            "turn": 2,
+            "ok": false,
+            "written_files": [
+              "scenes/main.tscn"
+            ],
+            "error_codes": [
+              "FC-RT-COLLIDER",
+              "FC-RT-FALL"
+            ],
+            "newly_introduced_count": 1,
+            "llm_sec": 29.47,
+            "tok_per_sec": 18.71
+          },
+          {
+            "turn": 3,
+            "ok": false,
+            "written_files": [
+              "scenes/main.tscn"
+            ],
+            "error_codes": [
+              "FC-RT-ERR",
+              "FC-RT-FALL"
+            ],
+            "newly_introduced_count": 2,
+            "llm_sec": 35.34,
+            "tok_per_sec": 18.43
+          }
+        ]
+      },
+      {
+        "id": "MM-014_collision_mask_mismatch",
+        "engine": "godot4",
+        "category": "spatial",
+        "pass_at_1": true,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 1,
+        "final_error_codes": [],
+        "elapsed_s": 26.54,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": true,
+            "written_files": [
+              "scenes/main.tscn"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 26.54,
+            "tok_per_sec": 18.95
+          }
+        ]
+      },
+      {
+        "id": "MM-023_null_node_runtime_crash",
+        "engine": "godot4",
+        "category": "runtime",
+        "pass_at_1": true,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 1,
+        "final_error_codes": [],
+        "elapsed_s": 10.37,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": true,
+            "written_files": [
+              "scripts/null_crash.gd"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 9.19,
+            "tok_per_sec": 19.11
+          }
+        ]
+      },
+      {
+        "id": "MM-024_missing_move_and_slide_stuck",
+        "engine": "godot4",
+        "category": "runtime",
+        "pass_at_1": false,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 2,
+        "final_error_codes": [],
+        "elapsed_s": 28.91,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [
+              "scripts/no_slide.gd"
+            ],
+            "error_codes": [
+              "FC-GD-01",
+              "FC-RT-ERR",
+              "FC-RT-STUCK"
+            ],
+            "newly_introduced_count": 4,
+            "llm_sec": 12.28,
+            "tok_per_sec": 18.93
+          },
+          {
+            "turn": 2,
+            "ok": true,
+            "written_files": [
+              "scripts/no_slide.gd"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 13.26,
+            "tok_per_sec": 18.75
+          }
+        ]
+      },
+      {
+        "id": "MM-WEB-001_js_syntax_error",
+        "engine": "web_game",
+        "category": "syntax",
+        "pass_at_1": false,
+        "pass_at_2_diag": false,
+        "pass_at_3": false,
+        "recovered_by_heal": false,
+        "passed_turn": null,
+        "final_error_codes": [
+          "FC-WEB-SYNTAX",
+          "FC-VIS-BLOWOUT",
+          "FC-VIS-FLAT",
+          "FC-RT-ERR"
+        ],
+        "elapsed_s": 109.54,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-WEB-SYNTAX",
+              "FC-VIS-BLOWOUT",
+              "FC-VIS-FLAT",
+              "FC-RT-ERR"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 22.86,
+            "tok_per_sec": 19.19
+          },
+          {
+            "turn": 2,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-WEB-SYNTAX",
+              "FC-VIS-BLOWOUT",
+              "FC-VIS-FLAT",
+              "FC-RT-ERR"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 33.73,
+            "tok_per_sec": 18.81
+          },
+          {
+            "turn": 3,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-WEB-SYNTAX",
+              "FC-VIS-BLOWOUT",
+              "FC-VIS-FLAT",
+              "FC-RT-ERR"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 36.3,
+            "tok_per_sec": 18.49
+          }
+        ]
+      },
+      {
+        "id": "MM-WEB-007_runtime_uncaught_exception",
+        "engine": "web_game",
+        "category": "runtime",
+        "pass_at_1": false,
+        "pass_at_2_diag": false,
+        "pass_at_3": false,
+        "recovered_by_heal": false,
+        "passed_turn": null,
+        "final_error_codes": [
+          "FC-VIS-FLAT",
+          "FC-RT-ERR"
+        ],
+        "elapsed_s": 147.62,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-VIS-FLAT",
+              "FC-RT-ERR"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 36.74,
+            "tok_per_sec": 19.07
+          },
+          {
+            "turn": 2,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-VIS-FLAT",
+              "FC-RT-ERR"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 37.96,
+            "tok_per_sec": 18.7
+          },
+          {
+            "turn": 3,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-VIS-FLAT",
+              "FC-RT-ERR"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 56.27,
+            "tok_per_sec": 18.33
+          }
+        ]
+      },
+      {
+        "id": "MM-WEB-009_blank_flat_canvas",
+        "engine": "web_game",
+        "category": "visual",
+        "pass_at_1": true,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 1,
+        "final_error_codes": [],
+        "elapsed_s": 26.63,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": true,
+            "written_files": [
+              "index.html"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 24.02,
+            "tok_per_sec": 19.16
+          }
+        ]
+      },
+      {
+        "id": "MM-WEB-012_frozen_unresponsive_canvas",
+        "engine": "web_game",
+        "category": "runtime",
+        "pass_at_1": true,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 1,
+        "final_error_codes": [],
+        "elapsed_s": 32.13,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": true,
+            "written_files": [
+              "frozen.js",
+              "index.html"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 29.47,
+            "tok_per_sec": 19.05
+          }
+        ]
+      },
+      {
+        "id": "MM-WEB-013_clipped_offscreen_hud",
+        "engine": "web_game",
+        "category": "visual",
+        "pass_at_1": true,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 1,
+        "final_error_codes": [],
+        "elapsed_s": 18.27,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": true,
+            "written_files": [
+              "index.html"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 15.72,
+            "tok_per_sec": 19.07
+          }
+        ]
+      },
+      {
+        "id": "MM-UNI-002_zero_local_scale",
+        "engine": "unity_static",
+        "category": "spatial",
+        "pass_at_1": true,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 1,
+        "final_error_codes": [],
+        "elapsed_s": 30.18,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": true,
+            "written_files": [
+              "Assets/Scenes/Main.unity"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 30.17,
+            "tok_per_sec": 18.89
+          }
+        ]
+      },
+      {
+        "id": "MM-UNI-005_missing_camera_in_scene",
+        "engine": "unity_static",
+        "category": "spatial",
+        "pass_at_1": false,
+        "pass_at_2_diag": false,
+        "pass_at_3": true,
+        "recovered_by_heal": true,
+        "passed_turn": "heal",
+        "final_error_codes": [],
+        "elapsed_s": 37.38,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-UNI-CAM-01"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 18.47,
+            "tok_per_sec": 19.14
+          },
+          {
+            "turn": 2,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-UNI-CAM-01"
+            ],
+            "newly_introduced_count": 0,
+            "llm_sec": 18.91,
+            "tok_per_sec": 18.91
+          },
+          {
+            "turn": "heal",
+            "ok": true,
+            "fixes_applied": 1,
+            "fix_codes": [
+              "FIX-UNI-CAM-01"
+            ],
+            "error_codes": []
+          }
+        ]
+      },
+      {
+        "id": "MM-UNI-006_dynamic_rb_nonconvex_meshcollider",
+        "engine": "unity_static",
+        "category": "spatial",
+        "pass_at_1": true,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 1,
+        "final_error_codes": [],
+        "elapsed_s": 34.96,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": true,
+            "written_files": [
+              "Assets/Scenes/Main.unity"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 34.96,
+            "tok_per_sec": 18.85
+          }
+        ]
+      },
+      {
+        "id": "MM-UNI-007_legacy_application_loadlevel",
+        "engine": "unity_static",
+        "category": "syntax",
+        "pass_at_1": true,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 1,
+        "final_error_codes": [],
+        "elapsed_s": 5.03,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": true,
+            "written_files": [
+              "Assets/Scripts/Portal.cs"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 5.03,
+            "tok_per_sec": 19.3
+          }
+        ]
+      }
+    ],
+    "metrics": {
+      "pass_at_1": 0.5333,
+      "pass_at_2_diag": 0.6,
+      "pass_at_3": 0.8,
+      "zero_spatial_rate": 0.8333,
+      "visual_sanity_rate": 1,
+      "composite": 73
+    }
+  },
+  "track_b": {
+    "track": "WishBench-Creation",
+    "portals_total": 6,
+    "portals_passed": 3,
+    "portals": [
+      {
+        "id": "CREATE-WEB-01_arcade_dodger",
+        "engine": "web_game",
+        "verdict": "PASS",
+        "pass_at_1": false,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 2,
+        "bot_rate": 1,
+        "visual_ok": true,
+        "web_bundle_ok": true,
+        "final_error_codes": [],
+        "elapsed_s": 94.46,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [
+              "index.html"
+            ],
+            "error_codes": [
+              "FC-VIS-BLOWOUT",
+              "FC-VIS-FLAT"
+            ],
+            "newly_introduced_count": 2,
+            "llm_sec": 43.11,
+            "tok_per_sec": 19.02
+          },
+          {
+            "turn": 2,
+            "ok": true,
+            "written_files": [
+              "index.html"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 46.38,
+            "tok_per_sec": 18.63
+          }
+        ]
+      },
+      {
+        "id": "CREATE-WEB-02_platform_jumper",
+        "engine": "web_game",
+        "verdict": "PASS",
+        "pass_at_1": true,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 1,
+        "bot_rate": 1,
+        "visual_ok": true,
+        "web_bundle_ok": true,
+        "final_error_codes": [],
+        "elapsed_s": 75.89,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": true,
+            "written_files": [
+              "index.html"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 73.38,
+            "tok_per_sec": 18.9
+          }
+        ]
+      },
+      {
+        "id": "CREATE-WEB-03_cozy_collector_kids",
+        "engine": "web_game",
+        "verdict": "PASS",
+        "pass_at_1": true,
+        "pass_at_2_diag": true,
+        "pass_at_3": true,
+        "recovered_by_heal": false,
+        "passed_turn": 1,
+        "bot_rate": 1,
+        "visual_ok": true,
+        "web_bundle_ok": true,
+        "final_error_codes": [],
+        "elapsed_s": 57.62,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": true,
+            "written_files": [
+              "index.html"
+            ],
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 55,
+            "tok_per_sec": 18.96
+          }
+        ]
+      },
+      {
+        "id": "CREATE-GD-01_godot4_3d_platformer",
+        "engine": "godot4",
+        "verdict": "BLOCK",
+        "pass_at_1": false,
+        "pass_at_2_diag": false,
+        "pass_at_3": false,
+        "recovered_by_heal": false,
+        "passed_turn": null,
+        "bot_rate": 0,
+        "visual_ok": false,
+        "web_bundle_ok": false,
+        "final_error_codes": [
+          "FC-RES-01",
+          "FC-PHYS-01",
+          "FC-PHYS-01",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-LOAD"
+        ],
+        "elapsed_s": 157.76,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [
+              "project.godot",
+              "scenes/main.tscn",
+              "scripts/player.gd"
+            ],
+            "error_codes": [
+              "FC-FLOAT-01",
+              "FC-PHYS-01",
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ],
+            "newly_introduced_count": 7,
+            "llm_sec": 36.53,
+            "tok_per_sec": 18.94
+          },
+          {
+            "turn": 2,
+            "ok": false,
+            "written_files": [
+              "scenes/main.tscn",
+              "meshes/box.tscn"
+            ],
+            "error_codes": [
+              "FC-FLOAT-01",
+              "FC-PHYS-01",
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ],
+            "newly_introduced_count": 13,
+            "llm_sec": 48.06,
+            "tok_per_sec": 18.52
+          },
+          {
+            "turn": "heal",
+            "ok": false,
+            "fixes_applied": 2,
+            "fix_codes": [
+              "FIX-FLOAT-01",
+              "FIX-FLOAT-01"
+            ],
+            "error_codes": [
+              "FC-PHYS-01",
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ]
+          },
+          {
+            "turn": 3,
+            "ok": false,
+            "written_files": [
+              "meshes/box.tscn",
+              "scenes/main.tscn"
+            ],
+            "error_codes": [
+              "FC-RES-01",
+              "FC-PHYS-01",
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ],
+            "newly_introduced_count": 14,
+            "llm_sec": 57.5,
+            "tok_per_sec": 17.37
+          }
+        ]
+      },
+      {
+        "id": "CREATE-GD-02_godot4_coin_trigger",
+        "engine": "godot4",
+        "verdict": "BLOCK",
+        "pass_at_1": false,
+        "pass_at_2_diag": false,
+        "pass_at_3": false,
+        "recovered_by_heal": false,
+        "passed_turn": null,
+        "bot_rate": 0,
+        "visual_ok": false,
+        "web_bundle_ok": false,
+        "final_error_codes": [
+          "FC-PHYS-01",
+          "FC-PHYS-01",
+          "FC-PHYS-01",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
+          "FC-RT-LOAD"
+        ],
+        "elapsed_s": 139.02,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [
+              "project.godot",
+              "scenes/main.tscn",
+              "scripts/player.gd"
+            ],
+            "error_codes": [
+              "FC-FLOAT-01",
+              "FC-PHYS-01",
+              "FC-GD-01",
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ],
+            "newly_introduced_count": 11,
+            "llm_sec": 37.49,
+            "tok_per_sec": 18.93
+          },
+          {
+            "turn": 2,
+            "ok": false,
+            "written_files": [
+              "scenes/main.tscn",
+              "scripts/player.gd"
+            ],
+            "error_codes": [
+              "FC-FLOAT-01",
+              "FC-PHYS-01",
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ],
+            "newly_introduced_count": 8,
+            "llm_sec": 46.65,
+            "tok_per_sec": 18.47
+          },
+          {
+            "turn": "heal",
+            "ok": false,
+            "fixes_applied": 1,
+            "fix_codes": [
+              "FIX-FLOAT-01"
+            ],
+            "error_codes": [
+              "FC-PHYS-01",
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ]
+          },
+          {
+            "turn": 3,
+            "ok": false,
+            "written_files": [
+              "scenes/main.tscn"
+            ],
+            "error_codes": [
+              "FC-PHYS-01",
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ],
+            "newly_introduced_count": 7,
+            "llm_sec": 39.22,
+            "tok_per_sec": 17.63
+          }
+        ]
+      },
+      {
+        "id": "CREATE-UNI-01_unity_3d_scene_script",
+        "engine": "unity_static",
+        "verdict": "BLOCK",
+        "pass_at_1": false,
+        "pass_at_2_diag": false,
+        "pass_at_3": false,
+        "recovered_by_heal": false,
+        "passed_turn": null,
+        "bot_rate": 0,
+        "visual_ok": false,
+        "web_bundle_ok": false,
+        "final_error_codes": [
+          "FC-PROJ-01"
+        ],
+        "elapsed_s": 307.67,
+        "turns": [
+          {
+            "turn": 1,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-PROJ-01"
+            ],
+            "newly_introduced_count": 1,
+            "llm_sec": 195.92,
+            "tok_per_sec": 18.4
+          },
+          {
+            "turn": 2,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-PROJ-01"
+            ],
+            "newly_introduced_count": 1,
+            "llm_sec": 57,
+            "tok_per_sec": 17.64
+          },
+          {
+            "turn": 3,
+            "ok": false,
+            "written_files": [],
+            "error_codes": [
+              "FC-PROJ-01"
+            ],
+            "newly_introduced_count": 1,
+            "llm_sec": 54.75,
+            "tok_per_sec": 17.33
+          }
+        ]
+      }
+    ],
+    "metrics": {
+      "pass_at_1": 0.3333,
+      "pass_at_2_diag": 0.5,
+      "pass_at_3": 0.5,
+      "bot_completion_rate": 0.5,
+      "visual_sanity_rate": 0.5,
+      "web_bundle_rate": 0.5,
+      "composite": 50
+    }
+  },
+  "evidence_links": {
+    "eval_harness": "wishbench/run_llm_eval.mjs",
+    "mistakes_log": "wishbench/results/codestral_22b.mistakes.json",
+    "scoring_spec": "docs/research/PAPER_06_WISHBENCH_V2_SEVEN_MODEL_32B_ABLATION.md"
+  }
+}

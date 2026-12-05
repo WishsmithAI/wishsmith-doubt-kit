@@ -284,7 +284,7 @@ export function parseModelFileEdits(responseText, allowedDefaultFile = null) {
   const edits = new Map();
   const text = String(responseText || '');
 
-  const fileBlockRx = /(?:^|\n)\s*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?:?\s*\r?\n```[^\n]*\r?\n([\s\S]*?)```/gi;
+  const fileBlockRx = /(?:^|\n)[ \t]*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?:?[ \t]*\r?\n[ \t]*```[^\n]*\r?\n([\s\S]*?)\r?\n[ \t]*```/gi;
   let m;
   while ((m = fileBlockRx.exec(text)) !== null) {
     const rel = m[1].replace(/^\.\/+/, '').replace(/\\/g, '/').trim();
@@ -354,7 +354,7 @@ async function callLlmChat({ provider, baseUrl, apiKey, model, messages, tempera
       body: JSON.stringify({
         model,
         messages,
-        stream: false,
+        stream: true,
         options: {
           temperature,
           seed: 42,
@@ -367,12 +367,33 @@ async function callLlmChat({ provider, baseUrl, apiKey, model, messages, tempera
       const errTxt = await res.text().catch(() => '');
       throw new Error(`Ollama HTTP ${res.status}: ${errTxt.slice(0, 300)}`);
     }
-    const data = await res.json();
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    let fullText = '';
+    let evalCount = 0;
+    let evalDurSec = 0;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop() || '';
+      for (const ln of lines) {
+        if (!ln.trim()) continue;
+        try {
+          const obj = JSON.parse(ln);
+          if (obj?.message?.content) fullText += obj.message.content;
+          if (obj?.done) {
+            evalCount = Number(obj.eval_count || evalCount);
+            evalDurSec = Number(obj.eval_duration || 0) / 1e9;
+          }
+        } catch {}
+      }
+    }
     const elapsedSec = (Date.now() - t0) / 1000;
-    const evalCount = Number(data.eval_count || 0);
-    const evalDurSec = Number(data.eval_duration || 0) / 1e9;
     return {
-      text: data?.message?.content || '',
+      text: fullText,
       elapsedSec,
       tokens: evalCount,
       tokPerSec: evalDurSec > 0 ? round2(evalCount / evalDurSec) : 0,

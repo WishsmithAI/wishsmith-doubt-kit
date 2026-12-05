@@ -333,6 +333,126 @@ export function runStaticChecks(projectDir) {
       const subResources = new Map();
       const nodes = [];
       let rootName = '';
+      const tscnFmtMatch = text.match(/^\[gd_scene[^\]]*\bformat=(\d+)/m);
+      const tscnFmt = tscnFmtMatch ? Number(tscnFmtMatch[1]) : 3;
+
+      // Harvested 22B/32B LLM .tscn syntax hallucinations (unquoted attrs, type="GDScript", inline constructors, out-of-order sub_resource)
+      const tscnLines = text.split(/\r?\n/);
+      let seenNodeSection = false;
+      tscnLines.forEach((rawLine, idx) => {
+        const line = rawLine.trim();
+        const ln = idx + 1;
+        if (/^\[gd_scene_root/i.test(line)) {
+          add(
+            'error',
+            'FC-PROJ-01',
+            `${rel}:${ln}`,
+            `hallucinated .tscn section '${line}' (Godot .tscn uses [gd_scene ...] followed by [node name="..." type="..."])`,
+            false,
+          );
+        }
+        if (/^\[node\s/.test(line) && /\b(?:position|transform|scale|rotation)\s*=/.test(line)) {
+          add(
+            'error',
+            'FC-PROJ-01',
+            `${rel}:${ln}`,
+            `transform/position property placed inside [node ...] header brackets (properties belong on separate lines below [node ...])`,
+            false,
+          );
+        }
+        if (/^\[node\s/.test(line)) seenNodeSection = true;
+        if (/^\[sub_resource\s/.test(line) && seenNodeSection) {
+          add(
+            'error',
+            'FC-PROJ-01',
+            `${rel}:${ln}`,
+            `[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)`,
+            false,
+          );
+        }
+        if (/^\[(?:node|ext_resource|sub_resource)\s/.test(line)) {
+          const unquotedAttr = line.match(/\b(name|type|parent|path)=([^"\s\]]+)/);
+          if (unquotedAttr) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              `${rel}:${ln}`,
+              `unquoted .tscn attribute '${unquotedAttr[1]}=${unquotedAttr[2]}' (Godot 4 requires quotes: ${unquotedAttr[1]}="${unquotedAttr[2]}")`,
+              true,
+            );
+          }
+          if (tscnFmt >= 3 && /^\[(?:ext_resource|sub_resource)\s/.test(line)) {
+            const unquotedId = line.match(/\bid=([A-Za-z0-9_]+)(?=[\s\]])/);
+            if (unquotedId) {
+              add(
+                'error',
+                'FC-PROJ-01',
+                `${rel}:${ln}`,
+                `unquoted resource id=${unquotedId[1]} in format=${tscnFmt} .tscn (use id="${unquotedId[1]}")`,
+                true,
+              );
+            }
+          }
+          if (/^\[ext_resource\s/.test(line) && /\btype="GDScript"/.test(line)) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              `${rel}:${ln}`,
+              `ext_resource uses invalid type="GDScript" in .tscn (use type="Script")`,
+              true,
+            );
+          }
+          const nodeSubMatch = line.match(/^\[sub_resource\b[^\]]*\btype="(Node|Node2D|Node3D|StaticBody3D|StaticBody2D|CharacterBody3D|CharacterBody2D|RigidBody3D|RigidBody2D|Area3D|Area2D|MeshInstance3D|CollisionShape3D|CollisionShape2D|Camera3D|Camera2D|Control|CanvasLayer)"/);
+          if (nodeSubMatch) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              `${rel}:${ln}`,
+              `invalid [sub_resource type="${nodeSubMatch[1]}"] in .tscn ('${nodeSubMatch[1]}' is a Node class, not a Resource; declare it as [node name="..." type="${nodeSubMatch[1]}" parent="."])`,
+              false,
+            );
+          }
+        } else if (!line.startsWith(';') && !line.startsWith('[')) {
+          const inlineCtor = line.match(/=\s*(BoxMesh|PlaneMesh|SphereMesh|CylinderMesh|CapsuleMesh|BoxShape3D|CapsuleShape3D|SphereShape3D|CylinderShape3D|StandardMaterial3D)\s*\(/);
+          if (inlineCtor) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              `${rel}:${ln}`,
+              `invalid inline resource constructor '${inlineCtor[1]}(...)' in .tscn (define a [sub_resource type="${inlineCtor[1]}" id="..."] and reference SubResource("..."))`,
+              false,
+            );
+          }
+          const poolArr = line.match(/\b(Pool(?:Vector3|Vector2|Int|Real|String|Color|Byte)Array)\b/);
+          if (poolArr) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              `${rel}:${ln}`,
+              `Godot 3 type '${poolArr[1]}' removed in Godot 4 .tscn (use Packed*Array, e.g. PackedVector3Array)`,
+              false,
+            );
+          }
+          if (/\b(?:SubResource|ExtResource)\s*\{/.test(line)) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              `${rel}:${ln}`,
+              `invalid brace syntax in SubResource{...}/ExtResource{...} (Godot 4 requires parentheses: SubResource("id"))`,
+              false,
+            );
+          }
+          if (/(?:^|\s)\/\//.test(line.replace(/"[^"]*"/g, '""'))) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              `${rel}:${ln}`,
+              `invalid C++/JS '//' comment in Godot .tscn file (Godot .tscn uses ';' comments or no trailing comments)`,
+              true,
+            );
+          }
+        }
+      });
 
       for (const sec of sections) {
         if (sec.kind === 'gd_scene' && sec.attrs.format) {
@@ -358,6 +478,22 @@ export function runStaticChecks(projectDir) {
           if (sec.attrs.parent === undefined) rootName = sec.attrs.name || 'Root';
           const path = resolveNodePath(sec.attrs, rootName);
           nodes.push({ path, sec });
+        }
+      }
+
+      // Catch LLM hallucination using root node name in parent="Main" instead of parent="."
+      if (rootName && !nodes.some((n) => n.sec.attrs.parent === '.' && n.sec.attrs.name === rootName)) {
+        for (const n of nodes) {
+          const p = n.sec.attrs.parent;
+          if (p === rootName || (p && p.startsWith(`${rootName}/`))) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              rel,
+              `node '${n.sec.attrs.name}' uses root name '${rootName}' in parent="${p}" (children of the scene root must use parent=".")`,
+              true,
+            );
+          }
         }
       }
 

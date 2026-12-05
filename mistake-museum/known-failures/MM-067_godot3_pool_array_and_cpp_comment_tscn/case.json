@@ -1,0 +1,9 @@
+{
+  "id": "MM-067_godot3_pool_array_and_cpp_comment_tscn",
+  "title": "22B LLM-harvested bug: Godot 3 PoolVector3Array and C++ '//' trailing comments inside .tscn (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": false,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (ollama/codestral:22b on MM-001 & MM-008 Turn 3)"
+}

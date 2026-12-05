@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[node name="Main" type="Node3D"]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 3, 8)
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource{ id: 1 }
+metadata/ground_surface = true
+
+[sub_resource type="BoxMesh" id="1"]
+size = Vector3(20, 0.5, 20)

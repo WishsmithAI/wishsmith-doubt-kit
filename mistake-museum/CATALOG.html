@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wishsmith AI — Mistake Museum Encyclopedia (150 Live Checks)</title>
+  <title>Wishsmith AI — Mistake Museum Encyclopedia (161 Live Checks)</title>
   <style>
     :root { --bg:#0b1120; --surface:#111827; --surface2:#1e293b; --border:#283548; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
     * { box-sizing:border-box; }
@@ -51,11 +51,11 @@
       <h1>The Mistake Museum</h1>
       <p class="sub">Every bug we caught in Godot 4, HTML5/WebGL, Unity, GLB assets, and Recipes is permanently preserved as an automated regression trap and paired with false-positive guards.</p>
       <div class="stats">
-        <div class="stat"><span>Total Live Checks</span><strong>150</strong></div>
-        <div class="stat"><span>Failure Traps</span><strong>106</strong></div>
+        <div class="stat"><span>Total Live Checks</span><strong>161</strong></div>
+        <div class="stat"><span>Failure Traps</span><strong>112</strong></div>
         <div class="stat"><span>Known-Good Guards</span><strong>25</strong></div>
-        <div class="stat"><span>Auto-Fix Proofs</span><strong>19</strong></div>
-        <div class="stat"><span>Auto-Fixable Cases</span><strong>45</strong></div>
+        <div class="stat"><span>Auto-Fix Proofs</span><strong>24</strong></div>
+        <div class="stat"><span>Auto-Fixable Cases</span><strong>51</strong></div>
       </div>
     </header>
 
@@ -71,7 +71,7 @@
         <button class="pill-btn" id="btn-fix" onclick="toggleFlag('autofix', this)">Auto-Fixable Only</button>
         <input id="q" type="search" class="search" placeholder="Search ID, error code (e.g. FC-RT-SUNK, FC-WEB), or bug description..." oninput="renderFilter()" />
       </div>
-      <div class="count-note" id="count-note">Showing 150 of 150 checks</div>
+      <div class="count-note" id="count-note">Showing 161 of 161 checks</div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>ID</th><th>Type</th><th>Engine</th><th>Expected Code</th><th>Tier</th><th>Auto-Fix</th><th>Description</th></tr></thead>
@@ -1019,6 +1019,96 @@
         <td><span class="tier-tag">static</span></td>
         <td><span class="no">No</span></td>
         <td>Real OSS bug: FileAccess.new() fails in Godot 4 because FileAccess is abstract (use FileAccess.open)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-064_unquoted_tscn_node_and_root_parent 32b llm-harvested bug: unquoted [node name=main type=node3d], parent=main instead of parent=&#39;.&#39;, and type=&#39;gdscript&#39; (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-064_unquoted_tscn_node_and_root_parent</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>32B LLM-harvested bug: unquoted [node name=Main type=Node3D], parent=Main instead of parent=&#39;.&#39;, and type=&#39;GDScript&#39; (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-065_inline_resource_constructor_in_tscn 32b llm-harvested bug: python-style inline boxmesh(size=vector3(...)) constructor inside .tscn property (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-065_inline_resource_constructor_in_tscn</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>32B LLM-harvested bug: Python-style inline BoxMesh(size=Vector3(...)) constructor inside .tscn property (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-066_node_type_in_subresource 22b llm-harvested bug: node class staticbody3d declared as [sub_resource type=&#39;staticbody3d&#39;] in .tscn (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-066_node_type_in_subresource</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>22B LLM-harvested bug: Node class StaticBody3D declared as [sub_resource type=&#39;StaticBody3D&#39;] in .tscn (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-067_godot3_pool_array_and_cpp_comment_tscn 22b llm-harvested bug: godot 3 poolvector3array and c++ &#39;//&#39; trailing comments inside .tscn (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-067_godot3_pool_array_and_cpp_comment_tscn</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>22B LLM-harvested bug: Godot 3 PoolVector3Array and C++ &#39;//&#39; trailing comments inside .tscn (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-068_subresource_brace_and_after_node 22b llm-harvested bug: subresource{ id: 1 } brace syntax and [sub_resource] declared after [node] in .tscn (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-068_subresource_brace_and_after_node</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>22B LLM-harvested bug: SubResource{ id: 1 } brace syntax and [sub_resource] declared after [node] in .tscn (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-069_hallucinated_tscn_root_and_inline_header_props 8b/16b llm-harvested bug: hallucinated [gd_scene_root] section and position=(...) placed inside [node ...] header brackets (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-069_hallucinated_tscn_root_and_inline_header_props</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>8B/16B LLM-harvested bug: hallucinated [gd_scene_root] section and position=(...) placed inside [node ...] header brackets (FC-PROJ-01)</td>
       </tr>
 
       <tr class="cat-row"
@@ -2177,6 +2267,36 @@
       </tr>
 
       <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-008_autofix_missing_floor live deterministic auto-fix &amp; post-check proof (mm-008_autofix_missing_floor) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-008_AUTOFIX_MISSING_FLOOR</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-008_AUTOFIX_MISSING_FLOOR)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-064_autofix_tscn_syntax live deterministic auto-fix &amp; post-check proof (mm-064_autofix_tscn_syntax) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-064_AUTOFIX_TSCN_SYNTAX</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-064_AUTOFIX_TSCN_SYNTAX)</td>
+      </tr>
+
+      <tr class="cat-row"
           data-engine="unity"
           data-cat="autofix"
           data-autofix="1"
@@ -2204,6 +2324,36 @@
         <td><span class="tier-tag">static</span></td>
         <td><span class="yes">Yes</span></td>
         <td>Live deterministic auto-fix &amp; post-check proof (MM-UNI-006_AUTOFIX_CONVEX)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-uni-005_autofix_missing_cam live deterministic auto-fix &amp; post-check proof (mm-uni-005_autofix_missing_cam) autofix_pass unity autofix static">
+        <td><code class="id-tag">MM-UNI-005_AUTOFIX_MISSING_CAM</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-UNI-005_AUTOFIX_MISSING_CAM)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-uni-013_autofix_camera_classid live deterministic auto-fix &amp; post-check proof (mm-uni-013_autofix_camera_classid) autofix_pass unity autofix static">
+        <td><code class="id-tag">MM-UNI-013_AUTOFIX_CAMERA_CLASSID</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-UNI-013_AUTOFIX_CAMERA_CLASSID)</td>
       </tr>
 
       <tr class="cat-row"
@@ -2249,6 +2399,21 @@
         <td><span class="tier-tag">runtime</span></td>
         <td><span class="yes">Yes</span></td>
         <td>Live deterministic auto-fix &amp; post-check proof (MM-WEB-014_AUTOFIX_CANVAS_SIZE)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="runtime"
+          data-search="mm-web-023_autofix_canvas_raf live deterministic auto-fix &amp; post-check proof (mm-web-023_autofix_canvas_raf) autofix_pass web autofix runtime">
+        <td><code class="id-tag">MM-WEB-023_AUTOFIX_CANVAS_RAF</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">runtime</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-WEB-023_AUTOFIX_CANVAS_RAF)</td>
       </tr>
 
       <tr class="cat-row"

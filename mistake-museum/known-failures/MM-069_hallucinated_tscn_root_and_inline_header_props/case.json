@@ -1,0 +1,9 @@
+{
+  "id": "MM-069_hallucinated_tscn_root_and_inline_header_props",
+  "title": "8B/16B LLM-harvested bug: hallucinated [gd_scene_root] section and position=(...) placed inside [node ...] header brackets (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": false,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (ollama/llama3.1:8b & ollama/deepseek-coder-v2:16b on CREATE-GD-01)"
+}

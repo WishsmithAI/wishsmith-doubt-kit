@@ -109,7 +109,94 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
 
   for (const fullPath of files) {
     const rel = relative(absDir, fullPath).replace(/\\/g, '/');
-    const origText = readFileSync(fullPath, 'utf8');
+    let origText = readFileSync(fullPath, 'utf8');
+    let preChanged = false;
+
+    // 0. FIX-TSCN-01: Repair 32B-class LLM .tscn header syntax hallucinations BEFORE parsing scene graph
+    {
+      const lines = origText.split(/\r?\n/);
+      let rootName = null;
+      const directDotChildren = new Set();
+      let quotedUnquotedIds = false;
+      const repairedLines = lines.map((line) => {
+        let next = line;
+        if (/^\s*\[(?:node|ext_resource|sub_resource)\s/.test(next)) {
+          const before = next;
+          next = next.replace(/\b(name|type|parent|path)=([^"\s\]]+)/g, '$1="$2"');
+          if (next !== before) {
+            preChanged = true;
+            fixes.push({ code: 'FIX-TSCN-01', file: rel, detail: `quoted unquoted .tscn attributes in ${next.trim().slice(0, 72)}` });
+          }
+          if (/^\s*\[(?:ext_resource|sub_resource)\s/.test(next)) {
+            const beforeId = next;
+            next = next.replace(/\bid=([A-Za-z0-9_]+)(?=[\s\]])/g, 'id="$1"');
+            if (next !== beforeId) {
+              preChanged = true;
+              quotedUnquotedIds = true;
+              fixes.push({ code: 'FIX-TSCN-01', file: rel, detail: `quoted unquoted resource id in ${next.trim().slice(0, 72)}` });
+            }
+          }
+          if (/^\s*\[ext_resource\s/.test(next) && /\btype="GDScript"/.test(next)) {
+            next = next.replace(/\btype="GDScript"/g, 'type="Script"');
+            preChanged = true;
+            fixes.push({ code: 'FIX-TSCN-01', file: rel, detail: 'repaired ext_resource type="GDScript" -> type="Script"' });
+          }
+          if (/^\s*\[node\s/.test(next)) {
+            const nm = next.match(/\bname="([^"]+)"/);
+            const pm = next.match(/\bparent="([^"]+)"/);
+            if (!pm && nm && rootName === null) rootName = nm[1];
+            if (pm && pm[1] === '.' && nm) directDotChildren.add(nm[1]);
+          }
+        }
+        return next;
+      });
+
+      const finalLines = repairedLines.map((line) => {
+        let next = line;
+        if (rootName && !directDotChildren.has(rootName) && /^\s*\[node\s/.test(next)) {
+          const escapedRoot = rootName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const exactRe = new RegExp(`\\bparent="${escapedRoot}"`);
+          const prefixRe = new RegExp(`\\bparent="${escapedRoot}/([^"]+)"`);
+          if (exactRe.test(next)) {
+            next = next.replace(exactRe, 'parent="."');
+            preChanged = true;
+            fixes.push({ code: 'FIX-TSCN-01', file: rel, detail: `repaired parent="${rootName}" -> parent="."` });
+          } else if (prefixRe.test(next)) {
+            next = next.replace(prefixRe, 'parent="$1"');
+            preChanged = true;
+            fixes.push({ code: 'FIX-TSCN-01', file: rel, detail: `stripped root name prefix from parent="${rootName}/..."` });
+          }
+        }
+        if (quotedUnquotedIds && !/^\s*\[/.test(next)) {
+          const beforeRef = next;
+          next = next.replace(/\b(SubResource|ExtResource)\(\s*(\d+)\s*\)/g, '$1("$2")');
+          if (next !== beforeRef) preChanged = true;
+        }
+        // Strip invalid C++/JS // trailing comments outside quotes in .tscn property lines
+        if (!/^\s*\[/.test(next) && !/^\s*;/.test(next) && /(?:^|\s)\/\//.test(next.replace(/"[^"]*"/g, '""'))) {
+          let inQ = false;
+          let cut = -1;
+          for (let ci = 0; ci < next.length - 1; ci++) {
+            if (next[ci] === '"' && next[ci - 1] !== '\\') inQ = !inQ;
+            else if (!inQ && next[ci] === '/' && next[ci + 1] === '/' && (ci === 0 || /\s/.test(next[ci - 1]))) {
+              cut = ci;
+              break;
+            }
+          }
+          if (cut >= 0) {
+            next = next.slice(0, cut).trimEnd();
+            preChanged = true;
+            fixes.push({ code: 'FIX-TSCN-01', file: rel, detail: "stripped invalid '//' comment from .tscn line" });
+          }
+        }
+        return next;
+      });
+
+      if (preChanged) {
+        origText = finalLines.join('\n');
+      }
+    }
+
     const parsedSections = parseTscn(origText);
     const blocks = splitTscnBlocks(origText);
 
@@ -219,7 +306,7 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
       });
     }
 
-    let changed = false;
+    let changed = preChanged;
     const newSubResources = [];
     const appendedNodes = [];
     const snappedEntityPaths = new Set();

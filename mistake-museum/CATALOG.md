@@ -2,11 +2,11 @@
 
 > Auto-generated from live regression cases in `mistake-museum/`. Open `CATALOG.html` in any browser for interactive offline search and filtering.
 
-- **Total Live Checks Cataloged:** **150**
-- **Known Failure Traps:** 106 (29 deterministic auto-fixable)
+- **Total Live Checks Cataloged:** **161**
+- **Known Failure Traps:** 112 (30 deterministic auto-fixable)
 - **Known-Good False-Positive Guards:** 25
-- **Live Auto-Fix & End-to-End Proofs:** 19
-- **Engines Covered:** Godot 4 (74) · HTML5 / WebGL (41) · Unity Offline (23) · GLB Pantry (7) · Recipe Schema (5)
+- **Live Auto-Fix & End-to-End Proofs:** 24
+- **Engines Covered:** Godot 4 (82) · HTML5 / WebGL (42) · Unity Offline (25) · GLB Pantry (7) · Recipe Schema (5)
 
 ## Known Failure Traps
 
@@ -75,6 +75,12 @@
 | `MM-061_single_arg_move_and_slide` | Godot 4 | `FC-GD-01` | static | Yes | LLM-harvested bug: AI calls 1-argument move_and_slide(vel) in Godot 4 where 0 args are required (FC-GD-01) |
 | `MM-062_godot3_button_left_constant` | Godot 4 | `FC-GD-01` | static | Yes | LLM-harvested bug: AI uses Godot 3 BUTTON_LEFT constant instead of Godot 4 MOUSE_BUTTON_LEFT (FC-GD-01) |
 | `MM-063_godot4_fileaccess_new_abstract` | Godot 4 | `FC-GD-01` | static | No | Real OSS bug: FileAccess.new() fails in Godot 4 because FileAccess is abstract (use FileAccess.open) |
+| `MM-064_unquoted_tscn_node_and_root_parent` | Godot 4 | `FC-PROJ-01` | static | Yes | 32B LLM-harvested bug: unquoted [node name=Main type=Node3D], parent=Main instead of parent='.', and type='GDScript' (FC-PROJ-01) |
+| `MM-065_inline_resource_constructor_in_tscn` | Godot 4 | `FC-PROJ-01` | static | No | 32B LLM-harvested bug: Python-style inline BoxMesh(size=Vector3(...)) constructor inside .tscn property (FC-PROJ-01) |
+| `MM-066_node_type_in_subresource` | Godot 4 | `FC-PROJ-01` | static | No | 22B LLM-harvested bug: Node class StaticBody3D declared as [sub_resource type='StaticBody3D'] in .tscn (FC-PROJ-01) |
+| `MM-067_godot3_pool_array_and_cpp_comment_tscn` | Godot 4 | `FC-PROJ-01` | static | No | 22B LLM-harvested bug: Godot 3 PoolVector3Array and C++ '//' trailing comments inside .tscn (FC-PROJ-01) |
+| `MM-068_subresource_brace_and_after_node` | Godot 4 | `FC-PROJ-01` | static | No | 22B LLM-harvested bug: SubResource{ id: 1 } brace syntax and [sub_resource] declared after [node] in .tscn (FC-PROJ-01) |
+| `MM-069_hallucinated_tscn_root_and_inline_header_props` | Godot 4 | `FC-PROJ-01` | static | No | 8B/16B LLM-harvested bug: hallucinated [gd_scene_root] section and position=(...) placed inside [node ...] header brackets (FC-PROJ-01) |
 | `MM-AST-001_godot_corrupt_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains corrupt PNG texture triggering FC-TEX-01 |
 | `MM-AST-002_godot_oversized_8k_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains oversized 8192x8192 PNG texture triggering FC-TEX-01 |
 | `MM-AST-003_godot_corrupt_wav` | Godot 4 | `FC-AUDIO-01` | static | No | Godot 4 project contains corrupt WAV audio triggering FC-AUDIO-01 |
@@ -162,11 +168,16 @@
 | `MM-052_AUTOFIX_NEG_TRANSFORM3D` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-052_AUTOFIX_NEG_TRANSFORM3D) |
 | `MM-020_AUTOFIX_GD3_SYNTAX` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-020_AUTOFIX_GD3_SYNTAX) |
 | `MM-002_AUTOFIX_UNDERGROUND_CAM` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-002_AUTOFIX_UNDERGROUND_CAM) |
+| `MM-008_AUTOFIX_MISSING_FLOOR` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-008_AUTOFIX_MISSING_FLOOR) |
+| `MM-064_AUTOFIX_TSCN_SYNTAX` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-064_AUTOFIX_TSCN_SYNTAX) |
 | `MM-UNI-002_AUTOFIX_SCALE` | Unity (Offline) | static | Live deterministic auto-fix & post-check proof (MM-UNI-002_AUTOFIX_SCALE) |
 | `MM-UNI-006_AUTOFIX_CONVEX` | Unity (Offline) | static | Live deterministic auto-fix & post-check proof (MM-UNI-006_AUTOFIX_CONVEX) |
+| `MM-UNI-005_AUTOFIX_MISSING_CAM` | Unity (Offline) | static | Live deterministic auto-fix & post-check proof (MM-UNI-005_AUTOFIX_MISSING_CAM) |
+| `MM-UNI-013_AUTOFIX_CAMERA_CLASSID` | Unity (Offline) | static | Live deterministic auto-fix & post-check proof (MM-UNI-013_AUTOFIX_CAMERA_CLASSID) |
 | `MM-WEB-005_AUTOFIX_COPPA` | HTML5 / WebGL | static | Live deterministic auto-fix & post-check proof (MM-WEB-005_AUTOFIX_COPPA) |
 | `MM-WEB-013_AUTOFIX_HUD_CLIP` | HTML5 / WebGL | runtime | Live deterministic auto-fix & post-check proof (MM-WEB-013_AUTOFIX_HUD_CLIP) |
 | `MM-WEB-014_AUTOFIX_CANVAS_SIZE` | HTML5 / WebGL | runtime | Live deterministic auto-fix & post-check proof (MM-WEB-014_AUTOFIX_CANVAS_SIZE) |
+| `MM-WEB-023_AUTOFIX_CANVAS_RAF` | HTML5 / WebGL | runtime | Live deterministic auto-fix & post-check proof (MM-WEB-023_AUTOFIX_CANVAS_RAF) |
 | `MM-AST-006_OVERSIZED_WAV_E2E` | HTML5 / WebGL | runtime | Ephemeral >5 MB uncompressed WAV detection proof (MM-AST-006_OVERSIZED_WAV_E2E) |
 | `HEAL_GODOT_BROKEN_E2E` | Godot 4 | runtime | One-command wishsmith heal closed-loop verification (HEAL_GODOT_BROKEN_E2E) |
 | `HEAL_UNITY_BROKEN_E2E` | Unity (Offline) | runtime | One-command wishsmith heal closed-loop verification (HEAL_UNITY_BROKEN_E2E) |

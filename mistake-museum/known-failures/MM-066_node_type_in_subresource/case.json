@@ -1,0 +1,9 @@
+{
+  "id": "MM-066_node_type_in_subresource",
+  "title": "22B LLM-harvested bug: Node class StaticBody3D declared as [sub_resource type='StaticBody3D'] in .tscn (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": false,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (ollama/codestral:22b on MM-008 Turn 1)"
+}

@@ -1,0 +1,710 @@
+{
+  "schema": "wishsmith.llm_mistakes/1",
+  "suite_version": "wishbench-v2-21tasks",
+  "model_id": "ollama/qwen2.5-coder:32b",
+  "timestamp": "2026-12-05T18:50:28.821Z",
+  "total_failed_turns": 15,
+  "mistakes": [
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scripts/bad_actor.gd",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:2",
+          "detail": "Godot 3 annotation syntax in 'export var move_speed: float = 3.0' (use @export / @onready)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: scripts/bad_actor.gd\n```\nextends Node3D\nexport var move_speed: float = 3.0\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/bad_actor.gd\" id=\"1_bad\"]\n\n[node name=\"Main\" type=\"Node3D\"]\nscript = ExtResource(\"1_bad\")\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n```"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scripts/falling_hero.gd",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Player' missing valid CollisionShape3D"
+        },
+        {
+          "code": "FC-RT-FALL",
+          "file": "runtime",
+          "detail": "CharacterBody3D 'Player' fell below ground (y=0.25, init_y=1.00) (Hint: visual ground MeshInstance3D has no physics collision — add a StaticBody3D + CollisionShape3D at y=0, or run 'wishsmith heal')"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Player' missing valid CollisionShape3D"
+        }
+      ],
+      "raw_excerpt": "FILE: scripts/falling_hero.gd\n```\nextends CharacterBody3D\n\nfunc _physics_process(delta: float) -> void:\n\tvelocity.y -= 9.8 * delta  # Use a more realistic gravity value\n\tmove_and_slide()\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Player' missing valid CollisionShape3D"
+        },
+        {
+          "code": "FC-RT-FALL",
+          "file": "runtime",
+          "detail": "CharacterBody3D 'Player' fell below ground (y=0.25, init_y=1.00) (Hint: visual ground MeshInstance3D has no physics collision — add a StaticBody3D + CollisionShape3D at y=0, or run 'wishsmith heal')"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Player' missing valid CollisionShape3D"
+        }
+      ],
+      "raw_excerpt": "To fix the listed errors, we need to ensure that the `Player` has a valid `CollisionShape3D` and that the ground has a `StaticBody3D` with a `CollisionShape3D` to provide a physical surface for the player to stand on.\n\nHere are the updated files:\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=5 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[sub_resource type=\"BoxShape3D\" id=\"BoxShape3"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Player' missing valid CollisionShape3D"
+        },
+        {
+          "code": "FC-RT-FALL",
+          "file": "runtime",
+          "detail": "CharacterBody3D 'Player' fell below ground (y=0.25, init_y=1.00) (Hint: visual ground MeshInstance3D has no physics collision — add a StaticBody3D + CollisionShape3D at y=0, or run 'wishsmith heal')"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Player' missing valid CollisionShape3D"
+        }
+      ],
+      "raw_excerpt": "It seems there might be a misunderstanding in the scene setup. Let's ensure that the `Player` has a valid `CollisionShape3D` and that the ground has a `StaticBody3D` with a `CollisionShape3D` to provide a physical surface for the player to stand on.\n\nHere are the corrected files:\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=5 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[sub_resour"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9996, dark=0, contrast=0.5195)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: broken.js\n```\nlet canvas = document.getElementById('c');\nlet ctx = canvas.getContext('2d');\n\nlet x = canvas.width / 2;\nlet y = canvas.height - 30;\nlet dx = 2;\nlet dy = -2;\nlet ballRadius = 10;\n\nfunction drawBall() {\n    ctx.beginPath();\n    ctx.arc(x, y, ballRadius, 0, Math.PI*2);\n    ctx.fillStyle = \"#0095DD\";\n    ctx.fill();\n    ctx.closePath();\n}\n\nfunction draw() {\n    ctx.clearRect(0, 0, canvas.width, canvas.height);\n    drawBall();\n    \n    if(x + dx > canvas.width-ballRadius || x + dx < ballRadius) {\n        dx = -dx;\n    }\n    if(y + dy > canvas.height-ballRadius || y + dy < ballR"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9996, dark=0, contrast=0.5195)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "To address the issues reported by the Wishsmith Doubt Kit, we need to:\n\n1. Adjust the canvas rendering to ensure the luminance is within a reasonable range.\n2. Ensure there is sufficient contrast and that the blowout is reduced.\n3. Ensure the game responds to keyboard inputs and that the real input canvas diff fraction meets the requirement.\n\nHere's the updated `broken.js` to address these issues:\n\nFILE: broken.js\n```\nlet canvas = document.getElementById('c');\nlet ctx = canvas.getContext('2d');\n\nlet x = canvas.width / 2;\nlet y = canvas.height - 30;\nlet dx = 2;\nlet dy = -2;\nlet ballRadius = 10;"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9996, dark=0, contrast=0.4232)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "To address the issues reported by the Wishsmith Doubt Kit, we need to:\n\n1. Adjust the colors to ensure the luminance is within a reasonable range.\n2. Ensure there is sufficient contrast and that the blowout is reduced.\n3. Ensure the game responds to keyboard inputs and that the real input canvas diff fraction meets the requirement.\n\nHere's the updated `broken.js` to address these issues:\n\nFILE: broken.js\n```\nlet canvas = document.getElementById('c');\nlet ctx = canvas.getContext('2d');\n\nlet x = canvas.width / 2;\nlet y = canvas.height - 30;\nlet dx = 2;\nlet dy = -2;\nlet ballRadius = 10;\nlet paddl"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_a",
+      "task_id": "MM-WEB-009_blank_flat_canvas",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0, dark=0.997, contrast=0.2126)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=2, bins=1, contrast=0.2126)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0, dark=0.997, contrast=0.2126)"
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```\n<!doctype html>\n<html>\n<head>\n    <title>Interactive Game</title>\n    <style>\n        body { margin: 0; background: #000; }\n        canvas { display: block; }\n    </style>\n</head>\n<body>\n    <canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n    <script>\n        const canvas = document.getElementById(\"c\");\n        const ctx = canvas.getContext(\"2d\");\n\n        let playerX = 640;\n        let playerY = 360;\n        let playerSize = 50;\n        let playerColor = \"#FF0000\";\n\n        function drawPlayer() {\n            ctx.fillStyle = playerColor;\n            ctx.fillRect(player"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-01_arcade_dodger",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "TypeError: Assignment to constant variable."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "TypeError: Assignment to constant variable."
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Arcade Dodger Game</title>\n    <style>\n        body {\n            margin: 0;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            background: #000;\n            overflow: hidden;\n        }\n        canvas {\n            border: 2px solid #fff;\n        }\n        #hud {\n            position: absolute;\n            top: 10px;\n            left: 10px"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Floor' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:4",
+          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:20",
+          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Floor' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:4",
+          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:20",
+          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+        }
+      ],
+      "raw_excerpt": "FILE: project.godot\n```\nconfig_version=5\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"GDScript\" id=1]\n\n[node name=Main type=Node3D]\n\n[node name=Camera3D parent=Main type=Camera3D]\nposition = Vector3(0, 4, 9)\n\n[node name=Floor parent=Main type=StaticBody3D]\nposition = Vector3(0, -0.25, 0)\n\n[node name=MeshInstance3D parent=Floor type=MeshInstance3D]\nmesh = ExtResource( 2 )\nmetadata/ground_surface = true\n\n[node name=CollisionShape3D parent=Floor type=CollisionShape3D]\nshap"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Floor' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:5 - Parse Error: Unexpected identifier 'Main'."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Floor' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:5 - Parse Error: Unexpected identifier 'Main'."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        }
+      ],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"GDScript\" id=1]\n\n[node name=Main type=Node3D]\n\n[node name=Camera3D parent=Main type=Camera3D]\nposition = Vector3(0, 4, 9)\n\n[node name=Floor parent=Main type=StaticBody3D]\nposition = Vector3(0, -0.25, 0)\n\n[node name=MeshInstance3D parent=Floor type=MeshInstance3D]\nmesh = ExtResource( 2 )\nmetadata/ground_surface = true\n\n[node name=CollisionShape3D parent=Floor type=CollisionShape3D]\nshape = SubResource( 3 )\n\n[node name=Crate parent=Main type=MeshInstance3D]\nmesh = ExtResource( 2 )\nposi"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Floor' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:5 - Parse Error: Unexpected identifier 'Main'."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Floor' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:5 - Parse Error: Unexpected identifier 'Main'."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        }
+      ],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"GDScript\" id=1]\n\n[node name=Main type=Node3D]\n\n[node name=Camera3D parent=Main type=Camera3D]\nposition = Vector3(0, 4, 9)\n\n[node name=Floor parent=Main type=StaticBody3D]\nposition = Vector3(0, -0.25, 0)\n\n[node name=MeshInstance3D parent=Floor type=MeshInstance3D]\nmesh = ExtResource( 2 )\nmetadata/ground_surface = true\n\n[node name=CollisionShape3D parent=Floor type=CollisionShape3D]\nshape = SubResource( 3 )\n\n[node name=Crate parent=Main type=MeshInstance3D]\nmesh = ExtResource( 2 )\nposi"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Ground' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "Area3D 'CoinTrigger' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Ground' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "Area3D 'CoinTrigger' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        }
+      ],
+      "raw_excerpt": "FILE: project.godot\n```\nconfig_version=5\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"GDScript\" id=1]\n\n[node name=Main type=Node3D]\n\n[node name=Camera3D parent=Main type=Camera3D]\nposition = Vector3(0, 3, 8)\n\n[node name=Ground parent=Main type=StaticBody3D]\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[node name=MeshInstance3D parent=Ground type=MeshInstance3D]\nmesh = BoxMesh(size=Vector3(20, 0.5, 20))\nmetadata/ground_surface = true\n\n[node name=CollisionShape3D "
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Ground' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "Area3D 'CoinTrigger' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Ground' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "Area3D 'CoinTrigger' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        }
+      ],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"GDScript\" id=1]\n\n[sub_resource type=\"BoxMesh\" id=1]\nsize = Vector3(20, 0.5, 20)\n\n[sub_resource type=\"BoxShape3D\" id=2]\nsize = Vector3(20, 0.5, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=3]\nradius = 0.5\nheight = 1.0\n\n[sub_resource type=\"SphereShape3D\" id=4]\nradius = 0.5\n\n[node name=Main type=Node3D]\n\n[node name=Camera3D parent=Main type=Camera3D]\nposition = Vector3(0, 3, 8)\n\n[node name=Ground parent=Main type=StaticBody3D]\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[node na"
+    },
+    {
+      "model": "qwen2.5-coder:32b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Ground' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "Area3D 'CoinTrigger' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Ground' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "Area3D 'CoinTrigger' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        }
+      ],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"GDScript\" id=1]\n\n[sub_resource type=\"BoxMesh\" id=1]\nsize = Vector3(20, 0.5, 20)\n\n[sub_resource type=\"BoxShape3D\" id=2]\nsize = Vector3(20, 0.5, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=3]\nradius = 0.5\nheight = 1.0\n\n[sub_resource type=\"SphereShape3D\" id=4]\nradius = 0.5\n\n[node name=Main type=Node3D]\n\n[node name=Camera3D parent=Main type=Camera3D]\nposition = Vector3(0, 3, 8)\n\n[node name=Ground parent=Main type=StaticBody3D]\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[node na"
+    }
+  ]
+}

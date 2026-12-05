@@ -156,11 +156,11 @@ export function verifyStandaloneRelease(opts = {}) {
   }
   checks.push({ id: 'web_games_multi_engine', ok: webGamesOk, detail: `web_games=${webGameDirs.length} tier=${godotPath ? 'full_cdp' : 'fast'}` });
 
-  // 7. Mistake Museum regression suite (146 live multi-engine checks with Godot + Chrome)
+  // 7. Mistake Museum regression suite (161 live multi-engine checks with Godot + Chrome)
   const museum = runMuseumSuite({ godotPath, requireVisual: Boolean(godotPath) });
   checks.push({
     id: 'mistake_museum',
-    ok: museum.ok && museum.passed >= (godotPath ? 146 : 99),
+    ok: museum.ok && museum.passed >= (godotPath ? 160 : 108),
     detail: `passed=${museum.passed} failed=${museum.failed} skipped=${museum.skipped} godot=${Boolean(godotPath)} browser=${Boolean(museum.browserUsed)}`,
   });
 
@@ -257,7 +257,24 @@ export function verifyStandaloneRelease(opts = {}) {
   }
   checks.push({ id: 'wishbench_honest_baseline', ok: wbOk, detail: wbDetail });
 
-  // 8. Legal checklist + README links
+  // 13. One-command agent bootstrap (`wishsmith init-agent`) self-test
+  const tmpInit = mkdtempSync(join(tmpdir(), 'ws-rel-init-'));
+  let initOk = false;
+  let initFiles = 0;
+  try {
+    const initRes = spawnSync(process.execPath, [join(ROOT_DIR, 'bin', 'wishsmith.mjs'), 'init-agent', tmpInit, '--force'], {
+      encoding: 'utf8',
+      timeout: 15000,
+    });
+    const reqFiles = ['.mcp.json', '.cursor/rules/wishsmith-qa.mdc', 'WISHSMITH_AGENT.md', '.github/workflows/wishsmith-qa.yml'];
+    initFiles = reqFiles.filter((f) => existsSync(join(tmpInit, f))).length;
+    initOk = initRes.status === 0 && initFiles === reqFiles.length;
+  } finally {
+    rmSync(tmpInit, { recursive: true, force: true });
+  }
+  checks.push({ id: 'init_agent_bootstrap', ok: initOk, detail: `generated_files=${initFiles}/4` });
+
+  // 14. Legal checklist + README links
   const legalExists = existsSync(join(ROOT_DIR, 'docs', 'LEGAL_AND_RELEASE_CHECKLIST.md'));
   const links = checkReadmeLinks();
   checks.push({

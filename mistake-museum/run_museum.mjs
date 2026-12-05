@@ -350,10 +350,46 @@ export function runMuseumSuite(opts = {}) {
     }
   }
 
-  // Unity static YAML auto-repair checks (FIX-UNI-SCALE-01 & FIX-UNI-PHYS-01)
+  // Visual-only floor missing StaticBody3D collider auto-repair check (FIX-FLOOR-01, live Godot 4.4.1 proof!)
+  const floorDir = join(KNOWN_DIR, 'MM-008_player_falls_through_void');
+  if (existsSync(floorDir) && godotPath) {
+    const tmpFloor = mkdtempSync(join(tmpdir(), 'wishsmith-floor-fix-'));
+    try {
+      cpSync(floorDir, tmpFloor, { recursive: true });
+      const fixRes = runFloatFix(tmpFloor, { apply: true, godotPath });
+      const postCheck = runFloatCheck(tmpFloor, { tier: 'full', godotPath });
+      const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-FLOOR-01');
+      if (ok) passed++;
+      else failed++;
+      results.push({ id: 'MM-008_AUTOFIX_MISSING_FLOOR', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+    } finally {
+      rmSync(tmpFloor, { recursive: true, force: true });
+    }
+  }
+
+  // 32B-harvested .tscn syntax auto-repair check (FIX-TSCN-01: unquoted attrs, parent=Main, type="GDScript", live Godot 4.4.1 proof!)
+  const tscnDir = join(KNOWN_DIR, 'MM-064_unquoted_tscn_node_and_root_parent');
+  if (existsSync(tscnDir)) {
+    const tmpTscn = mkdtempSync(join(tmpdir(), 'wishsmith-tscn-fix-'));
+    try {
+      cpSync(tscnDir, tmpTscn, { recursive: true });
+      const fixRes = runFloatFix(tmpTscn, { apply: true, godotPath });
+      const postCheck = runFloatCheck(tmpTscn, { tier: godotPath ? 'full' : 'fast', godotPath });
+      const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-TSCN-01');
+      if (ok) passed++;
+      else failed++;
+      results.push({ id: 'MM-064_AUTOFIX_TSCN_SYNTAX', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+    } finally {
+      rmSync(tmpTscn, { recursive: true, force: true });
+    }
+  }
+
+  // Unity static YAML auto-repair checks (FIX-UNI-SCALE-01, FIX-UNI-PHYS-01, FIX-UNI-CAM-01)
   for (const [caseName, testId, expectedFixCode] of [
     ['MM-UNI-002_zero_local_scale', 'MM-UNI-002_AUTOFIX_SCALE', 'FIX-UNI-SCALE-01'],
     ['MM-UNI-006_dynamic_rb_nonconvex_meshcollider', 'MM-UNI-006_AUTOFIX_CONVEX', 'FIX-UNI-PHYS-01'],
+    ['MM-UNI-005_missing_camera_in_scene', 'MM-UNI-005_AUTOFIX_MISSING_CAM', 'FIX-UNI-CAM-01'],
+    ['MM-UNI-013_hallucinated_camera_class_id', 'MM-UNI-013_AUTOFIX_CAMERA_CLASSID', 'FIX-UNI-CAM-01'],
   ]) {
     const uDir = join(KNOWN_DIR, caseName);
     if (existsSync(uDir)) {
@@ -372,11 +408,12 @@ export function runMuseumSuite(opts = {}) {
     }
   }
 
-  // HTML5 / Web deterministic auto-repair checks (FIX-WEB-PRIV-01, FIX-WEB-HUD-01, FIX-WEB-CANVAS-01)
+  // HTML5 / Web deterministic auto-repair checks (FIX-WEB-PRIV-01, FIX-WEB-HUD-01, FIX-WEB-CANVAS-01, FIX-WEB-RAF-01)
   for (const [caseName, testId, expectedFixCode, needsBrowser] of [
     ['MM-WEB-005_coppa_analytics_script', 'MM-WEB-005_AUTOFIX_COPPA', 'FIX-WEB-PRIV-01', false],
     ['MM-WEB-013_clipped_offscreen_hud', 'MM-WEB-013_AUTOFIX_HUD_CLIP', 'FIX-WEB-HUD-01', true],
     ['MM-WEB-014_zero_sized_canvas', 'MM-WEB-014_AUTOFIX_CANVAS_SIZE', 'FIX-WEB-CANVAS-01', true],
+    ['MM-WEB-023_canvas_requestanimationframe_hallucination', 'MM-WEB-023_AUTOFIX_CANVAS_RAF', 'FIX-WEB-RAF-01', false],
   ]) {
     const wDir = join(KNOWN_DIR, caseName);
     if (existsSync(wDir)) {

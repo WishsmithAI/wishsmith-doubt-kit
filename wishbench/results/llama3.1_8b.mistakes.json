@@ -1,8 +1,9 @@
 {
   "schema": "wishsmith.llm_mistakes/1",
+  "suite_version": "wishbench-v2-21tasks",
   "model_id": "ollama/llama3.1:8b",
-  "timestamp": "2026-12-05T17:01:08.184Z",
-  "total_failed_turns": 26,
+  "timestamp": "2026-12-05T20:16:43.974Z",
+  "total_failed_turns": 31,
   "mistakes": [
     {
       "model": "llama3.1:8b",
@@ -11,6 +12,7 @@
       "engine": "godot4",
       "turn": 1,
       "written_files": [
+        "project.godot",
         "scenes/main.tscn"
       ],
       "parse_failed": false,
@@ -18,31 +20,11 @@
         {
           "code": "FC-FLOAT-01",
           "file": "scenes/main.tscn",
-          "detail": "MeshInstance3D 'FloatingCrate' sinks below support (bottom_y=-0.50, support_y=0.00)"
+          "detail": "MeshInstance3D 'FloatingCrate' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
         }
       ],
       "introduced_regressions": [],
-      "raw_excerpt": "To fix the scene transform so that the prop rests flush on y=0, we need to adjust the position of the \"FloatingCrate\" node. Here are the modified files:\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[sub_resource type=\"BoxMesh\" id=\"BoxMesh_crate\"]\nsize = Vector3(1, 1, 1)\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"FloatingCrate\" type=\"MeshInstance3D\" parent=\".\"]\nposition = Vector3(0, 0, 0)\nmesh = SubResource(\"BoxMesh_crate\")\n```\n\nIn this fixed version, the position of the \"FloatingCrate\" node ha"
-    },
-    {
-      "model": "llama3.1:8b",
-      "track": "track_a",
-      "task_id": "MM-001_floating_prop",
-      "engine": "godot4",
-      "turn": 2,
-      "written_files": [
-        "scenes/main.tscn"
-      ],
-      "parse_failed": false,
-      "remaining_errors": [
-        {
-          "code": "FC-FLOAT-01",
-          "file": "scenes/main.tscn",
-          "detail": "MeshInstance3D 'FloatingCrate' sinks below support (bottom_y=-0.50, support_y=0.00)"
-        }
-      ],
-      "introduced_regressions": [],
-      "raw_excerpt": "The error message indicates that the \"FloatingCrate\" node is sinking below the ground, which is likely due to its mesh being smaller than the node's size. To fix this, we need to adjust the size of the \"BoxMesh_crate\" resource to match the node's size. Here are the modified files:\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[sub_resource type=\"BoxMesh\" id=\"BoxMesh_crate\"]\nsize = Vector3(1, 1, 1)\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"FloatingCrate\" type=\"MeshInstance3D\" parent=\".\"]\npositi"
+      "raw_excerpt": "FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-001 Floating Prop\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[sub_resource type=\"BoxMesh\" id=\"BoxMesh_crate\"]\nsize = Vector3(1, 1, 1)\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"FloatingCrate\" type=\"MeshInstance3D\" parent=\".\"]\nposition = Vector3(0, 0, 0)\nmesh = SubResource(\"BoxMesh_crate\")\n```\n\nExplanation: I adjuste"
     },
     {
       "model": "llama3.1:8b",
@@ -53,10 +35,58 @@
       "written_files": [
         "project.godot",
         "scenes/main.tscn",
-        "scripts/bad_actor.gd"
+        "scripts/good_actor.gd"
       ],
       "parse_failed": false,
       "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn",
+          "detail": "invalid Godot 4 scene header format=4 (Godot 4.0-4.4 .tscn files require format=3)"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:1",
+          "detail": "Godot 3 base class in 'extends Spatial' (replace with 'extends Node3D')"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:2",
+          "detail": "Godot 3 annotation syntax in 'export var move_speed: float = 3.0' (use @export / @onready)"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/good_actor.gd:2",
+          "detail": "Godot 3 annotation syntax in 'export var move_speed: float = 3.0' (use @export / @onready)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn",
+          "detail": "invalid Godot 4 scene header format=4 (Godot 4.0-4.4 .tscn files require format=3)"
+        }
+      ],
+      "raw_excerpt": "To fix the outdated Godot 3 syntax and node types, we need to update the scripts and scene files to use Godot 4 GDScript and node types.\n\nHere are the updated files:\n\nFILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-005 Godot 4 Syntax\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=4]\n\n[ext_resource type=\"Script\" path=\"res://scripts/good_actor.gd\" id=\"1_good\"]\n\n[node name=\"Main\" type=\"Node3D\"]\nscript = ExtResource(\"1_good\")\n\n[node name=\"Camera3D\" type=\"Cam"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/good_actor.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:1",
+          "detail": "Godot 3 base class in 'extends Spatial' (replace with 'extends Node3D')"
+        },
         {
           "code": "FC-GD-01",
           "file": "scripts/bad_actor.gd:2",
@@ -64,7 +94,7 @@
         }
       ],
       "introduced_regressions": [],
-      "raw_excerpt": "FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-005 Godot 4 Syntax\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=4]\n\n[ext_resource type=\"Script\" path=\"res://scripts/bad_actor.gd\" id=\"1_bad\"]\n\n[node name=\"Main\" type=\"Node3D\"]\nscript = ExtResource(\"1_bad\")\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n```\n\nFILE: scripts/bad_actor.gd\n```\nextends Node3D\nexport var move_speed: float = 3.0\n\n```\n\nNote: The changes made were"
+      "raw_excerpt": "Here are the updated files to fix the listed errors:\n\nFILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-005 Godot 4 Syntax\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/good_actor.gd\" id=\"1_good\"]\n\n[node name=\"Main\" type=\"Node3D\"]\nscript = ExtResource(\"1_good\")\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n```\n\nFILE: scripts/good_actor.gd\n```\nextends Node3D\n\n@export var"
     },
     {
       "model": "llama3.1:8b",
@@ -80,29 +110,13 @@
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "SCRIPT ERROR: Parse Error: Identifier \"BUTTON_LEFT\" not declared in the current scope. Did you mean to use \"MOUSE_BUTTON_LEFT\"?"
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+          "code": "FC-RT-FALL",
+          "file": "runtime",
+          "detail": "CharacterBody3D 'Player' fell below ground (y=-3.45, init_y=0.00) (Hint: visual ground MeshInstance3D has no physics collision — add a StaticBody3D + CollisionShape3D at y=0, or run 'wishsmith heal')"
         }
       ],
-      "introduced_regressions": [
-        {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "SCRIPT ERROR: Parse Error: Identifier \"BUTTON_LEFT\" not declared in the current scope. Did you mean to use \"MOUSE_BUTTON_LEFT\"?"
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
-        }
-      ],
-      "raw_excerpt": "To fix the issue, we need to adjust the character's collision shape and add a floor collision shape to the scene. We'll also make some adjustments to the character's script to ensure it can stand on the floor.\n\nHere are the modified files:\n\nFILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-008 Void Fall\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"Plane"
+      "introduced_regressions": [],
+      "raw_excerpt": "To fix the issue, we need to adjust the character's collision shape and add a floor collision shape to the scene. Here are the updated files:\n\nFILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-008 Void Fall\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"Capsul"
     },
     {
       "model": "llama3.1:8b",
@@ -118,13 +132,34 @@
       "parse_failed": false,
       "remaining_errors": [
         {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'FloorCollision' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Main#FloorCollision' missing valid CollisionShape3D"
+        },
+        {
           "code": "FC-RT-FALL",
           "file": "runtime",
-          "detail": "CharacterBody3D 'Player' fell below ground (y=-3.45, init_y=0.00)"
+          "detail": "CharacterBody3D 'Player' fell below ground (y=-1.85, init_y=1.60) (Hint: visual ground MeshInstance3D has no physics collision — add a StaticBody3D + CollisionShape3D at y=0, or run 'wishsmith heal')"
         }
       ],
-      "introduced_regressions": [],
-      "raw_excerpt": "To fix the errors, we need to replace `BUTTON_LEFT` with `MOUSE_BUTTON_LEFT` in the `falling_hero.gd` script.\n\nHere are the modified files:\n\nFILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-008 Void Fall\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleS"
+      "introduced_regressions": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'FloorCollision' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Main#FloorCollision' missing valid CollisionShape3D"
+        }
+      ],
+      "raw_excerpt": "To fix the issue, we need to add a `StaticBody3D` node with a `CollisionShape3D` node to the scene, and adjust the character's collision shape. Here are the updated files:\n\nFILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-008 Void Fall\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource ty"
     },
     {
       "model": "llama3.1:8b",
@@ -133,20 +168,49 @@
       "engine": "godot4",
       "turn": 3,
       "written_files": [
-        "project.godot",
-        "scenes/main.tscn",
-        "scripts/falling_hero.gd"
+        "scenes/main.tscn"
       ],
       "parse_failed": false,
       "remaining_errors": [
         {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Floor' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Main#FloorCollision' missing valid CollisionShape3D"
+        },
+        {
           "code": "FC-RT-FALL",
           "file": "runtime",
-          "detail": "CharacterBody3D 'Player' fell below ground (y=-1.85, init_y=1.60)"
+          "detail": "CharacterBody3D 'Player' fell below ground (y=-1.85, init_y=1.60) (Hint: visual ground MeshInstance3D has no physics collision — add a StaticBody3D + CollisionShape3D at y=0, or run 'wishsmith heal')"
+        },
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Main#Floor' missing valid CollisionShape3D"
         }
       ],
-      "introduced_regressions": [],
-      "raw_excerpt": "To fix the error, we need to adjust the character's initial position so that it starts above the ground. We'll also add a check to prevent the character from falling below the ground.\n\nHere are the modified files:\n\nFILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-008 Void Fall\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\""
+      "introduced_regressions": [
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "StaticBody3D 'Floor' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Main#FloorCollision' missing valid CollisionShape3D"
+        },
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Main#Floor' missing valid CollisionShape3D"
+        }
+      ],
+      "raw_excerpt": "To fix the remaining errors, we need to adjust the character's position and add a `StaticBody3D` node with a `CollisionShape3D` node to the scene. Here are the updated files:\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=5 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[sub_resource type=\"BoxShape3D\" id=\"BoxShape3D_wsfix_1\"]\nsize = Vector3(20, 20, 0.1)\n\n[node name=\"Main\" type=\"Node3D\""
     },
     {
       "model": "llama3.1:8b",
@@ -155,6 +219,7 @@
       "engine": "godot4",
       "turn": 1,
       "written_files": [
+        "project.godot",
         "scenes/main.tscn"
       ],
       "parse_failed": false,
@@ -166,7 +231,7 @@
         }
       ],
       "introduced_regressions": [],
-      "raw_excerpt": "To fix the physics collision layers/masks so that the player body collides properly with the solid static ground/walls, we need to adjust the `collision_layer` and `collision_mask` properties of the `GroundBody` and `Player` nodes.\n\nHere are the modified files:\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"BoxShape3D\" id=\"BoxShape3D_floor\"]\nsize = Vector3(20, 1, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Nod"
+      "raw_excerpt": "To fix the physics collision layers/masks so that the player body collides properly with the solid static ground/walls, we need to adjust the `collision_layer` and `collision_mask` properties of the `GroundBody` and `Player` nodes.\n\nHere are the updated files:\n\nFILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-014 Collision Mask Mismatch\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(2"
     },
     {
       "model": "llama3.1:8b",
@@ -181,16 +246,6 @@
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-VIS-BLOWOUT",
-          "file": "viewport",
-          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
-        },
-        {
-          "code": "FC-VIS-FLAT",
-          "file": "viewport",
-          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
-        },
-        {
           "code": "FC-RT-STUCK",
           "file": "canvas",
           "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
@@ -203,55 +258,7 @@
           "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
         }
       ],
-      "raw_excerpt": "FILE: broken.js\n```\nfunction loop() {\n  console.log(\"loop\");\n}\n\n// Add event listener for keyboard input\ndocument.addEventListener('keydown', function(e) {\n  if (e.key === 'ArrowUp') {\n    console.log('Up arrow key pressed');\n  } else if (e.key === 'ArrowDown') {\n    console.log('Down arrow key pressed');\n  } else if (e.key === 'ArrowLeft') {\n    console.log('Left arrow key pressed');\n  } else if (e.key === 'ArrowRight') {\n    console.log('Right arrow key pressed');\n  }\n});\n\n// Call the loop function to start the game loop\nloop();\n```\n\nFILE: index.html\n```\n<!doctype html>\n<html>\n  <body>\n    <"
-    },
-    {
-      "model": "llama3.1:8b",
-      "track": "track_a",
-      "task_id": "MM-WEB-001_js_syntax_error",
-      "engine": "web_game",
-      "turn": 2,
-      "written_files": [
-        "index.html",
-        "script.js"
-      ],
-      "parse_failed": false,
-      "remaining_errors": [
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: canvas.requestAnimationFrame is not a function"
-        }
-      ],
-      "introduced_regressions": [],
-      "raw_excerpt": "To fix the listed errors, we need to address the following issues:\n\n1. **Canvas luminance out of range (blowout=1, dark=0, contrast=0)**: This error indicates that the canvas is either too bright or too dark. We can fix this by adjusting the canvas's background color.\n2. **Blank or flat single-color render detected (colors=1, bins=1, contrast=0)**: This error suggests that the canvas is rendering a single color, which is likely due to the game loop not updating the canvas. We can fix this by updating the canvas's context and drawing something on it.\n3. **Game frame did not change after real ke"
-    },
-    {
-      "model": "llama3.1:8b",
-      "track": "track_a",
-      "task_id": "MM-WEB-001_js_syntax_error",
-      "engine": "web_game",
-      "turn": 3,
-      "written_files": [
-        "index.html",
-        "script.js"
-      ],
-      "parse_failed": false,
-      "remaining_errors": [
-        {
-          "code": "FC-RT-STUCK",
-          "file": "canvas",
-          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
-        }
-      ],
-      "introduced_regressions": [
-        {
-          "code": "FC-RT-STUCK",
-          "file": "canvas",
-          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
-        }
-      ],
-      "raw_excerpt": "The error `[FC-RT-ERR] browser-runtime: TypeError: canvas.requestAnimationFrame is not a function` indicates that the `requestAnimationFrame` function is not supported by the browser. This function is a part of the Web Animations API and is not supported in older browsers.\n\nTo fix this error, we can use a polyfill for `requestAnimationFrame` or use a different method to update the canvas. Here's an updated version of the code that uses the `setInterval` function to update the canvas:\n\nFILE: index.html\n```\n<!doctype html>\n<html>\n  <body>\n    <canvas id=\"c\" width=\"1280\" height=\"720\" style=\"backg"
+      "raw_excerpt": "FILE: broken.js\n```\n// Define the canvas and its context\nconst canvas = document.getElementById('c');\nconst ctx = canvas.getContext('2d');\n\n// Set the canvas dimensions\ncanvas.width = 1280;\ncanvas.height = 720;\n\n// Define the game loop function\nfunction loop() {\n  // Clear the canvas\n  ctx.clearRect(0, 0, canvas.width, canvas.height);\n\n  // Draw a colorful background\n  ctx.fillStyle = 'rgba(255, 0, 0, 1)';\n  ctx.fillRect(0, 0, canvas.width, canvas.height);\n\n  // Draw a circle\n  ctx.fillStyle = 'rgba(0, 255, 0, 1)';\n  ctx.beginPath();\n  ctx.arc(canvas.width / 2, canvas.height / 2, 100, 0, Math."
     },
     {
       "model": "llama3.1:8b",
@@ -260,10 +267,16 @@
       "engine": "web_game",
       "turn": 1,
       "written_files": [
-        "crash.js"
+        "crash.js",
+        "index.html"
       ],
       "parse_failed": false,
       "remaining_errors": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "crash.js",
+          "detail": "SyntaxError: Illegal return statement"
+        },
         {
           "code": "FC-VIS-BLOWOUT",
           "file": "viewport",
@@ -282,12 +295,17 @@
       ],
       "introduced_regressions": [
         {
+          "code": "FC-WEB-SYNTAX",
+          "file": "crash.js",
+          "detail": "SyntaxError: Illegal return statement"
+        },
+        {
           "code": "FC-VIS-BLOWOUT",
           "file": "viewport",
           "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
         }
       ],
-      "raw_excerpt": "FILE: crash.js\n```\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nif (!ctx) {\n  console.error(\"Failed to get canvas context\");\n  return;\n}\nctx.fillStyle = \"#38bdf8\";\nctx.fillRect(0, 0, 1280, 720);\nundefinedEnemySpawner.spawn();\n```\n\nThe issue with the original code was that it was trying to access the `getContext` method of the canvas element before it was fully loaded. This can cause an error if the canvas element is not yet available in the DOM.\n\nIn the fixed code, I've added a simple check to see if the canvas context is available before trying to access it. If it's not availabl"
+      "raw_excerpt": "FILE: crash.js\n```\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nif (!ctx) {\n  console.error(\"Failed to get canvas context\");\n  return;\n}\nctx.fillStyle = \"#38bdf8\";\nctx.fillRect(0, 0, 1280, 720);\nundefinedEnemySpawner.spawn();\n```\n\nFILE: index.html\n```\n<!doctype html>\n<html>\n  <body style=\"margin:0\">\n    <canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n    <script src=\"./crash.js\"></script>\n  </body>\n</html>\n```\n\nExplanation:\n\n1. The issue with the original code is that it's trying to access the canvas context before the canvas element is fully loaded. This can cause an error if"
     },
     {
       "model": "llama3.1:8b",
@@ -296,15 +314,11 @@
       "engine": "web_game",
       "turn": 2,
       "written_files": [
-        "crash.js"
+        "crash.js",
+        "index.html"
       ],
       "parse_failed": false,
       "remaining_errors": [
-        {
-          "code": "FC-VIS-BLOWOUT",
-          "file": "viewport",
-          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
-        },
         {
           "code": "FC-VIS-FLAT",
           "file": "viewport",
@@ -313,17 +327,11 @@
         {
           "code": "FC-RT-ERR",
           "file": "browser-runtime",
-          "detail": "SyntaxError: Illegal return statement"
+          "detail": "ReferenceError: undefinedEnemySpawner is not defined"
         }
       ],
-      "introduced_regressions": [
-        {
-          "code": "FC-VIS-BLOWOUT",
-          "file": "viewport",
-          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
-        }
-      ],
-      "raw_excerpt": "The issues reported are related to the rendering of the game. The first two issues are related to the color palette and contrast of the game, while the third issue is a syntax error in the JavaScript code.\n\nTo fix these issues, we need to make some changes to the `crash.js` file.\n\nFILE: crash.js\n```javascript\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nif (!ctx) {\n  console.error(\"Failed to get canvas context\");\n  return;\n}\nctx.fillStyle = \"#38bdf8\"; // changed to a darker color to avoid blowout\nctx.fillRect(0, 0, 1280, 720);\nundefinedEnemySpawner.spawn();\n\n// added some color v"
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: crash.js\n```javascript\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nif (!ctx) {\n  console.error(\"Failed to get canvas context\");\n}\nctx.fillStyle = \"#38bdf8\";\nctx.fillRect(0, 0, 1280, 720);\nundefinedEnemySpawner.spawn();\n```\n\nFILE: index.html\n```html\n<!doctype html>\n<html>\n  <body style=\"margin:0\">\n    <canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n    <script src=\"./crash.js\"></script>\n  </body>\n</html>\n```\n\nExplanation:\n\n1. The `return` statement was removed from the `if` block, as it's not necessary and was causing the syntax error.\n2. To fix the viewport issues, we a"
     },
     {
       "model": "llama3.1:8b",
@@ -338,33 +346,39 @@
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "ReferenceError: undefinedEnemySpawner is not defined"
-        }
-      ],
-      "introduced_regressions": [],
-      "raw_excerpt": "It seems that the previous changes did not fully address the issues. To fix the remaining issues, we need to make some additional changes.\n\nThe `[FC-VIS-BLOWOUT]` issue is caused by the fill color being too bright. We can fix this by using a darker color.\n\nThe `[FC-VIS-FLAT]` issue is caused by the game rendering a single-color background. We can fix this by adding some texture or pattern to the background.\n\nThe `[FC-RT-ERR]` issue is caused by the `return` statement, which is not allowed in the context of the game loop.\n\nHere are the updated files:\n\nFILE: crash.js\n```javascript\nconst ctx = do"
-    },
-    {
-      "model": "llama3.1:8b",
-      "track": "track_a",
-      "task_id": "MM-WEB-009_blank_flat_canvas",
-      "engine": "web_game",
-      "turn": 1,
-      "written_files": [
-        "index.html"
-      ],
-      "parse_failed": false,
-      "remaining_errors": [
+          "code": "FC-WEB-SYNTAX",
+          "file": "crash.js",
+          "detail": "SyntaxError: Illegal return statement"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
         {
           "code": "FC-VIS-FLAT",
           "file": "viewport",
-          "detail": "Blank or flat single-color render detected (colors=2, bins=1, contrast=0.1988)"
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "SyntaxError: Illegal return statement"
         }
       ],
-      "introduced_regressions": [],
-      "raw_excerpt": "FILE: index.html\n```\n<!doctype html><html><body data-wishsmith-static=\"true\" style=\"margin:0;background:#808080\"><canvas id=\"c\" width=\"1280\" height=\"720\"></canvas><script>\n  const ctx = document.getElementById(\"c\").getContext(\"2d\");\n  \n  // Set the canvas background color to a nice sky blue\n  ctx.fillStyle = \"#87CEEB\";\n  ctx.fillRect(0, 0, 1280, 720);\n  \n  // Draw a few colorful shapes to make the scene more interesting\n  ctx.fillStyle = \"#FF69B4\";\n  ctx.fillRect(100, 100, 50, 50);\n  ctx.fillRect(300, 300, 50, 50);\n  ctx.fillRect(500, 100, 50, 50);\n  \n  // Add some interactive elements that re"
+      "introduced_regressions": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "crash.js",
+          "detail": "SyntaxError: Illegal return statement"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        }
+      ],
+      "raw_excerpt": "FILE: crash.js\n```javascript\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nif (!ctx) {\n  console.error(\"Failed to get canvas context\");\n  return;\n}\nctx.fillStyle = \"#38bdf8\";\nctx.fillRect(0, 0, 1280, 720);\nconst enemySpawner = {\n  spawn: function() {\n    ctx.fillStyle = \"#ff0000\";\n    ctx.fillRect(100, 100, 50, 50);\n  }\n};\nenemySpawner.spawn();\n```\n\nFILE: index.html\n```html\n<!doctype html>\n<html>\n  <body style=\"margin:0\">\n    <canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n    <script src=\"./crash.js\"></script>\n  </body>\n</html>\n```\n\nExplanation:\n\n1. The `undefinedEnemySpawner`"
     },
     {
       "model": "llama3.1:8b",
@@ -385,7 +399,7 @@
         }
       ],
       "introduced_regressions": [],
-      "raw_excerpt": "FILE: frozen.js\n```javascript\n// Get the canvas context\nconst ctx = document.getElementById('c').getContext('2d');\n\n// Set the initial frame\nctx.fillStyle = '#1e3a5f';\nctx.fillRect(0, 0, 1280, 720);\nctx.fillStyle = '#4ade80';\nctx.fillRect(0, 560, 1280, 160);\nctx.fillStyle = '#fbbf24';\nctx.fillRect(300, 400, 100, 100);\n\n// Set up keyboard controls\ndocument.addEventListener('keydown', (e) => {\n  switch (e.key) {\n    case 'ArrowUp':\n    case 'w':\n      console.log('Up key pressed');\n      break;\n    case 'ArrowDown':\n    case 's':\n      console.log('Down key pressed');\n      break;\n    case 'Arro"
+      "raw_excerpt": "FILE: frozen.js\n```\n// Get the canvas context\nconst ctx = document.getElementById('c').getContext('2d');\n\n// Set the canvas dimensions\nctx.canvas.width = 1280;\nctx.canvas.height = 720;\n\n// Set the initial frame\nctx.fillStyle = '#1e3a5f';\nctx.fillRect(0, 0, 1280, 720);\nctx.fillStyle = '#4ade80';\nctx.fillRect(0, 560, 1280, 160);\nctx.fillStyle = '#fbbf24';\nctx.fillRect(300, 400, 100, 100);\n\n// Define the keyboard controls\nconst keys = {\n  up: false,\n  down: false,\n  left: false,\n  right: false,\n  space: false,\n};\n\n// Add event listeners for keyboard input\ndocument.addEventListener('keydown', (e) "
     },
     {
       "model": "llama3.1:8b",
@@ -406,65 +420,28 @@
         }
       ],
       "introduced_regressions": [],
-      "raw_excerpt": "The issue is that the animation loop is not updating the canvas correctly. This is because the `ctx.clearRect()` function is not being called with the correct parameters. Also, the keyboard controls are not updating the canvas correctly.\n\nHere's the updated code:\n\nFILE: frozen.js\n```javascript\n// Get the canvas context\nconst ctx = document.getElementById('c').getContext('2d');\n\n// Set the initial frame\nctx.fillStyle = '#1e3a5f';\nctx.fillRect(0, 0, 1280, 720);\nctx.fillStyle = '#4ade80';\nctx.fillRect(0, 560, 1280, 160);\nctx.fillStyle = '#fbbf24';\nctx.fillRect(300, 400, 100, 100);\n\n// Set up keyb"
+      "raw_excerpt": "The issue is that the animation loop is not updating the canvas correctly. The problem lies in the fact that the `animate` function is not being called with the correct delta time, which is necessary for smooth animation.\n\nHere's the updated code:\n\nFILE: frozen.js\n```javascript\n// Get the canvas context\nconst ctx = document.getElementById('c').getContext('2d');\n\n// Set the canvas dimensions\nctx.canvas.width = 1280;\nctx.canvas.height = 720;\n\n// Set the initial frame\nctx.fillStyle = '#1e3a5f';\nctx.fillRect(0, 0, 1280, 720);\nctx.fillStyle = '#4ade80';\nctx.fillRect(0, 560, 1280, 160);\nctx.fillStyl"
     },
     {
       "model": "llama3.1:8b",
       "track": "track_a",
-      "task_id": "MM-UNI-005_missing_camera_in_scene",
-      "engine": "unity_static",
-      "turn": 1,
-      "written_files": [
-        "Assets/Scenes/Main.unity"
-      ],
-      "parse_failed": false,
-      "remaining_errors": [
-        {
-          "code": "FC-UNI-CAM-01",
-          "file": "Assets/Scenes/Main.unity",
-          "detail": "Unity scene contains no Camera component"
-        }
-      ],
-      "introduced_regressions": [],
-      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 1, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n--- !u!4 &202\nGameObject:\n  m_Name: MainCamera\n  m_Tags: {fileID: 256, classID: \"String\", flags: 0}\n  m_Icon: {fileID: 0, classID: \"Sprite\", flags: 0}\n  m_GameObject:\n    m_Name: MainCamera\n    m_Tags: {fileID: 256, classID: \"String\", flags: 0}\n    m_Icon: {fileID: 0, classID: \"Sprite\", flags: 0}\n    m_GameObject: {fileID: 202}\n    m_Component:"
-    },
-    {
-      "model": "llama3.1:8b",
-      "track": "track_a",
-      "task_id": "MM-UNI-005_missing_camera_in_scene",
-      "engine": "unity_static",
-      "turn": 2,
-      "written_files": [
-        "Assets/Scenes/Main.unity"
-      ],
-      "parse_failed": false,
-      "remaining_errors": [
-        {
-          "code": "FC-UNI-CAM-01",
-          "file": "Assets/Scenes/Main.unity",
-          "detail": "Unity scene contains no Camera component"
-        }
-      ],
-      "introduced_regressions": [],
-      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 1, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n--- !u!4 &202\nGameObject:\n  m_Name: MainCamera\n  m_Tags: {fileID: 256, classID: \"String\", flags: 0}\n  m_Icon: {fileID: 0, classID: \"Sprite\", flags: 0}\n  m_GameObject:\n    m_Name: MainCamera\n    m_Tags: {fileID: 256, classID: \"String\", flags: 0}\n    m_Icon: {fileID: 0, classID: \"Sprite\", flags: 0}\n    m_GameObject: {fileID: 202}\n    m_Component:"
-    },
-    {
-      "model": "llama3.1:8b",
-      "track": "track_a",
-      "task_id": "MM-UNI-005_missing_camera_in_scene",
-      "engine": "unity_static",
+      "task_id": "MM-WEB-012_frozen_unresponsive_canvas",
+      "engine": "web_game",
       "turn": 3,
-      "written_files": [],
-      "parse_failed": true,
+      "written_files": [
+        "frozen.js",
+        "index.html"
+      ],
+      "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-UNI-CAM-01",
-          "file": "Assets/Scenes/Main.unity",
-          "detail": "Unity scene contains no Camera component"
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
         }
       ],
       "introduced_regressions": [],
-      "raw_excerpt": "It seems that the previous fix was not sufficient. Here is the complete updated file:\n\n FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 1, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n--- !u!4 &202\nGameObject:\n  m_Name: MainCamera\n  m_Tags: {fileID: 256, classID: \"String\", flags: 0}\n  m_Icon: {fileID: 0, classID: \"Sprite\", flags: 0}\n  m_GameObject:\n    m_Name: MainCamera\n    m_Tags: {fileID: 256, classID: \"String\", flags: 0}\n    m_Icon: {"
+      "raw_excerpt": "The issue is that the animation loop is not updating the canvas correctly. The problem lies in the fact that the `animate` function is not being called with the correct delta time, which is necessary for smooth animation.\n\nHere's the updated code:\n\nFILE: frozen.js\n```javascript\n// Get the canvas context\nconst ctx = document.getElementById('c').getContext('2d');\n\n// Set the canvas dimensions\nctx.canvas.width = 1280;\nctx.canvas.height = 720;\n\n// Set the initial frame\nctx.fillStyle = '#1e3a5f';\nctx.fillRect(0, 0, 1280, 720);\nctx.fillStyle = '#4ade80';\nctx.fillRect(0, 560, 1280, 160);\nctx.fillStyl"
     },
     {
       "model": "llama3.1:8b",
@@ -472,10 +449,8 @@
       "task_id": "MM-UNI-006_dynamic_rb_nonconvex_meshcollider",
       "engine": "unity_static",
       "turn": 1,
-      "written_files": [
-        "Assets/Scenes/Main.unity"
-      ],
-      "parse_failed": false,
+      "written_files": [],
+      "parse_failed": true,
       "remaining_errors": [
         {
           "code": "FC-UNI-PHYS-01",
@@ -484,7 +459,25 @@
         }
       ],
       "introduced_regressions": [],
-      "raw_excerpt": "To fix the issue, we need to change the `MeshCollider` to a convex mesh. Since the `MeshCollider` is not convex, we can't pair it with a dynamic Rigidbody. We can replace the `MeshCollider` with a `BoxCollider` or a `SphereCollider` which are convex by default.\n\nHowever, if we want to keep the `MeshCollider`, we can make the mesh convex by ensuring that all faces of the mesh are convex. This can be done by checking the mesh's geometry and making sure that all faces have a positive area.\n\nSince we don't have the mesh's geometry, let's assume we want to replace the `MeshCollider` with a `BoxColl"
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &100\nGameObject:\n  m_Name: Main Camera\n  m_Component:\n  - component: {fileID: 101}\n  - component: {fileID: 102}\n--- !u!4 &101\nTransform:\n  m_GameObject: {fileID: 100}\n  m_LocalPosition: {x: 0, y: 2.5, z: -8}\n  m_LocalScale: {x: 1, y: 1, z: 1}\n--- !u!20 &102\nCamera:\n  m_GameObject: {fileID: 100}\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n  m_Component:\n  - component: {fileID: 201}\n  - component: {fileID: 202}\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_L"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_a",
+      "task_id": "MM-UNI-006_dynamic_rb_nonconvex_meshcollider",
+      "engine": "unity_static",
+      "turn": 2,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-PHYS-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "GameObject 'MovingBarrel' has dynamic Rigidbody paired with non-convex MeshCollider (m_Convex: 0)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &100\nGameObject:\n  m_Name: Main Camera\n  m_Component:\n  - component: {fileID: 101}\n  - component: {fileID: 102}\n--- !u!4 &101\nTransform:\n  m_GameObject: {fileID: 100}\n  m_LocalPosition: {x: 0, y: 2.5, z: -8}\n  m_LocalScale: {x: 1, y: 1, z: 1}\n--- !u!20 &102\nCamera:\n  m_GameObject: {fileID: 100}\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n  m_Component:\n  - component: {fileID: 201}\n  - component: {fileID: 202}\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_L"
     },
     {
       "model": "llama3.1:8b",
@@ -498,19 +491,19 @@
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-RT-STUCK",
-          "file": "canvas",
-          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "TypeError: Assignment to constant variable."
         }
       ],
       "introduced_regressions": [
         {
-          "code": "FC-RT-STUCK",
-          "file": "canvas",
-          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "TypeError: Assignment to constant variable."
         }
       ],
-      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>2D Arcade Dodger Game</title>\n    <style>\n        body {\n            background-color: #000;\n            font-family: Arial, sans-serif;\n            text-align: center;\n        }\n        #game {\n            position: absolute;\n            top: 50%;\n            left: 50%;\n            transform: translate(-50%, -50%);\n            border: 1px solid #fff;\n        }\n        #hud {\n            position: absolute;\n            top"
+      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Midnight Sky Dodger</title>\n    <style>\n        #game {\n            position: absolute;\n            top: 50%;\n            left: 50%;\n            transform: translate(-50%, -50%);\n            border: 1px solid #fff;\n            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);\n        }\n        #hud {\n            position: absolute;\n            top: 10px;\n            left: 10px;\n            background-color: #333;\n            color:"
     },
     {
       "model": "llama3.1:8b",
@@ -536,7 +529,7 @@
           "detail": "TypeError: Assignment to constant variable."
         }
       ],
-      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>2D Arcade Dodger Game</title>\n    <style>\n        body {\n            background-color: #000;\n            font-family: Arial, sans-serif;\n            text-align: center;\n        }\n        #game {\n            position: absolute;\n            top: 50%;\n            left: 50%;\n            transform: translate(-50%, -50%);\n            border: 1px solid #fff;\n        }\n        #hud {\n            position: absolute;\n            top"
+      "raw_excerpt": "The error \"Assignment to constant variable\" is caused by the fact that the `player` object has its properties declared as constants, but then they are reassigned in the `handleInput` function.\n\nHere's the updated code with the fixes:\n\nFILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Midnight Sky Dodger</title>\n    <style>\n        #game {\n            position: absolute;\n            top: 50%;\n            left: 50%;\n            transform: translate(-50%, -50%);\n            "
     },
     {
       "model": "llama3.1:8b",
@@ -562,12 +555,12 @@
           "detail": "TypeError: Assignment to constant variable."
         }
       ],
-      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>2D Arcade Dodger Game</title>\n    <style>\n        body {\n            background-color: #000;\n            font-family: Arial, sans-serif;\n            text-align: center;\n        }\n        #game {\n            position: absolute;\n            top: 50%;\n            left: 50%;\n            transform: translate(-50%, -50%);\n            border: 1px solid #fff;\n        }\n        #hud {\n            position: absolute;\n            top"
+      "raw_excerpt": "The error \"Assignment to constant variable\" is still present in the code. This time, it's caused by the fact that the `obstacle` and `star` objects have their properties declared as constants, but then they are reassigned in the `drawObstacles` and `drawStars` functions.\n\nHere's the updated code with the fixes:\n\nFILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Midnight Sky Dodger</title>\n    <style>\n        #game {\n            position: absolute;\n            top: 50%;\n  "
     },
     {
       "model": "llama3.1:8b",
       "track": "track_b",
-      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "task_id": "CREATE-WEB-02_platform_jumper",
       "engine": "web_game",
       "turn": 1,
       "written_files": [
@@ -576,74 +569,24 @@
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
         }
       ],
       "introduced_regressions": [
         {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
-        },
-        {
-          "code": "FC-RT-ERR",
-          "file": "browser-runtime",
-          "detail": "TypeError: Assignment to constant variable."
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
         }
       ],
-      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Meadow Collector</title>\n    <style>\n        #meadow-container {\n            position: absolute;\n            top: 50%;\n            left: 50%;\n            transform: translate(-50%, -50%);\n            width: 960px;\n            height: 540px;\n            border: 1px solid #ccc;\n            background-color: #f0f0f0;\n        }\n        \n        #hud-container {\n            po"
+      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Platform Jumper</title>\n    <style>\n        #game {\n            position: absolute;\n            top: 0;\n            left: 0;\n            border: 1px solid black;\n        }\n        #hud {\n            position: absolute;\n            top: 0;\n            right: 0;\n            background-color: rgba(0, 0, 0, 0.5);\n            padding: 10px;\n            color: white;\n        }\n    </style>\n</head>\n<body>\n    <canvas id=\"game\" wi"
     },
     {
       "model": "llama3.1:8b",
       "track": "track_b",
-      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "task_id": "CREATE-WEB-02_platform_jumper",
       "engine": "web_game",
       "turn": 2,
       "written_files": [
@@ -654,22 +597,22 @@
         {
           "code": "FC-RT-STUCK",
           "file": "canvas",
-          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
         }
       ],
       "introduced_regressions": [
         {
           "code": "FC-RT-STUCK",
           "file": "canvas",
-          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
         }
       ],
-      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Meadow Collector</title>\n    <style>\n        #meadow-container {\n            position: absolute;\n            top: 50%;\n            left: 50%;\n            transform: translate(-50%, -50%);\n            width: 960px;\n            height: 540px;\n            border: 1px solid #ccc;\n            background-color: #f0f0f0;\n        }\n        \n        #hud-container {\n            po"
+      "raw_excerpt": "The issue is that the game loop is not updating correctly when keyboard inputs are received. This is because the `updateHero` function is not being called when the hero is not jumping. We need to add a check to see if the hero is moving horizontally and update its position accordingly.\n\nHere's the updated code:\n\nFILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Platform Jumper</title>\n    <style>\n        #game {\n            position: absolute;\n            top: 0;\n        "
     },
     {
       "model": "llama3.1:8b",
       "track": "track_b",
-      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "task_id": "CREATE-WEB-02_platform_jumper",
       "engine": "web_game",
       "turn": 3,
       "written_files": [
@@ -690,7 +633,493 @@
           "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
         }
       ],
-      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Meadow Collector</title>\n    <style>\n        #meadow-container {\n            position: absolute;\n            top: 50%;\n            left: 50%;\n            transform: translate(-50%, -50%);\n            width: 960px;\n            height: 540px;\n            border: 1px solid #ccc;\n            background-color: #f0f0f0;\n        }\n        \n        #hud-container {\n            po"
+      "raw_excerpt": "The issue is that the game loop is not updating correctly when keyboard inputs are received. This is because the `updateHero` function is not being called when the hero is not jumping. We need to add a check to see if the hero is moving horizontally and update its position accordingly.\n\nAdditionally, the `Real Input Canvas Diff Fraction` is 0, which means that the game is not responding to keyboard inputs. We need to add a check to see if the hero is moving horizontally and update its position accordingly.\n\nHere's the updated code:\n\nFILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-HUD-CLIP",
+          "file": "dom-hud",
+          "detail": "HUD element 'hud' clipped outside 1280x720 viewport (rect=[0,0,1302,742])"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-HUD-CLIP",
+          "file": "dom-hud",
+          "detail": "HUD element 'hud' clipped outside 1280x720 viewport (rect=[0,0,1302,742])"
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Meadow Collector</title>\n    <style>\n        #hud {\n            position: absolute;\n            top: 0;\n            left: 0;\n            width: 1280px;\n            height: 720px;\n            background-color: #f0f0f0;\n            border: 1px solid #ccc;\n            padding: 10px;\n            font-family: Arial, sans-serif;\n        }\n    </style>\n</head>\n<body>\n    <canvas"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-HUD-CLIP",
+          "file": "dom-hud",
+          "detail": "HUD element 'hud' clipped outside 1280x720 viewport (rect=[10,10,1292,732])"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-HUD-CLIP",
+          "file": "dom-hud",
+          "detail": "HUD element 'hud' clipped outside 1280x720 viewport (rect=[10,10,1292,732])"
+        }
+      ],
+      "raw_excerpt": "To fix the HUD clipping issue, we need to adjust the position and size of the HUD element to fit within the 1280x720 viewport.\n\nFILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Meadow Collector</title>\n    <style>\n        #hud {\n            position: absolute;\n            top: 10px;\n            left: 10px;\n            width: 1260px;\n            height: 700px;\n            background-color: #f0f0f0;\n            border: 1p"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-HUD-CLIP",
+          "file": "dom-hud",
+          "detail": "HUD element 'hud' clipped outside 1280x720 viewport (rect=[10,10,1292,732])"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-HUD-CLIP",
+          "file": "dom-hud",
+          "detail": "HUD element 'hud' clipped outside 1280x720 viewport (rect=[10,10,1292,732])"
+        }
+      ],
+      "raw_excerpt": "To fix the HUD clipping issue, we need to adjust the position and size of the HUD element to fit within the 1280x720 viewport.\n\nFILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Meadow Collector</title>\n    <style>\n        #hud {\n            position: absolute;\n            top: 10px;\n            left: 10px;\n            width: 1260px;\n            height: 700px;\n            background-color: #f0f0f0;\n            border: 1p"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "Here are the three files:\n\n**project.godot**\n```\nconfig_version=5\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\n**scenes/main.tscn**\n```\n[gd_scene format=3]\nroot_node_name=Main\n[gd_scene_root]\n[gd_scene_root_node]\n  name=Main\n  node_name=Node3D\n  [gd_scene_root_node_node]\n    name=Camera\n    node_name=Camera3D\n    position=Vector3(0, 4, 9)\n    [gd_scene_root_node_node_node]\n      name=Floor\n      node_name=StaticBody3D\n      position=Vector3(0, -0.25, 0)\n      [gd_scene_root_node_node_node_node]\n        name=FloorMesh\n        node_name=MeshInstance3D\n        [gd_scene_root_node_no"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "Here are the updated files:\n\n**project.godot**\n```\nconfig_version=5\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\n**scenes/main.tscn**\n```\n[gd_scene format=3]\nroot_node_name=Main\n[gd_scene_root]\n[gd_scene_root_node]\n  name=Main\n  node_name=Node3D\n  [gd_scene_root_node_node]\n    name=Camera\n    node_name=Camera3D\n    position=Vector3(0, 4, 9)\n    [gd_scene_root_node_node_node]\n      name=Floor\n      node_name=StaticBody3D\n      position=Vector3(0, -0.25, 0)\n      [gd_scene_root_node_node_node_node]\n        name=FloorMesh\n        node_name=MeshInstance3D\n        [gd_scene_root_node_"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "Here are the updated files:\n\n**project.godot**\n```\nconfig_version=5\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\n**scenes/main.tscn**\n```\n[gd_scene format=3]\nroot_node_name=Main\n[gd_scene_root]\n[gd_scene_root_node]\n  name=Main\n  node_name=Node3D\n  [gd_scene_root_node_node]\n    name=Camera\n    node_name=Camera3D\n    position=Vector3(0, 4, 9)\n    [gd_scene_root_node_node_node]\n      name=Floor\n      node_name=StaticBody3D\n      position=Vector3(0, -0.25, 0)\n      [gd_scene_root_node_node_node_node]\n        name=FloorMesh\n        node_name=MeshInstance3D\n        [gd_scene_root_node_"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "Here are the three files:\n\n**project.godot**\n```\n[config]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\n**scenes/main.tscn**\n```\n[gd_scene format=3]\nroot_node = Node3D\nroot_node.name = \"Main\"\n\n[gd_node path=\"/root_node\"]\nnode_name = \"Camera3D\"\nnode_type = \"Camera3D\"\nposition = Vector3(0, 3, 8)\n\n[gd_node path=\"/root_node/Ground\"]\nnode_name = \"Ground\"\nnode_type = \"StaticBody3D\"\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[gd_node path=\"/root_node/Ground/MeshInstance3D\"]\nnode_name = \"MeshInstance3D\"\nnode_type = \"MeshInstance3D\"\nmetadata/ground_surface = tru"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "Here are the updated files:\n\n**project.godot**\n```\n[config]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\n**scenes/main.tscn**\n```\n[gd_scene format=3]\nroot_node = Node3D\nroot_node.name = \"Main\"\n\n[gd_node path=\"/root_node\"]\nnode_name = \"Camera3D\"\nnode_type = \"Camera3D\"\nposition = Vector3(0, 3, 8)\n\n[gd_node path=\"/root_node/Ground\"]\nnode_name = \"Ground\"\nnode_type = \"StaticBody3D\"\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[gd_node path=\"/root_node/Ground/MeshInstance3D\"]\nnode_name = \"MeshInstance3D\"\nnode_type = \"MeshInstance3D\"\nmetadata/ground_surface = t"
+    },
+    {
+      "model": "llama3.1:8b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:2 - Parse Error: Unexpected end of file."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "Here are the updated files:\n\n**project.godot**\n```\n[config]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\n**scenes/main.tscn**\n```\n[gd_scene format=3]\nroot_node = Node3D\nroot_node.name = \"Main\"\n\n[gd_node path=\"/root_node\"]\nnode_name = \"Camera3D\"\nnode_type = \"Camera3D\"\nposition = Vector3(0, 3, 8)\n\n[gd_node path=\"/root_node/Ground\"]\nnode_name = \"Ground\"\nnode_type = \"StaticBody3D\"\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[gd_node path=\"/root_node/Ground/MeshInstance3D\"]\nnode_name = \"MeshInstance3D\"\nnode_type = \"MeshInstance3D\"\nmetadata/ground_surface = t"
     }
   ]
 }

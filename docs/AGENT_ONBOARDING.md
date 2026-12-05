@@ -28,9 +28,21 @@ node ./bin/wishsmith.mjs museum-test --godot /path/to/Godot_v4.4.1_console --vis
 
 ---
 
-## 2. Zero-Friction MCP Setup (`bin/wishsmith-mcp.mjs`)
+## 2. Zero-Friction Agent Setup (`wishsmith init-agent` & 10-Tool MCP)
 
-Pair **Wishsmith Doubt Kit** (independent QA judge + auto-repair) with any authoring agent or Godot editor MCP (`shin-godot-mcp`, `KeeVeeG/godot-mcp`). Add to `.mcp.json` (Claude Code) or `.cursor/mcp.json`:
+Drop Wishsmith Doubt Kit into **ANY** existing Godot 4, Unity, or HTML5 game repository in one command:
+
+```bash
+node ./bin/wishsmith.mjs init-agent /path/to/your-game-repo
+```
+
+This creates four ready-to-use agent & CI files with zero dependencies:
+- `.mcp.json` — registers `wishsmith-doubt-kit` stdio MCP for Claude Code, Antigravity, and MCP-compatible agents
+- `.cursor/rules/wishsmith-qa.mdc` — Cursor rule instructing the agent to run `wishsmith heal` before declaring work done
+- `WISHSMITH_AGENT.md` — concise QA playbook for Codex, Grok Bot, or custom agent loops
+- `.github/workflows/wishsmith-qa.yml` — `$0` GitHub Actions CI gate running `wishsmith check` on every PR
+
+Or pair **Wishsmith Doubt Kit** manually in `.mcp.json` / `.cursor/mcp.json`:
 
 ```json
 {
@@ -46,16 +58,17 @@ Pair **Wishsmith Doubt Kit** (independent QA judge + auto-repair) with any autho
 }
 ```
 
-### Exposed MCP Tools (9 Tools — All Replies Deterministically Bounded `<= 24 KB`)
+### Exposed MCP Tools (10 Tools — All Replies Deterministically Bounded `<= 24 KB`)
 1. `check_game_project` — Auto-detects and verifies **ANY** supported game project (`godot4`, `web` HTML5/Canvas/WebGL via live CDP, `unity` offline YAML/C#, or `glb` asset pantry) with 6-axis Gatekeeper scoring and `$0` pixel sanity.
 2. `check_godot_project` — Explicit Godot 4.4+ QA check alias (static XZ grounding, collision masks/Jolt/shaders/Web/COPPA/PNG/WAV, 5-ray physics raycast, real `InputEventAction` bot, HUD `Rect2`, `$0` pixel sanity).
-3. `auto_fix_project` — Deterministic auto-repair for Godot 4 (`.tscn` multi-surface `snap_delta_y`, rotation-preserving scale, `FIX-MASK-01`, `FIX-PHYS-01`, `FIX-CAM-01`, `FIX-GD-01`), Unity (`.unity`/`.prefab` `FIX-UNI-SCALE-01`, `FIX-UNI-CAM-01`, `FIX-UNI-PHYS-01`, `FIX-UNI-CS-01`), and HTML5/Web (`FIX-WEB-PRIV-01`, `FIX-WEB-CANVAS-01`, `FIX-WEB-HUD-01`, `FIX-WEB-SCROLL-01`).
+3. `auto_fix_project` — Deterministic auto-repair for Godot 4 (`.tscn` multi-surface `snap_delta_y`, `FIX-FLOOR-01` visual-only floor collider injection, rotation-preserving scale, `FIX-MASK-01`, `FIX-PHYS-01`, `FIX-CAM-01`, `FIX-GD-01`), Unity (`.unity`/`.prefab` `FIX-UNI-SCALE-01`, `FIX-UNI-CAM-01` missing/hallucinated camera repair, `FIX-UNI-PHYS-01`, `FIX-UNI-CS-01`), and HTML5/Web (`FIX-WEB-PRIV-01`, `FIX-WEB-CANVAS-01`, `FIX-WEB-HUD-01`, `FIX-WEB-SCROLL-01`, `FIX-WEB-RAF-01`).
 4. `heal_game_project` — Closed-loop self-healer (`check -> multi-engine auto-fix -> re-check -> offline HTML Diagnostic Studio report -> compact <= 8 KB Residual Repair Brief`).
-5. `validate_recipe` — Millisecond `wishsmith.recipe/1` & `/2` JSON schema + 5 Technique Kits + `RC-NC-01` security + `RC-KS-01` kid-safety check.
-6. `compile_and_verify` — Compiles a recipe into either a Godot 4.4.1 3D project (`target: "godot"`) OR an instant offline HTML5 Canvas game (`target: "web"`) and runs full Gatekeeper verification.
-7. `export_web_preview` — Writes single-threaded `export_presets.cfg` (`variant/thread_support=false`) and exports HTML5 `index.html` when Godot 4.4 export templates are present.
-8. `record_mistake` — Saves a minimal reproducing Godot, Web, Unity, recipe, or pantry failure into `mistake-museum/known-failures/`.
-9. `audit_pantry` — Runs the zero-dep binary glTF 2.0 pantry ingest gate (`CC0-1.0`, `<= 2500` tris, grounded pivot, zero unembedded external texture URIs).
+5. `explain_error_code` — Instant offline repair playbook + live Mistake Museum lookup for any `FC-*`, `RC-*`, or `FIX-*` code (`< 4 KB` deterministic JSON).
+6. `validate_recipe` — Millisecond `wishsmith.recipe/1` & `/2` JSON schema + 5 Technique Kits + `RC-NC-01` security + `RC-KS-01` kid-safety check.
+7. `compile_and_verify` — Compiles a recipe into either a Godot 4.4.1 3D project (`target: "godot"`) OR an instant offline HTML5 Canvas game (`target: "web"`) and runs full Gatekeeper verification.
+8. `export_web_preview` — Writes single-threaded `export_presets.cfg` (`variant/thread_support=false`) and exports HTML5 `index.html` when Godot 4.4 export templates are present.
+9. `record_mistake` — Saves a minimal reproducing Godot, Web, Unity, recipe, or pantry failure into `mistake-museum/known-failures/`.
+10. `audit_pantry` — Runs the zero-dep binary glTF 2.0 pantry ingest gate (`CC0-1.0`, `<= 2500` tris, grounded pivot, zero unembedded external texture URIs).
 
 ---
 

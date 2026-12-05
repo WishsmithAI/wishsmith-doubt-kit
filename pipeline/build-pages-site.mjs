@@ -48,6 +48,24 @@ export function buildPagesSite(outDir) {
         .map((f) => JSON.parse(readFileSync(join(resultsSrc, f), 'utf8')))
         .filter((d) => d?.schema === 'wishsmith.bench_manifest/1' && d.agent_harness !== 'deterministic-compiler')
     : [];
+  const avgExt = (fn) => (extManifests.length ? extManifests.reduce((s, d) => s + Number(fn(d) || 0), 0) / extManifests.length : 0);
+  const meanBlindPct = (avgExt((d) => d.ab_doubt_kit_lift?.without_wishsmith_pass_at_1) * 100).toFixed(1);
+  const meanHealPct = (avgExt((d) => d.ab_doubt_kit_lift?.with_wishsmith_pass_at_3) * 100).toFixed(1);
+  const meanLiftPct = (avgExt((d) => d.ab_doubt_kit_lift?.absolute_lift) * 100).toFixed(1);
+  const gdManifests = extManifests.filter((d) => d.ab_doubt_kit_lift?.by_engine?.godot4);
+  const meanGdLiftPct = gdManifests.length
+    ? (
+        (gdManifests.reduce(
+          (s, d) =>
+            s +
+            (Number(d.ab_doubt_kit_lift.by_engine.godot4.pass_at_3 || 0) -
+              Number(d.ab_doubt_kit_lift.by_engine.godot4.pass_at_1 || 0)),
+          0,
+        ) /
+          gdManifests.length) *
+        100
+      ).toFixed(1)
+    : meanLiftPct;
   cpSync(join(ROOT_DIR, 'wishbench', 'site'), join(absOut, 'wishbench', 'site'), { recursive: true });
   cpSync(resultsSrc, join(absOut, 'wishbench', 'results'), { recursive: true });
 
@@ -157,7 +175,7 @@ export function buildPagesSite(outDir) {
       <div class="tag">Wishsmith AI &middot; v${esc(pkg.version)} &middot; Zero-Fee &middot; Zero-Dep &middot; Offline-First</div>
       <h1>Multi-Engine Game QA, Self-Healing &amp; Mistake Museum</h1>
       <p class="sub">
-        Deterministic static + live runtime verification, auto-repair, and 9-tool stdio MCP for <strong>Godot 4</strong>,
+        Deterministic static + live runtime verification, auto-repair, <strong>10-tool stdio MCP</strong>, and one-command <code>wishsmith init-agent</code> for <strong>Godot 4</strong>,
         <strong>HTML5 / WebGL / Three.js</strong> (live Chrome CDP), <strong>Unity</strong> (100% offline YAML/C#), and <strong>glTF 2.0 / GLB</strong> assets.
       </p>
       <div class="cta-row">
@@ -183,7 +201,7 @@ export function buildPagesSite(outDir) {
       <a class="card" href="./wishbench/site/index.html">
         <span class="pill">${extManifests.length >= 3 ? `LIVE: ${extManifests.length} GPU-Verified LLMs` : 'Honest Reproducible Benchmark'}</span>
         <h2>WishBench-QA &amp; Portals</h2>
-        <p>${extManifests.length >= 3 ? `Live Colab L4 GPU leaderboard across ${extManifests.length} open-source coding LLMs proving +18.1% average Pass@1 &rarr; Pass@3 recovery lift (+29.2% on Godot 4), plus deterministic 100/100 baseline.` : `Reproducible deterministic baseline (Track A: 100/100 across ${cat.total} checks) with strict anti-gaming gating requiring &ge; 3 external model manifests.`}</p>
+        <p>${extManifests.length >= 3 ? `Live Colab GPU 3-way ablation leaderboard across ${extManifests.length} open-source coding LLMs proving <strong>${meanBlindPct}% &rarr; ${meanHealPct}% (+${meanLiftPct}% mean lift; +${meanGdLiftPct}% on Godot 4)</strong>, plus deterministic 100/100 baseline.` : `Reproducible deterministic baseline (Track A: 100/100 across ${cat.total} checks) with strict anti-gaming gating requiring &ge; 3 external model manifests.`}</p>
         <span class="link">Open Live WishBench Leaderboard &rarr;</span>
       </a>
     </section>
