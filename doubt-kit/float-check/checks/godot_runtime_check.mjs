@@ -62,10 +62,10 @@ export function runGodotRuntimeCheck(projectDir, opts = {}) {
 
     // Import when .godot folder is missing or newly added GLB models lack .import metadata
     if (needsGodotImport(absDir)) {
-      spawnSync(godotBin, ['--headless', '--path', absDir, '--import'], {
+      spawnSync(godotBin, ['--headless', '--audio-driver', 'Dummy', '--path', absDir, '--import'], {
         env,
         encoding: 'utf8',
-        timeout: 45000,
+        timeout: 120000,
       });
     }
 
