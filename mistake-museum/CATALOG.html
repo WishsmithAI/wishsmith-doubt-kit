@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wishsmith AI — Mistake Museum Encyclopedia (138 Live Checks)</title>
+  <title>Wishsmith AI — Mistake Museum Encyclopedia (146 Live Checks)</title>
   <style>
     :root { --bg:#0b1120; --surface:#111827; --surface2:#1e293b; --border:#283548; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
     * { box-sizing:border-box; }
@@ -51,11 +51,11 @@
       <h1>The Mistake Museum</h1>
       <p class="sub">Every bug we caught in Godot 4, HTML5/WebGL, Unity, GLB assets, and Recipes is permanently preserved as an automated regression trap and paired with false-positive guards.</p>
       <div class="stats">
-        <div class="stat"><span>Total Live Checks</span><strong>138</strong></div>
-        <div class="stat"><span>Failure Traps</span><strong>96</strong></div>
+        <div class="stat"><span>Total Live Checks</span><strong>146</strong></div>
+        <div class="stat"><span>Failure Traps</span><strong>104</strong></div>
         <div class="stat"><span>Known-Good Guards</span><strong>23</strong></div>
         <div class="stat"><span>Auto-Fix Proofs</span><strong>19</strong></div>
-        <div class="stat"><span>Auto-Fixable Cases</span><strong>39</strong></div>
+        <div class="stat"><span>Auto-Fixable Cases</span><strong>45</strong></div>
       </div>
     </header>
 
@@ -71,7 +71,7 @@
         <button class="pill-btn" id="btn-fix" onclick="toggleFlag('autofix', this)">Auto-Fixable Only</button>
         <input id="q" type="search" class="search" placeholder="Search ID, error code (e.g. FC-RT-SUNK, FC-WEB), or bug description..." oninput="renderFilter()" />
       </div>
-      <div class="count-note" id="count-note">Showing 138 of 138 checks</div>
+      <div class="count-note" id="count-note">Showing 146 of 146 checks</div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>ID</th><th>Type</th><th>Engine</th><th>Expected Code</th><th>Tier</th><th>Auto-Fix</th><th>Description</th></tr></thead>
@@ -934,6 +934,81 @@
       <tr class="cat-row"
           data-engine="godot4"
           data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-058_hallucinated_tscn_format_4 llm-harvested bug: ai hallucinates [gd_scene format=4] when upgrading to godot 4 (godot 4 requires format=3) (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-058_hallucinated_tscn_format_4</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>LLM-harvested bug: AI hallucinates [gd_scene format=4] when upgrading to Godot 4 (Godot 4 requires format=3) (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-059_characterbody_redefines_velocity llm-harvested bug: ai redeclares var velocity inside extends characterbody3d (parse error in godot 4) (fc-gd-01) fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-059_characterbody_redefines_velocity</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>LLM-harvested bug: AI redeclares var velocity inside extends CharacterBody3D (parse error in Godot 4) (FC-GD-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-060_removed_move_and_slide_with_snap llm-harvested bug: ai calls removed godot 3 move_and_slide_with_snap() in godot 4 characterbody3d (fc-gd-01) fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-060_removed_move_and_slide_with_snap</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>LLM-harvested bug: AI calls removed Godot 3 move_and_slide_with_snap() in Godot 4 CharacterBody3D (FC-GD-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-061_single_arg_move_and_slide llm-harvested bug: ai calls 1-argument move_and_slide(vel) in godot 4 where 0 args are required (fc-gd-01) fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-061_single_arg_move_and_slide</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>LLM-harvested bug: AI calls 1-argument move_and_slide(vel) in Godot 4 where 0 args are required (FC-GD-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-062_godot3_button_left_constant llm-harvested bug: ai uses godot 3 button_left constant instead of godot 4 mouse_button_left (fc-gd-01) fc-gd-01 godot4 failure static">
+        <td><code class="id-tag">MM-062_godot3_button_left_constant</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-GD-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>LLM-harvested bug: AI uses Godot 3 BUTTON_LEFT constant instead of Godot 4 MOUSE_BUTTON_LEFT (FC-GD-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
           data-autofix="0"
           data-tier="static"
           data-search="mm-ast-001_godot_corrupt_png godot 4 project contains corrupt png texture triggering fc-tex-01 fc-tex-01 godot4 failure static">
@@ -1199,6 +1274,21 @@
         <td><span class="tier-tag">static</span></td>
         <td><span class="no">No</span></td>
         <td>Unity C# script uses removed legacy gameObject.active = false API (FC-UNI-CS-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-uni-013_hallucinated_camera_class_id llm-harvested bug: ai hallucinates unity camera with wrong classid !u!15 and missing m_gameobject (fc-uni-cam-01) fc-uni-cam-01 unity failure static">
+        <td><code class="id-tag">MM-UNI-013_hallucinated_camera_class_id</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">FC-UNI-CAM-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>LLM-harvested bug: AI hallucinates Unity Camera with wrong classID !u!15 and missing m_GameObject (FC-UNI-CAM-01)</td>
       </tr>
 
       <tr class="cat-row"
@@ -1514,6 +1604,36 @@
         <td><span class="tier-tag">static</span></td>
         <td><span class="no">No</span></td>
         <td>HTML5 game includes corrupt WAV sound file triggering FC-AUDIO-01</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="browser"
+          data-search="mm-web-022_missing_image_onload_deadlock llm-harvested bug: html5 game waits on img.onload for a nonexistent hallucinated local png, deadlocking the render loop on 404 (fc-res-01) fc-res-01 web failure browser">
+        <td><code class="id-tag">MM-WEB-022_missing_image_onload_deadlock</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-RES-01</code></td>
+        <td><span class="tier-tag">browser</span></td>
+        <td><span class="no">No</span></td>
+        <td>LLM-harvested bug: HTML5 game waits on img.onload for a nonexistent hallucinated local PNG, deadlocking the render loop on 404 (FC-RES-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-web-023_canvas_requestanimationframe_hallucination llm-harvested bug: ai calls canvas.requestanimationframe() instead of window.requestanimationframe() (fc-web-syntax) fc-web-syntax web failure static">
+        <td><code class="id-tag">MM-WEB-023_canvas_requestanimationframe_hallucination</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">FC-WEB-SYNTAX</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>LLM-harvested bug: AI calls canvas.requestAnimationFrame() instead of window.requestAnimationFrame() (FC-WEB-SYNTAX)</td>
       </tr>
 
       <tr class="cat-row"

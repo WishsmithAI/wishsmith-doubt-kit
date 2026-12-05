@@ -1,0 +1,9 @@
+{
+  "id": "MM-062_godot3_button_left_constant",
+  "title": "LLM-harvested bug: AI uses Godot 3 BUTTON_LEFT constant instead of Godot 4 MOUSE_BUTTON_LEFT (FC-GD-01)",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA live run (ollama/llama3.1:8b on MM-008)"
+}

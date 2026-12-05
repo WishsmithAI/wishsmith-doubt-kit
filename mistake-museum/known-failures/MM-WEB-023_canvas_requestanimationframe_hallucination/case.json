@@ -1,0 +1,9 @@
+{
+  "id": "MM-WEB-023_canvas_requestanimationframe_hallucination",
+  "title": "LLM-harvested bug: AI calls canvas.requestAnimationFrame() instead of window.requestAnimationFrame() (FC-WEB-SYNTAX)",
+  "kind": "web",
+  "expectedCode": "FC-WEB-SYNTAX",
+  "autoFixable": true,
+  "requiresBrowser": false,
+  "discoveredBy": "Colab L4 WishBench-QA live run (ollama/llama3.1:8b on MM-WEB-001)"
+}

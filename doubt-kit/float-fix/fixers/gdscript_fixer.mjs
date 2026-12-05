@@ -10,12 +10,19 @@ export function fixGdscriptsInProject(absDir, apply = false) {
     const rel = relative(absDir, fullPath).replace(/\\/g, '/');
     const orig = readFileSync(fullPath, 'utf8');
     const lines = orig.split(/\r?\n/);
+    const extendsCharBody = /^\s*extends\s+CharacterBody(?:2D|3D)\b/m.test(orig);
     let changed = false;
     const outLines = [];
 
     lines.forEach((line, idx) => {
       let next = line;
       const ln = idx + 1;
+
+      if (extendsCharBody && /^(\s*)(?:@export\s+)?var\s+velocity\b/.test(next)) {
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'removed duplicate var velocity declaration on CharacterBody (built-in in Godot 4)' });
+        changed = true;
+        return;
+      }
 
       if (/^(\s*)extends\s+Spatial\b/.test(next)) {
         next = next.replace(/^(\s*)extends\s+Spatial\b/, '$1extends Node3D');
@@ -46,15 +53,32 @@ export function fixGdscriptsInProject(absDir, apply = false) {
         changed = true;
       }
 
-      const masMatch = next.match(/^(\s*)(?:[A-Za-z0-9_]+\s*=\s*)?move_and_slide\(\s*([^,)]+)\s*,\s*[^)]+\)/);
+      const masSnapMatch = next.match(/^(\s*)(?:[A-Za-z0-9_]+\s*=\s*)?move_and_slide_with_snap\(\s*([^,)]+)[^)]*\)/);
+      if (masSnapMatch) {
+        const indent = masSnapMatch[1];
+        const velExpr = masSnapMatch[2].trim();
+        if (velExpr !== 'velocity') outLines.push(`${indent}velocity = ${velExpr}`);
+        outLines.push(`${indent}move_and_slide()`);
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded Godot 3 move_and_slide_with_snap(...) -> move_and_slide()' });
+        changed = true;
+        return;
+      }
+
+      const masMatch = next.match(/^(\s*)(?:[A-Za-z0-9_]+\s*=\s*)?move_and_slide\(\s*([^,)]+)(?:\s*,\s*[^)]+)?\)/);
       if (masMatch) {
         const indent = masMatch[1];
         const velExpr = masMatch[2].trim();
-        outLines.push(`${indent}velocity = ${velExpr}`);
+        if (velExpr !== 'velocity') outLines.push(`${indent}velocity = ${velExpr}`);
         outLines.push(`${indent}move_and_slide()`);
-        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded Godot 3 move_and_slide(vel, up) -> velocity + move_and_slide()' });
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded Godot 3 move_and_slide(args) -> velocity + move_and_slide()' });
         changed = true;
         return;
+      }
+
+      if (/\b(BUTTON_LEFT|BUTTON_RIGHT|BUTTON_MIDDLE)\b/.test(next)) {
+        next = next.replace(/\b(BUTTON_LEFT|BUTTON_RIGHT|BUTTON_MIDDLE)\b/g, 'MOUSE_$1');
+        fixes.push({ code: 'FIX-GD-01', file: `${rel}:${ln}`, detail: 'upgraded Godot 3 BUTTON_* constant -> MOUSE_BUTTON_*' });
+        changed = true;
       }
 
       outLines.push(next);

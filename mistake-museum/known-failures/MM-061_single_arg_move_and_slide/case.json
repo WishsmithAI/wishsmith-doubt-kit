@@ -1,0 +1,9 @@
+{
+  "id": "MM-061_single_arg_move_and_slide",
+  "title": "LLM-harvested bug: AI calls 1-argument move_and_slide(vel) in Godot 4 where 0 args are required (FC-GD-01)",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA live run (ollama/qwen2.5-coder:14b on MM-008)"
+}

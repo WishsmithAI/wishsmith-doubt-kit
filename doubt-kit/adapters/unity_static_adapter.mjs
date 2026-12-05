@@ -112,7 +112,7 @@ export function parseUnityYamlDocs(text) {
     const fileId = hm[2];
     const typeMatch = body.match(/^([A-Za-z0-9_]+):/m);
     const typeName = typeMatch ? typeMatch[1] : `Class_${classId}`;
-    docs.push({ classId, fileId, typeName, body });
+    docs.push({ classId, fileId, typeName, body, rawHeader: hdr.trim() });
   }
   return docs;
 }
@@ -237,12 +237,16 @@ export function runUnityStaticChecks(projectDir) {
         const scale = scM ? parseYamlVec3(scM[1]) : [1, 1, 1];
         if (goId) goTransforms.set(goId, { pos: pos || [0, 0, 0], scale: scale || [1, 1, 1], fileId: d.fileId, hasParent });
       } else if (d.classId === 20 || d.typeName === 'Camera') {
-        if (goId) {
+        if (d.typeName === 'Camera' && d.classId !== 20) {
+          add('error', 'FC-UNI-CAM-01', rel, `Camera &${d.fileId} uses invalid Unity classID !u!${d.classId} (must be --- !u!20 with m_GameObject: {fileID: ...})`, false);
+        } else if (goId) {
           goHasCamera.add(goId);
           const orthoM = d.body.match(/^\s*orthographic:\s*(\d+)/m);
           if (orthoM && Number(orthoM[1]) === 1) goOrthoCamera.add(goId);
-        } else {
+        } else if (/stripped\b/.test(d.rawHeader || '')) {
           hasStrippedCamera = true;
+        } else {
+          add('error', 'FC-UNI-CAM-01', rel, `Camera &${d.fileId} is missing m_GameObject: {fileID: ...} binding to a GameObject`, false);
         }
       } else if (d.classId === 23 || d.typeName === 'MeshRenderer') {
         if (goId) {

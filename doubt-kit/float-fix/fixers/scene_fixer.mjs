@@ -237,6 +237,21 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
     };
 
     for (const blk of blocks) {
+      if (blk.header && blk.header.startsWith('[gd_scene ')) {
+        const fm = blk.header.match(/\bformat=(\d+)\b/);
+        if (fm && Number(fm[1]) !== 3) {
+          const oldFmt = fm[1];
+          blk.header = blk.header.replace(/\bformat=\d+\b/, 'format=3');
+          blk.lines[0] = blk.lines[0].replace(/\bformat=\d+\b/, 'format=3');
+          changed = true;
+          fixes.push({
+            file: rel,
+            code: 'FC-PROJ-01',
+            detail: `repaired hallucinated [gd_scene format=${oldFmt}] header -> format=3`,
+          });
+        }
+        continue;
+      }
       if (!blk.header || !blk.header.startsWith('[node ')) continue;
       const nameMatch = blk.header.match(/name="([^"]+)"/);
       const typeMatch = blk.header.match(/type="([^"]+)"/);

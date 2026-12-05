@@ -1,0 +1,599 @@
+{
+  "schema": "wishsmith.llm_mistakes/1",
+  "model_id": "ollama/deepseek-coder-v2:16b",
+  "timestamp": "2026-12-05T17:10:05.436Z",
+  "total_failed_turns": 21,
+  "mistakes": [
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-001_floating_prop",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'FloatingCrate' sinks below support (bottom_y=-0.50, support_y=0.00)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-001 Floating Prop\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[sub_resource type=\"BoxMesh\" id=\"BoxMesh_crate\"]\nsize = Vector3(1, 1, 1)\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"FloatingCrate\" type=\"MeshInstance3D\" parent=\".\"]\nposition = Vector3(0, 0, 0)\nmesh = SubResource(\"BoxMesh_crate\")\n\n```"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/bad_actor.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:2",
+          "detail": "Godot 3 annotation syntax in 'export var move_speed: float = 3.0' (use @export / @onready)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-005 Godot 4 Syntax\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=4]\n\n[ext_resource type=\"Script\" path=\"res://scripts/bad_actor.gd\" id=\"1_bad\"]\n\n[node name=\"Main\" type=\"Node3D\"]\nscript = ExtResource(\"1_bad\")\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n```\n\nFILE: scripts/bad_actor.gd\n```\nextends Node3D\nexport var move_speed: float = 3.0\n\n```"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-FALL",
+          "file": "runtime",
+          "detail": "CharacterBody3D 'Player' fell below ground (y=-0.75, init_y=0.00)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-008 Void Fall\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Ve"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/falling_hero.gd:8",
+          "detail": "Godot 3 move_and_slide(vel, up) call; Godot 4 uses move_and_slide()"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Member \"velocity\" redefined (original in native class 'CharacterBody3D')"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 2."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/falling_hero.gd:8",
+          "detail": "Godot 3 move_and_slide(vel, up) call; Godot 4 uses move_and_slide()"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Member \"velocity\" redefined (original in native class 'CharacterBody3D')"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 2."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "raw_excerpt": " FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-008 Void Fall\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Ve"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/falling_hero.gd:8",
+          "detail": "Godot 3 move_and_slide(vel, up) call; Godot 4 uses move_and_slide()"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Member \"velocity\" redefined (original in native class 'CharacterBody3D')"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 2."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/falling_hero.gd:8",
+          "detail": "Godot 3 move_and_slide(vel, up) call; Godot 4 uses move_and_slide()"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Member \"velocity\" redefined (original in native class 'CharacterBody3D')"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 2."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "raw_excerpt": "  FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-008 Void Fall\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = V"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-014_collision_mask_mismatch",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-MASK-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' collision_mask=2 shares no bits with any StaticBody3D collision_layer"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-014 Collision Mask Mismatch\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"BoxShape3D\" id=\"BoxShape3D_floor\"]\nsize = Vector3(20, 1, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\""
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-014_collision_mask_mismatch",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-MASK-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' collision_mask=2 shares no bits with any StaticBody3D collision_layer"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"BoxShape3D\" id=\"BoxShape3D_floor\"]\nsize = Vector3(20, 1, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"GroundBody\" type=\"StaticBody3D\" parent=\".\"]\ncollision_layer = 1\n\n[node name=\"CollisionShape3D\" type=\"CollisionShape3D\" parent=\"GroundBody\"]\nposition = Vector3(0, "
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-014_collision_mask_mismatch",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-MASK-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' collision_mask=2 shares no bits with any StaticBody3D collision_layer"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " Apologies for the confusion. Let's correct the `collision_mask` for the `Player` node to ensure it includes at least one bit that matches the `collision_layer` of the `GroundBody`.\n\n FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"BoxShape3D\" id=\"BoxShape3D_floor\"]\nsize = Vector3(20, 1, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, "
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": " FILE: broken.js\n```javascript\nfunction loop() {\n  console.log(\"unclosed\");\n}\n```\n\nFILE: index.html\n```html\n<!doctype html>\n<html>\n<body>\n  <canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n  <script src=\"./broken.js\"></script>\n</body>\n</html>\n```"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": " To address the issues listed in the Wishsmith Doubt Kit, we need to ensure that the canvas rendering is correct and meets the specified visual standards. Here are the updated files with the necessary fixes:\n\n### Updated `broken.js`\n```javascript\nfunction loop() {\n  console.log(\"unclosed\");\n}\n```\n\n### Updated `index.html`\n```html\n<!doctype html>\n<html>\n<body>\n  <canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n  <script src=\"./broken.js\"></script>\n</body>\n</html>\n```\n\n### Additional Fixes\n1. **Ensure Proper Function Definition**: The function `loop` should be defined correctly without any syn"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-WEB-CANVAS",
+          "file": "index.html",
+          "detail": "web game defines no <canvas> element and creates no WebGL/Canvas renderer"
+        },
+        {
+          "code": "FC-WEB-CANVAS",
+          "file": "index.html",
+          "detail": "No visible <canvas> >= 100x100 rendered (found=[])"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-WEB-CANVAS",
+          "file": "index.html",
+          "detail": "web game defines no <canvas> element and creates no WebGL/Canvas renderer"
+        },
+        {
+          "code": "FC-WEB-CANVAS",
+          "file": "index.html",
+          "detail": "No visible <canvas> >= 100x100 rendered (found=[])"
+        }
+      ],
+      "raw_excerpt": " Apologies for the confusion. Let's correct the files as per the requirements:\n\n### Updated `broken.js`\n```javascript\nFILE: broken.js\n```\n```javascript\nfunction loop() {\n  console.log(\"unclosed\");\n}\n```\n\n### Updated `index.html`\n```html\nFILE: index.html\n```\n```html\n<!doctype html>\n<html>\n<body>\n  <canvas id=\"c\" width=\"1280\" height=\"720\" style=\"background-color: black;\"></canvas>\n  <script src=\"./broken.js\"></script>\n</body>\n</html>\n```\n\n### Summary of Changes\n- Corrected the syntax error in `broken.js` by ensuring the function `loop` is defined correctly.\n- Added a background color to the canv"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "ReferenceError: undefinedEnemySpawner is not defined"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: crash.js\n```javascript\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nif (!ctx) {\n  console.error(\"Canvas context is undefined.\");\n} else {\n  ctx.fillStyle = \"#38bdf8\";\n  ctx.fillRect(0, 0, 1280, 720);\n}\n\n// Assuming there is a EnemySpawner class defined somewhere\nundefinedEnemySpawner.spawn();\n```\n\nFILE: index.html\n```html\n<!doctype html>\n<html>\n<body style=\"margin:0\">\n  <canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n  <script src=\"./crash.js\"></script>\n</body>\n</html>\n```"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "console.error: Error accessing EnemySpawner: ReferenceError: undefinedEnemySpawner is not defined\n    at http://127.0.0.1:39709/crash.js:12:3"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: crash.js\n```javascript\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nif (ctx) {\n  ctx.fillStyle = \"#38bdf8\";\n  ctx.fillRect(0, 0, 1280, 720);\n} else {\n  console.error(\"Canvas context is undefined.\");\n}\n\n// Assuming there is a EnemySpawner class defined somewhere\nlet enemySpawner;\ntry {\n  enemySpawner = undefinedEnemySpawner;\n  if (enemySpawner) {\n    enemySpawner.spawn();\n  } else {\n    console.error(\"EnemySpawner is not defined.\");\n  }\n} catch (e) {\n  console.error(\"Error accessing EnemySpawner:\", e);\n}\n```\n\nFILE: index.html\n```html\n<!doctype html>\n<html>\n<body style=\"marg"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "console.error: Error accessing EnemySpawner: ReferenceError: undefinedEnemySpawner is not defined\n    at http://127.0.0.1:33691/crash.js:12:3"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: crash.js\n```javascript\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nif (ctx) {\n  ctx.fillStyle = \"#38bdf8\";\n  ctx.fillRect(0, 0, 1280, 720);\n} else {\n  console.error(\"Canvas context is undefined.\");\n}\n\n// Assuming there is a EnemySpawner class defined somewhere\nlet enemySpawner;\ntry {\n  enemySpawner = undefinedEnemySpawner;\n  if (enemySpawner) {\n    enemySpawner.spawn();\n  } else {\n    console.error(\"EnemySpawner is not defined.\");\n  }\n} catch (e) {\n  console.error(\"Error accessing EnemySpawner:\", e);\n}\n```\n\nFILE: index.html\n```html\n<!doctype html>\n<html>\n<body style=\"marg"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-WEB-012_frozen_unresponsive_canvas",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "frozen.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: frozen.js\n```javascript\nconst canvas = document.getElementById('c');\nconst ctx = canvas.getContext('2d');\n\n// Clear the canvas\nctx.clearRect(0, 0, canvas.width, canvas.height);\n\n// Initial frame\nctx.fillStyle = '#1e3a5f';\nctx.fillRect(0, 0, canvas.width, canvas.height);\nctx.fillStyle = '#4ade80';\nctx.fillRect(0, 560, canvas.width, canvas.height - 560);\nctx.fillStyle = '#fbbf24';\nctx.fillRect(300, 400, 100, 100);\n\n// Request Animation Frame loop\nfunction animate() {\n    requestAnimationFrame(animate);\n    // Your drawing code here\n}\n\n// Start the animation loop\nanimate();\n\n// Listen for "
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 1,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n\n--- !u!21 &202\nCamera:\n  m_GameObject: {fileID: 203}\n  m_Enabled: 1\n  m_TagString: MainCamera\n  m_Icon: {fileID: 0}\n  m_CameraType: 0\n  m_CullingMask: 255\n  m_Depth: 0\n  m_Aspect: 0\n  m_FOV: 0\n  m_Orthographic: 1\n  m_OrthographicSize: 5\n  m_NearClipPlane: 0.3\n  m_FarClipPlane: 1000\n  m_DepthTextureMode: 0\n  m_ClearFlags: 2\n  m_BackgroundColor"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 2,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n\n--- !u!21 &202\nCamera:\n  m_GameObject: {fileID: 203}\n  m_Enabled: 1\n  m_TagString: MainCamera\n  m_Icon: {fileID: 0}\n  m_CameraType: 0\n  m_CullingMask: 255\n  m_Depth: 0\n  m_Aspect: 0\n  m_FOV: 0\n  m_Orthographic: 1\n  m_OrthographicSize: 5\n  m_NearClipPlane: 0.3\n  m_FarClipPlane: 1000\n  m_DepthTextureMode: 0\n  m_ClearFlags: 2\n  m_BackgroundColor"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 3,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": " FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n\n--- !u!21 &202\nCamera:\n  m_GameObject: {fileID: 203}\n  m_Enabled: 1\n  m_TagString: MainCamera\n  m_Icon: {fileID: 0}\n  m_CameraType: 0\n  m_CullingMask: 255\n  m_Depth: 0\n  m_Aspect: 0\n  m_FOV: 0\n  m_Orthographic: 1\n  m_OrthographicSize: 5\n  m_NearClipPlane: 0.3\n  m_FarClipPlane: 1000\n  m_DepthTextureMode: 0\n  m_ClearFlags: 2\n  m_BackgroundColor"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": " ```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Cozy Meadow Collector</title>\n    <style>\n        body { margin: 0; }\n        canvas { display: block; background: #add8e6; }\n    </style>\n</head>\n<body>\n    <canvas id=\"meadow\" width=\"960\" height=\"540\"></canvas>\n    <div data-hud=\"true\" style=\"position: absolute; top: 10px; left: 10px; color: white; font-size: 24px;\">Berries Collected: 0</div>\n    <script>\n        const canvas = doc"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": " ```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Cozy Meadow Collector</title>\n    <style>\n        body { margin: 0; }\n        canvas { display: block; background: #add8e6; }\n    </style>\n</head>\n<body>\n    <canvas id=\"meadow\" width=\"960\" height=\"540\"></canvas>\n    <div data-hud=\"true\" style=\"position: absolute; top: 10px; left: 10px; color: white; font-size: 24px;\">Berries Collected: 0</div>\n    <script>\n        const canvas = doc"
+    },
+    {
+      "model": "deepseek-coder-v2:16b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": " ```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Cozy Meadow Collector</title>\n    <style>\n        body { margin: 0; }\n        canvas { display: block; background: #add8e6; }\n    </style>\n</head>\n<body>\n    <canvas id=\"meadow\" width=\"960\" height=\"540\"></canvas>\n    <div data-hud=\"true\" style=\"position: absolute; top: 10px; left: 10px; color: white; font-size: 24px;\">Berries Collected: 0</div>\n    <script>\n        const canvas = doc"
+    }
+  ]
+}

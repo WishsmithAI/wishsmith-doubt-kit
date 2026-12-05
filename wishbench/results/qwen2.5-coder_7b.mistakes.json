@@ -1,0 +1,495 @@
+{
+  "schema": "wishsmith.llm_mistakes/1",
+  "model_id": "ollama/qwen2.5-coder:7b",
+  "timestamp": "2026-12-05T16:31:01.071Z",
+  "total_failed_turns": 19,
+  "mistakes": [
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-001_floating_prop",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'FloatingCrate' sinks below support (bottom_y=-0.50, support_y=0.00)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[sub_resource type=\"BoxMesh\" id=\"BoxMesh_crate\"]\nsize = Vector3(1, 1, 1)\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"FloatingCrate\" type=\"MeshInstance3D\" parent=\".\"]\nposition = Vector3(0, 0, 0)\nmesh = SubResource(\"BoxMesh_crate\")\n```"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/bad_actor.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:1",
+          "detail": "Godot 3 base class in 'extends Spatial'"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:2",
+          "detail": "Godot 3 annotation syntax in 'export var move_speed: float = 3.0' (use @export / @onready)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-005 Godot 4 Syntax\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=4]\n\n[ext_resource type=\"Script\" path=\"res://scripts/bad_actor.gd\" id=\"1_bad\"]\n\n[node name=\"Main\" type=\"Node3D\"]\nscript = ExtResource(\"1_bad\")\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n```\n\nFILE: scripts/bad_actor.gd\n```\nextends Spatial\nexport var move_speed: float = 3.0\n```"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scripts/bad_actor.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:1",
+          "detail": "Godot 3 base class in 'extends Spatial'"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: scripts/bad_actor.gd\n```\nextends Spatial\n\n@export var move_speed: float = 3.0\n```"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "scripts/bad_actor.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:1",
+          "detail": "Godot 3 base class in 'extends Spatial'"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: scripts/bad_actor.gd\n```\nextends Spatial\n\n@export var move_speed: float = 3.0\n```"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-FALL",
+          "file": "runtime",
+          "detail": "CharacterBody3D 'Player' fell below ground (y=-0.75, init_y=0.00)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"VisualFloorOnly\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"PlaneMesh_floor\")\nmetadata/ground_surface = true\n\n[node name=\"Player\" type=\"CharacterBody3D\" pa"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-FALL",
+          "file": "runtime",
+          "detail": "CharacterBody3D 'Player' fell below ground (y=-0.75, init_y=0.00)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"VisualFloorOnly\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"PlaneMesh_floor\")\nmetadata/ground_surface = true\n\n[node name=\"Player\" type=\"CharacterBody3D\" pa"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-FALL",
+          "file": "runtime",
+          "detail": "CharacterBody3D 'Player' fell below ground (y=-0.75, init_y=0.00)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"VisualFloorOnly\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"PlaneMesh_floor\")\nmetadata/ground_surface = true\n\n[node name=\"Player\" type=\"CharacterBody3D\" pa"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "FILE: broken.js\n```\nfunction loop() {\n    console.log(\"unclosed\");\n}\n```\n\nFILE: index.html\n```\n<!doctype html><html><body><canvas id=\"c\" width=\"1280\" height=\"720\"></canvas><script src=\"./broken.js\"></script></body></html>\n```"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9995, dark=0, contrast=0.9278)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "To fix the issues listed in the Wishsmith Doubt Kit verification, we need to address the following:\n\n1. **Viewport Luminance Out of Range (Blowout=1, Dark=0, Contrast=0)**: This suggests that the canvas might be rendering a single color or a very dark color, which could be causing the blowout issue. We need to ensure that the canvas is rendering a proper range of colors.\n\n2. **Blank or Flat Single-Color Render Detected (Colors=1, Bins=1, Contrast=0)**: This indicates that the canvas is rendering a single color, which is not ideal. We need to ensure that the game is rendering multiple colors.\n\n"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9995, dark=0, contrast=0.9278)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0.0002); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "To fix the issues listed in the Wishsmith Doubt Kit verification, we need to address the following:\n\n1. **Viewport Luminance Out of Range (Blowout=0.9995, Dark=0, Contrast=0.9278)**: This suggests that the canvas might be rendering a very high contrast, which could be causing the blowout issue. We need to ensure that the canvas is rendering a proper range of colors.\n\n2. **Game Frame Did Not Change After Real Keyboard Inputs (Diff=0.0002)**: This indicates that the game might not be responding to keyboard inputs correctly. We need to ensure that the game is properly handling keyboard inputs.\n\nL"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "console.error: Enemy spawner is not defined or not a function"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: crash.js\n```\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nctx.fillStyle = \"#38bdf8\";\nctx.fillRect(0, 0, 1280, 720);\n\n// Ensure the enemy spawner is properly defined before calling it\nif (typeof undefinedEnemySpawner !== 'undefined' && typeof undefinedEnemySpawner.spawn === 'function') {\n    undefinedEnemySpawner.spawn();\n} else {\n    console.error('Enemy spawner is not defined or not a function');\n}\n```\n\nFILE: index.html\n```\n<!doctype html>\n<html>\n<body style=\"margin:0\">\n    <canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n    <script src=\"./crash.js\"></script>\n</body>\n</"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "console.error: Enemy spawner is not defined or not a function"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "To fix the listed errors, we need to address both the rendering issue and the error in the `undefinedEnemySpawner` call. Here are the complete updated files:\n\nFILE: crash.js\n```\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nctx.fillStyle = \"#38bdf8\";\nctx.fillRect(0, 0, 1280, 720);\n\n// Ensure the enemy spawner is properly defined before calling it\nif (typeof undefinedEnemySpawner !== 'undefined' && typeof undefinedEnemySpawner.spawn === 'function') {\n    undefinedEnemySpawner.spawn();\n} else {\n    console.error('Enemy spawner is not defined or not a function');\n}\n```\n\nFILE: index.h"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "To address the remaining issues, we need to ensure that the canvas is properly initialized and that the `undefinedEnemySpawner` is correctly defined and used. Here are the complete updated files:\n\nFILE: crash.js\n```\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nctx.fillStyle = \"#38bdf8\";\nctx.fillRect(0, 0, 1280, 720);\n\n// Define the enemy spawner object\nconst undefinedEnemySpawner = {\n    spawn: function() {\n        // Placeholder for enemy spawning logic\n        console.log(\"Enemies are being spawned!\");\n    }\n};\n\n// Ensure the enemy spawner is properly defined before calling it\n"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 1,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n--- !u!1 &202\nGameObject:\n  m_Name: Main Camera\n--- !u!4 &203\nTransform:\n  m_GameObject: {fileID: 202}\n  m_LocalPosition: {x: 0, y: 10, z: -10}\n  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}\n  m_LocalScale: {x: 1, y: 1, z: 1}\n--- !u!15 &204\nCamera:\n  m_Enabled: 1\n  m_ClearFlags: 2\n  m_Background: {r: 0.1843137, g: 0.24313725, b: 0.31372549, a: 1}\n"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 2,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "I apologize for the oversight. Let's fix the issue by adding a valid Main Camera GameObject with Transform and Camera components above ground (y >= 1).\n\nHere is the complete updated file:\n\nFILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n--- !u!1 &202\nGameObject:\n  m_Name: Main Camera\n--- !u!4 &203\nTransform:\n  m_GameObject: {fileID: 202}\n  m_LocalPosition: {x: 0, y: 10, z: -10}\n  m_LocalRota"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 3,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "I apologize for the oversight. Let's fix the issue by adding a valid Main Camera GameObject with Transform and Camera components above ground (y >= 1).\n\nHere is the complete updated file:\n\nFILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n--- !u!1 &202\nGameObject:\n  m_Name: Main Camera\n--- !u!4 &203\nTransform:\n  m_GameObject: {fileID: 202}\n  m_LocalPosition: {x: 0, y: 10, z: -10}\n  m_LocalRota"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "TypeError: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The provided value is not of type '(CSSImageValue or HTMLCanvasElement or HTMLImageElement or HTMLVideoElement or ImageBitmap or OffscreenCanvas or SVGImageElement or VideoFrame)'."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "TypeError: Failed to execute 'drawImage' on 'CanvasRenderingContext2D': The provided value is not of type '(CSSImageValue or HTMLCanvasElement or HTMLImageElement or HTMLVideoElement or ImageBitmap or OffscreenCanvas or SVGImageElement or VideoFrame)'."
+        }
+      ],
+      "raw_excerpt": "```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Cozy Meadow Collector</title>\n    <style>\n        body { margin: 0; overflow: hidden; }\n        canvas { display: block; }\n        #hud { position: absolute; top: 10px; left: 10px; background: rgba(0, 0, 0, 0.5); color: white; padding: 5px; }\n    </style>\n</head>\n<body>\n    <canvas id=\"meadow\" width=\"960\" height=\"540\"></canvas>\n    <div id=\"hud\" data-hud=\"true\">Berries Collected: 0</d"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:42233/meadow-background.png"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:42233/meadow-background.png"
+        }
+      ],
+      "raw_excerpt": "The error you're encountering is due to the `meadow.background` not being properly set as an image source. To fix this, you need to load the image and then draw it on the canvas. Here's the updated `index.html` file with the necessary changes:\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Cozy Meadow Collector</title>\n    <style>\n        body { margin: 0; overflow: hidden; }\n        canvas { display: block; }\n        #hud { posi"
+    },
+    {
+      "model": "qwen2.5-coder:7b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:46235/meadow-background.png"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:46235/meadow-background.png"
+        }
+      ],
+      "raw_excerpt": "The errors you're encountering are due to the player movement not being properly handled and the image not being found. Let's address both issues:\n\n1. **Player Movement**: Ensure that the player's movement is correctly updating the canvas.\n2. **Image Loading**: Ensure that the image is correctly loaded and displayed.\n\nHere's the updated `index.html` file with the necessary changes:\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>C"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "MM-059_characterbody_redefines_velocity",
+  "title": "LLM-harvested bug: AI redeclares var velocity inside extends CharacterBody3D (parse error in Godot 4) (FC-GD-01)",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA live run (ollama/qwen2.5-coder:14b on MM-008)"
+}

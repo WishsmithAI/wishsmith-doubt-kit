@@ -1,0 +1,9 @@
+{
+  "id": "MM-WEB-022_missing_image_onload_deadlock",
+  "title": "LLM-harvested bug: HTML5 game waits on img.onload for a nonexistent hallucinated local PNG, deadlocking the render loop on 404 (FC-RES-01)",
+  "kind": "web",
+  "expectedCode": "FC-RES-01",
+  "autoFixable": false,
+  "requiresBrowser": true,
+  "discoveredBy": "Colab L4 WishBench-QA live run (ollama/qwen2.5-coder:7b on CREATE-WEB-03)"
+}

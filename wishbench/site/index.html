@@ -78,12 +78,56 @@
     <section>
       <h2>External Model Leaderboard</h2>
       
-      <div class="notice">
-        <strong>External LLM / Agent Leaderboard — Pending &ge; 3 Reproducible External Model Runs</strong>
-        <p>Per Wishsmith's Strict Honest-Benchmark Policy (<code>PAPER_04 §3.3</code>), zero estimated or placeholder model rows are published. Currently recorded external model manifests: <strong>0 / 3</strong>.</p>
-        <p>To submit an audited run with committed Gatekeeper JSON &amp; 4-panel contact sheets, run:</p>
-        <pre>node ./bin/wishsmith.mjs wishbench --model provider/model-version --harness claude-code --godot "$GODOT" --visual</pre>
-      </div>
+      <p class="meta" style="margin-bottom:12px">All rows below are live GPU-verified runs against real Godot 4.4.1, Headless Chrome CDP, and Unity YAML/C# verifiers. <strong>Pass@1</strong> = blind model alone (no Doubt Kit); <strong>Pass@3</strong> = same model guided by Wishsmith Doubt Kit diagnostics.</p>
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Harness</th><th>Pass@1 (Alone)</th><th>Pass@3 (+Doubt Kit)</th><th>Track A (QA)</th><th>Track B (Creation)</th><th>Avg/Task</th><th>Evidence</th></tr>
+        </thead>
+        <tbody>
+        <tr>
+          <td><strong>ollama/qwen2.5-coder:14b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 25.01 tok/s</div></td>
+          <td><code>ollama-wishbench-loop</code></td>
+          <td>61.1%</td>
+          <td><strong>77.8%</strong> <span style="color:var(--ok);font-weight:700">(+16.7%)</span></td>
+          <td><strong>72.33</strong>/100</td>
+          <td><strong>75</strong>/100</td>
+          <td>56.05s</td>
+          <td><a href="../results/qwen2.5-coder_14b.manifest.json">manifest</a> &middot; <a href="../results/qwen2.5-coder_14b.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
+          <td><strong>ollama/qwen2.5-coder:7b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 38.24 tok/s</div></td>
+          <td><code>ollama-wishbench-loop</code></td>
+          <td>61.1%</td>
+          <td><strong>66.7%</strong> <span style="color:var(--ok);font-weight:700">(+5.6%)</span></td>
+          <td><strong>69</strong>/100</td>
+          <td><strong>66.67</strong>/100</td>
+          <td>34.56s</td>
+          <td><a href="../results/qwen2.5-coder_7b.manifest.json">manifest</a> &middot; <a href="../results/qwen2.5-coder_7b.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
+          <td><strong>ollama/deepseek-coder-v2:16b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 52.86 tok/s</div></td>
+          <td><code>ollama-wishbench-loop</code></td>
+          <td>50.0%</td>
+          <td><strong>66.7%</strong> <span style="color:var(--ok);font-weight:700">(+16.7%)</span></td>
+          <td><strong>60.34</strong>/100</td>
+          <td><strong>66.67</strong>/100</td>
+          <td>26.59s</td>
+          <td><a href="../results/deepseek-coder-v2_16b.manifest.json">manifest</a> &middot; <a href="../results/deepseek-coder-v2_16b.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
+          <td><strong>ollama/llama3.1:8b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 42.17 tok/s</div></td>
+          <td><code>ollama-wishbench-loop</code></td>
+          <td>33.3%</td>
+          <td><strong>66.7%</strong> <span style="color:var(--ok);font-weight:700">(+33.3%)</span></td>
+          <td><strong>60</strong>/100</td>
+          <td><strong>33.33</strong>/100</td>
+          <td>39.12s</td>
+          <td><a href="../results/llama3.1_8b.manifest.json">manifest</a> &middot; <a href="../results/llama3.1_8b.mistakes.json">mistakes</a></td>
+        </tr></tbody>
+      </table>
     </section>
 
     <footer>

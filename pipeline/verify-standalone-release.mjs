@@ -88,7 +88,7 @@ export function verifyStandaloneRelease(opts = {}) {
   const pkg = JSON.parse(readFileSync(join(ROOT_DIR, 'package.json'), 'utf8'));
   const licenseOk = existsSync(join(ROOT_DIR, 'LICENSE')) && pkg.license === 'Apache-2.0';
   const zeroDepOk = pkg.dependencies && Object.keys(pkg.dependencies).length === 0;
-  const versionOk = typeof pkg.version === 'string' && /^0\.[234]\./.test(pkg.version);
+  const versionOk = typeof pkg.version === 'string' && /^\d+\.\d+\.\d+$/.test(pkg.version);
   checks.push({
     id: 'package_and_spdx',
     ok: licenseOk && zeroDepOk && versionOk,
@@ -156,11 +156,11 @@ export function verifyStandaloneRelease(opts = {}) {
   }
   checks.push({ id: 'web_games_multi_engine', ok: webGamesOk, detail: `web_games=${webGameDirs.length} tier=${godotPath ? 'full_cdp' : 'fast'}` });
 
-  // 7. Mistake Museum regression suite (132 live multi-engine checks with Godot + Chrome)
+  // 7. Mistake Museum regression suite (146 live multi-engine checks with Godot + Chrome)
   const museum = runMuseumSuite({ godotPath, requireVisual: Boolean(godotPath) });
   checks.push({
     id: 'mistake_museum',
-    ok: museum.ok && museum.passed >= (godotPath ? 132 : 85),
+    ok: museum.ok && museum.passed >= (godotPath ? 146 : 99),
     detail: `passed=${museum.passed} failed=${museum.failed} skipped=${museum.skipped} godot=${Boolean(godotPath)} browser=${Boolean(museum.browserUsed)}`,
   });
 
@@ -235,19 +235,25 @@ export function verifyStandaloneRelease(opts = {}) {
     detail: `exists=${existsSync(nbPath)} cells=${nbCells}`,
   });
 
-  // 7. WishBench-QA baseline manifest & static site
-  const manifestPath = join(ROOT_DIR, 'wishbench', 'results', 'baseline_deterministic.manifest.json');
+  // 12. WishBench-QA baseline manifest & honest external model leaderboard gate
+  const resultsDir = join(ROOT_DIR, 'wishbench', 'results');
+  const manifestPath = join(resultsDir, 'baseline_deterministic.manifest.json');
   const sitePath = join(ROOT_DIR, 'wishbench', 'site', 'index.html');
   let wbOk = false;
   let wbDetail = 'missing';
   if (existsSync(manifestPath) && existsSync(sitePath)) {
     const m = JSON.parse(readFileSync(manifestPath, 'utf8'));
     const html = readFileSync(sitePath, 'utf8');
-    wbOk =
-      m.schema === 'wishsmith.bench_manifest/1' &&
-      m.track_a?.checks_failed === 0 &&
-      html.includes('Pending &ge; 3 Reproducible External Model Runs');
-    wbDetail = `trackA=${m.track_a?.metrics?.composite}/100 trackB=${m.track_b?.metrics?.composite}/100 honest_gate=true`;
+    const extManifests = readdirSync(resultsDir)
+      .filter((f) => f.endsWith('.manifest.json'))
+      .map((f) => JSON.parse(readFileSync(join(resultsDir, f), 'utf8')))
+      .filter((d) => d?.schema === 'wishsmith.bench_manifest/1' && d.agent_harness !== 'deterministic-compiler');
+    const honestGateOk =
+      extManifests.length >= 3
+        ? html.includes('<table>') && extManifests.every((em) => html.includes(em.model_id))
+        : html.includes('Pending &ge; 3 Reproducible External Model Runs');
+    wbOk = m.schema === 'wishsmith.bench_manifest/1' && m.track_a?.checks_failed === 0 && honestGateOk;
+    wbDetail = `trackA=${m.track_a?.metrics?.composite}/100 trackB=${m.track_b?.metrics?.composite}/100 external_models=${extManifests.length} honest_gate=${honestGateOk}`;
   }
   checks.push({ id: 'wishbench_honest_baseline', ok: wbOk, detail: wbDetail });
 

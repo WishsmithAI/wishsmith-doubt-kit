@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hallucinated Sprite Deadlock</title></head>
+<body style="margin:0;background:#0f172a">
+  <canvas id="c" width="960" height="540" style="display:block;margin:0 auto"></canvas>
+  <script>
+    const ctx = document.getElementById('c').getContext('2d');
+    const bg = new Image();
+    bg.src = './meadow-background.png';
+    bg.onload = () => {
+      function loop() {
+        ctx.drawImage(bg, 0, 0, 960, 540);
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>

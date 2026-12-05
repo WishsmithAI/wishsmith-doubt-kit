@@ -2,11 +2,11 @@
 
 > Auto-generated from live regression cases in `mistake-museum/`. Open `CATALOG.html` in any browser for interactive offline search and filtering.
 
-- **Total Live Checks Cataloged:** **138**
-- **Known Failure Traps:** 96 (23 deterministic auto-fixable)
+- **Total Live Checks Cataloged:** **146**
+- **Known Failure Traps:** 104 (29 deterministic auto-fixable)
 - **Known-Good False-Positive Guards:** 23
 - **Live Auto-Fix & End-to-End Proofs:** 19
-- **Engines Covered:** Godot 4 (67) · HTML5 / WebGL (38) · Unity Offline (21) · GLB Pantry (7) · Recipe Schema (5)
+- **Engines Covered:** Godot 4 (72) · HTML5 / WebGL (40) · Unity Offline (22) · GLB Pantry (7) · Recipe Schema (5)
 
 ## Known Failure Traps
 
@@ -69,6 +69,11 @@
 | `MM-055_external_analytics_in_kids_portal` | HTML5 / WebGL | `FC-PRIV-01` | static | No | Kids portal script referencing google-analytics telemetry triggers COPPA gate (FC-PRIV-01) |
 | `MM-056_bridge_kit_invalid_material` | Recipe Schema | `RC-KIT-01` | static | No | wishsmith.recipe/2 bridge_engineer span references unknown material ID |
 | `MM-057_dangling_uid_main_scene` | Godot 4 | `FC-RES-01` | static | No | Godot 4.4 run/main_scene references nonexistent uid:// target (FC-RES-01) |
+| `MM-058_hallucinated_tscn_format_4` | Godot 4 | `FC-PROJ-01` | static | Yes | LLM-harvested bug: AI hallucinates [gd_scene format=4] when upgrading to Godot 4 (Godot 4 requires format=3) (FC-PROJ-01) |
+| `MM-059_characterbody_redefines_velocity` | Godot 4 | `FC-GD-01` | static | Yes | LLM-harvested bug: AI redeclares var velocity inside extends CharacterBody3D (parse error in Godot 4) (FC-GD-01) |
+| `MM-060_removed_move_and_slide_with_snap` | Godot 4 | `FC-GD-01` | static | Yes | LLM-harvested bug: AI calls removed Godot 3 move_and_slide_with_snap() in Godot 4 CharacterBody3D (FC-GD-01) |
+| `MM-061_single_arg_move_and_slide` | Godot 4 | `FC-GD-01` | static | Yes | LLM-harvested bug: AI calls 1-argument move_and_slide(vel) in Godot 4 where 0 args are required (FC-GD-01) |
+| `MM-062_godot3_button_left_constant` | Godot 4 | `FC-GD-01` | static | Yes | LLM-harvested bug: AI uses Godot 3 BUTTON_LEFT constant instead of Godot 4 MOUSE_BUTTON_LEFT (FC-GD-01) |
 | `MM-AST-001_godot_corrupt_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains corrupt PNG texture triggering FC-TEX-01 |
 | `MM-AST-002_godot_oversized_8k_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains oversized 8192x8192 PNG texture triggering FC-TEX-01 |
 | `MM-AST-003_godot_corrupt_wav` | Godot 4 | `FC-AUDIO-01` | static | No | Godot 4 project contains corrupt WAV audio triggering FC-AUDIO-01 |
@@ -87,6 +92,7 @@
 | `MM-UNI-010_floating_mesh_renderer` | Unity (Offline) | `FC-UNI-FLOAT-01` | static | No | Unity MeshRenderer prop floating at y=5.5 above ground triggers FC-UNI-FLOAT-01 |
 | `MM-UNI-011_coppa_unity_analytics` | HTML5 / WebGL | `FC-PRIV-01` | static | No | Kid-safe Unity project embeds UnityAnalytics telemetry call triggering FC-PRIV-01 |
 | `MM-UNI-012_legacy_gameobject_active` | Unity (Offline) | `FC-UNI-CS-01` | static | No | Unity C# script uses removed legacy gameObject.active = false API (FC-UNI-CS-01) |
+| `MM-UNI-013_hallucinated_camera_class_id` | Unity (Offline) | `FC-UNI-CAM-01` | static | No | LLM-harvested bug: AI hallucinates Unity Camera with wrong classID !u!15 and missing m_GameObject (FC-UNI-CAM-01) |
 | `MM-WEB-001_js_syntax_error` | HTML5 / WebGL | `FC-WEB-SYNTAX` | static | No | HTML5 game script with broken JS syntax triggers FC-WEB-SYNTAX |
 | `MM-WEB-002_missing_script_src` | HTML5 / WebGL | `FC-RES-01` | static | No | HTML5 index.html references missing local script ./missing_engine.js (FC-RES-01) |
 | `MM-WEB-003_missing_canvas_element` | HTML5 / WebGL | `FC-WEB-CANVAS` | static | No | HTML5 game defines neither <canvas> nor dynamic Canvas/WebGL renderer (FC-WEB-CANVAS) |
@@ -108,6 +114,8 @@
 | `MM-WEB-019_corrupt_png_texture` | HTML5 / WebGL | `FC-TEX-01` | static | No | HTML5 game includes corrupt/truncated PNG sprite triggering FC-TEX-01 |
 | `MM-WEB-020_oversized_4k_web_texture` | HTML5 / WebGL | `FC-TEX-01` | static | No | HTML5 game ships 4096x4096 (16.7 MP) PNG exceeding WebGL 4.19 MP texture budget |
 | `MM-WEB-021_corrupt_wav_audio` | HTML5 / WebGL | `FC-AUDIO-01` | static | No | HTML5 game includes corrupt WAV sound file triggering FC-AUDIO-01 |
+| `MM-WEB-022_missing_image_onload_deadlock` | HTML5 / WebGL | `FC-RES-01` | browser | No | LLM-harvested bug: HTML5 game waits on img.onload for a nonexistent hallucinated local PNG, deadlocking the render loop on 404 (FC-RES-01) |
+| `MM-WEB-023_canvas_requestanimationframe_hallucination` | HTML5 / WebGL | `FC-WEB-SYNTAX` | static | Yes | LLM-harvested bug: AI calls canvas.requestAnimationFrame() instead of window.requestAnimationFrame() (FC-WEB-SYNTAX) |
 
 ## Known-Good False-Positive Guards (Must Pass With 0 Findings)
 

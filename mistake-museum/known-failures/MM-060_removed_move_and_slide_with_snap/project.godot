@@ -1,0 +1,5 @@
+config_version=5
+
+[application]
+config/name="Removed move_and_slide_with_snap"
+run/main_scene="res://scenes/main.tscn"

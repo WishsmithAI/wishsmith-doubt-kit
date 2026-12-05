@@ -1,0 +1,9 @@
+{
+  "id": "MM-058_hallucinated_tscn_format_4",
+  "title": "LLM-harvested bug: AI hallucinates [gd_scene format=4] when upgrading to Godot 4 (Godot 4 requires format=3) (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA live run (ollama/qwen2.5-coder:7b on MM-005)"
+}

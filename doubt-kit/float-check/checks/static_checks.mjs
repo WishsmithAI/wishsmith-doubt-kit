@@ -234,17 +234,32 @@ export function runStaticChecks(projectDir) {
       const text = readFileSync(fullPath, 'utf8');
       const lines = text.split(/\r?\n/);
       if (/Camera3D\.new\(\)/.test(text)) cameraCount++;
+      const extendsCharBody = /^\s*extends\s+CharacterBody(?:2D|3D)\b/m.test(text);
 
       lines.forEach((line, idx) => {
         const ln = idx + 1;
-        if (/^\s*extends\s+(Spatial|KinematicBody|KinematicBody2D|RigidBody)\b/.test(line)) {
-          add('error', 'FC-GD-01', `${rel}:${ln}`, `Godot 3 base class in '${line.trim()}'`, true, { fileRel: rel, line: ln });
+        const trimmedLine = line.trim();
+        if (trimmedLine.startsWith('#')) return;
+        const gd3ClassMatch = line.match(/^\s*extends\s+(Spatial|KinematicBody|KinematicBody2D|RigidBody)\b/);
+        if (gd3ClassMatch) {
+          const map4 = { Spatial: 'Node3D', KinematicBody: 'CharacterBody3D', KinematicBody2D: 'CharacterBody2D', RigidBody: 'RigidBody3D' };
+          add('error', 'FC-GD-01', `${rel}:${ln}`, `Godot 3 base class in '${trimmedLine}' (replace with 'extends ${map4[gd3ClassMatch[1]]}')`, true, { fileRel: rel, line: ln });
+        }
+        if (extendsCharBody && /^\s*(?:@export\s+)?var\s+velocity\b/.test(line)) {
+          add('error', 'FC-GD-01', `${rel}:${ln}`, `Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)`, true, { fileRel: rel, line: ln });
         }
         if (/^\s*(export|onready)\s+var\b/.test(line)) {
-          add('error', 'FC-GD-01', `${rel}:${ln}`, `Godot 3 annotation syntax in '${line.trim()}' (use @export / @onready)`, true, { fileRel: rel, line: ln });
+          add('error', 'FC-GD-01', `${rel}:${ln}`, `Godot 3 annotation syntax in '${trimmedLine}' (use @export / @onready)`, true, { fileRel: rel, line: ln });
         }
-        if (/move_and_slide\([^)]+,/.test(line)) {
-          add('error', 'FC-GD-01', `${rel}:${ln}`, 'Godot 3 move_and_slide(vel, up) call; Godot 4 uses move_and_slide()', true, { fileRel: rel, line: ln });
+        if (/\bmove_and_slide_with_snap\s*\(/.test(line)) {
+          add('error', 'FC-GD-01', `${rel}:${ln}`, 'Godot 3 move_and_slide_with_snap() was removed in Godot 4; set floor_snap_length and call move_and_slide()', true, { fileRel: rel, line: ln });
+        }
+        if (/\bmove_and_slide\s*\(\s*[^)\s][^)]*\)/.test(line)) {
+          add('error', 'FC-GD-01', `${rel}:${ln}`, 'Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())', true, { fileRel: rel, line: ln });
+        }
+        const gd3BtnMatch = line.match(/\b(BUTTON_LEFT|BUTTON_RIGHT|BUTTON_MIDDLE)\b/);
+        if (gd3BtnMatch) {
+          add('error', 'FC-GD-01', `${rel}:${ln}`, `Godot 3 mouse constant '${gd3BtnMatch[1]}' was renamed to 'MOUSE_${gd3BtnMatch[1]}' in Godot 4`, true, { fileRel: rel, line: ln });
         }
         if (/OS\.execute\s*\(/.test(line)) {
           add('error', 'FC-GD-02', `${rel}:${ln}`, 'disallowed OS.execute call in generated script', false);
@@ -316,7 +331,15 @@ export function runStaticChecks(projectDir) {
       let rootName = '';
 
       for (const sec of sections) {
-        if (sec.kind === 'ext_resource' && sec.attrs.path) {
+        if (sec.kind === 'gd_scene' && sec.attrs.format && Number(sec.attrs.format) !== 3) {
+          add(
+            'error',
+            'FC-PROJ-01',
+            rel,
+            `invalid Godot 4 scene header format=${sec.attrs.format} (Godot 4 .tscn files MUST use format=3)`,
+            true,
+          );
+        } else if (sec.kind === 'ext_resource' && sec.attrs.path) {
           if (sec.attrs.id) extResources.set(sec.attrs.id, sec);
           const rp = sec.attrs.path;
           if (rp.startsWith('res://') && !existsSync(join(absDir, rp.replace(/^res:\/\//, '')))) {
@@ -633,9 +656,11 @@ export function runStaticChecks(projectDir) {
             }
 
             if (bottomY > effectiveSupportY + 0.15) {
-              add('error', 'FC-FLOAT-01', rel, `MeshInstance3D '${nodeName}' floats above support (bottom_y=${bottomY.toFixed(2)}, support_y=${effectiveSupportY.toFixed(2)})`, true, { fileRel: rel, nodePath: path, halfH, supportY: effectiveSupportY });
+              const delta = effectiveSupportY - bottomY;
+              add('error', 'FC-FLOAT-01', rel, `MeshInstance3D '${nodeName}' floats above support (bottom_y=${bottomY.toFixed(2)}, support_y=${effectiveSupportY.toFixed(2)}; suggest position.y=${(worldY + delta).toFixed(2)})`, true, { fileRel: rel, nodePath: path, halfH, supportY: effectiveSupportY });
             } else if (bottomY < effectiveSupportY - 0.15) {
-              add('error', 'FC-FLOAT-01', rel, `MeshInstance3D '${nodeName}' sinks below support (bottom_y=${bottomY.toFixed(2)}, support_y=${effectiveSupportY.toFixed(2)})`, true, { fileRel: rel, nodePath: path, halfH, supportY: effectiveSupportY });
+              const delta = effectiveSupportY - bottomY;
+              add('error', 'FC-FLOAT-01', rel, `MeshInstance3D '${nodeName}' sinks below support (bottom_y=${bottomY.toFixed(2)}, support_y=${effectiveSupportY.toFixed(2)}; suggest position.y=${(worldY + delta).toFixed(2)})`, true, { fileRel: rel, nodePath: path, halfH, supportY: effectiveSupportY });
             }
           }
         }

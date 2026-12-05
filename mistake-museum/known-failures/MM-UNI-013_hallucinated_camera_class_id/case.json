@@ -1,0 +1,8 @@
+{
+  "id": "MM-UNI-013_hallucinated_camera_class_id",
+  "title": "LLM-harvested bug: AI hallucinates Unity Camera with wrong classID !u!15 and missing m_GameObject (FC-UNI-CAM-01)",
+  "kind": "unity",
+  "expectedCode": "FC-UNI-CAM-01",
+  "autoFixable": false,
+  "discoveredBy": "Colab L4 WishBench-QA live run (ollama/qwen2.5-coder:7b on MM-UNI-005)"
+}

@@ -188,6 +188,10 @@ export function runWebStaticChecks(projectDir) {
           const sev = !isKidSafe && isVendor ? 'warn' : 'error';
           add(sev, 'FC-GD-02', `${rel}:${i + 1}`, `disallowed dynamic code execution (eval / new Function)${isVendor ? ' in vendored library' : ''}`);
         }
+        const badRaf = line.match(/\b([A-Za-z_$][A-Za-z0-9_$]*)\.requestAnimationFrame\s*\(/);
+        if (badRaf && !['window', 'globalThis', 'self'].includes(badRaf[1])) {
+          add('error', 'FC-WEB-SYNTAX', `${rel}:${i + 1}`, `invalid '${badRaf[1]}.requestAnimationFrame()' call (requestAnimationFrame belongs on window, not ${badRaf[1]})`, true);
+        }
         if (isKidSafe && /(google-analytics|googletagmanager|mixpanel|segment\.io|amplitude\.com|navigator\.sendBeacon)/i.test(line)) {
           add('error', 'FC-PRIV-01', `${rel}:${i + 1}`, 'network analytics/beacon disallowed in zero-tracking kids web game');
         }

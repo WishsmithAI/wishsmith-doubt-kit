@@ -1,0 +1,478 @@
+{
+  "schema": "wishsmith.llm_mistakes/1",
+  "model_id": "ollama/qwen2.5-coder:14b",
+  "timestamp": "2026-12-05T16:48:49.428Z",
+  "total_failed_turns": 16,
+  "mistakes": [
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/bad_actor.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:2",
+          "detail": "Godot 3 annotation syntax in 'export var move_speed: float = 3.0' (use @export / @onready)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-005 Godot 4 Syntax\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/bad_actor.gd\" id=\"1_bad\"]\n\n[node name=\"Main\" type=\"Node3D\"]\nscript = ExtResource(\"1_bad\")\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n```\n\nFILE: scripts/bad_actor.gd\n```\nextends Node3D\nexport var move_speed: float = 3.0\n\n```"
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scripts/falling_hero.gd",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Member \"velocity\" redefined (original in native class 'CharacterBody3D')"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 1."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Member \"velocity\" redefined (original in native class 'CharacterBody3D')"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 1."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "raw_excerpt": "To fix the issue where the player falls forever into the void, we need to ensure that the player's movement is properly handled and that the ground collision is detected correctly. The current script is only applying gravity and moving the player, but it doesn't handle the ground collision properly.\n\nHere's the updated `falling_hero.gd` script to fix the issue:\n\nFILE: scripts/falling_hero.gd\n```\nextends CharacterBody3D\n\nvar gravity = 45.0\nvar velocity = Vector3.ZERO\n\nfunc _physics_process(delta: float) -> void:\n\tif is_on_floor():\n\t\tvelocity.y = 0.0\n\telse:\n\t\tvelocity.y -= gravity * delta\n\n\tmove"
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scripts/falling_hero.gd",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Function \"move_and_slide_with_snap()\" not found in base self."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Function \"move_and_slide_with_snap()\" not found in base self."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "raw_excerpt": "To resolve the errors, we need to address the following issues:\n\n1. **Member \"velocity\" redefined**: The `velocity` variable is already defined in the `CharacterBody3D` class, so we should use a different name for our velocity variable.\n2. **Too many arguments for \"move_and_slide()\" call**: The `move_and_slide()` function in Godot 4 does not accept any arguments. We need to use the `move_and_slide_with_snap()` function instead.\n\nHere's the updated `falling_hero.gd` script to fix these issues:\n\nFILE: scripts/falling_hero.gd\n```\nextends CharacterBody3D\n\nvar gravity = 45.0\nvar player_velocity = V"
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "scripts/falling_hero.gd",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 1."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 1."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "raw_excerpt": "It appears that the `move_and_slide_with_snap()` function is not available in Godot 4. Instead, we should use the `move_and_slide()` function correctly. The `move_and_slide()` function in Godot 4 can take up to two arguments: `velocity` and `floor_normal`.\n\nHere's the updated `falling_hero.gd` script to fix these issues:\n\nFILE: scripts/falling_hero.gd\n```\nextends CharacterBody3D\n\nvar gravity = 45.0\nvar player_velocity = Vector3.ZERO\n\nfunc _physics_process(delta: float) -> void:\n\tif is_on_floor():\n\t\tplayer_velocity.y = 0.0\n\telse:\n\t\tplayer_velocity.y -= gravity * delta\n\n\tmove_and_slide(player_ve"
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "FILE: broken.js\n```\nfunction loop() {\n    console.log(\"unclosed\");\n}\n```\n\nFILE: index.html\n```\n<!doctype html>\n<html>\n<body>\n    <canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n    <script src=\"./broken.js\"></script>\n    <script>\n        // Initialize the game loop\n        function gameLoop() {\n            loop();\n            requestAnimationFrame(gameLoop);\n        }\n\n        // Start the game loop\n        gameLoop();\n\n        // Add keyboard event listeners\n        document.addEventListener('keydown', function(event) {\n            console.log('Key pressed: ' + event.key);\n            // A"
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "To address the issues reported by the Wishsmith Doubt Kit, we need to make several changes to the game code. Here's a step-by-step breakdown of the fixes:\n\n1. **Fix the JavaScript Syntax Error**: Ensure the `loop` function is properly closed.\n2. **Add Visual Content**: Create a simple visual element to ensure the canvas is not blank.\n3. **Handle Keyboard Input**: Ensure the game loop responds to keyboard inputs.\n\nLet's update the files accordingly:\n\nFILE: broken.js\n```\nfunction loop() {\n    console.log(\"unclosed\");\n}\n```\n\nFILE: index.html\n```\n<!doctype html>\n<html>\n<body>\n    <canvas id=\"c\" wi"
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "The issue in your code is that `undefinedEnemySpawner` is not defined, which causes the `undefinedEnemySpawner.spawn()` call to throw an error. To fix this, you need to define `undefinedEnemySpawner` or remove the line that calls it if it's not needed.\n\nHere's the corrected `crash.js` file:\n\nFILE: crash.js\n```\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nctx.fillStyle = \"#38bdf8\";\nctx.fillRect(0, 0, 1280, 720);\n\n// Assuming you want to define a simple enemy spawner for demonstration purposes\nconst enemySpawner = {\n    spawn: function() {\n        console.log(\"Enemy spawned!\");\n   "
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "To address the issues reported by the Wishsmith Doubt Kit, we need to ensure that the game is not just a blank or flat single-color render and that it responds to player input. Here's how we can fix these issues:\n\n1. **[FC-VIS-FLAT] viewport: Blank or flat single-color render detected (colors=1, bins=1, contrast=0)**\n   - We need to add some dynamic content to the canvas to ensure it's not a flat single-color render.\n\n2. **[FC-RT-STUCK] canvas: Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired**\n   - We need to add a player loop that responds "
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "I apologize for the oversight. Let's address the issues again and ensure the files are correctly formatted.\n\n### Updated `crash.js`\n```javascript\nconst canvas = document.getElementById(\"c\");\nconst ctx = canvas.getContext(\"2d\");\nconst width = canvas.width;\nconst height = canvas.height;\n\nlet player = {\n    x: width / 2,\n    y: height / 2,\n    size: 20,\n    color: \"#ff0000\"\n};\n\nfunction drawPlayer() {\n    ctx.fillStyle = player.color;\n    ctx.fillRect(player.x - player.size / 2, player.y - player.size / 2, player.size, player.size);\n}\n\nfunction update() {\n    ctx.clearRect(0, 0, width, height);\n "
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-012_frozen_unresponsive_canvas",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "frozen.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "To fix the issue, we need to add event listeners for keyboard input and implement a `requestAnimationFrame` loop to handle animations. Below are the updated files:\n\nFILE: frozen.js\n```\nconst canvas = document.getElementById('c');\nconst ctx = canvas.getContext('2d');\n\n// Initial drawing\nfunction draw() {\n    ctx.fillStyle = '#1e3a5f';\n    ctx.fillRect(0, 0, 1280, 720);\n    ctx.fillStyle = '#4ade80';\n    ctx.fillRect(0, 560, 1280, 160);\n    ctx.fillStyle = '#fbbf24';\n    ctx.fillRect(300, 400, 100, 100);\n}\n\n// Game state\nconst gameState = {\n    player: {\n        x: 300,\n        y: 400,\n        w"
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 1,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n--- !u!1 &202\nGameObject:\n  m_Name: Main Camera\n--- !u!4 &203\nTransform:\n  m_GameObject: {fileID: 202}\n  m_LocalPosition: {x: 0, y: 1, z: 0}\n  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}\n  m_LocalScale: {x: 1, y: 1, z: 1}\n--- !u!81 &204\nCamera:\n  m_GameObject: {fileID: 202}\n  m_ClearFlags: 1\n  m_BackGroundColor: {r: 0.19607843, g: 0.28235295, b: "
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 2,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n--- !u!1 &202\nGameObject:\n  m_Name: Main Camera\n--- !u!4 &203\nTransform:\n  m_GameObject: {fileID: 202}\n  m_LocalPosition: {x: 0, y: 1, z: 0}\n  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}\n  m_LocalScale: {x: 1, y: 1, z: 1}\n--- !u!81 &204\nCamera:\n  m_GameObject: {fileID: 202}\n  m_ClearFlags: 1\n  m_BackGroundColor: {r: 0.19607843, g: 0.28235295, b: "
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 3,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &1\nGameObject:\n  m_Name: GroundPlane\n  m_TagString: Untagged\n  m_Layer: 0\n  m_Component:\n    - component: {fileID: 4}\n  m_Children: []\n  m_Component:\n    - component: {fileID: 108}\n--- !u!4 &4\nTransform:\n  m_GameObject: {fileID: 1}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n  m_Children: []\n  m_Father: {fileID: 0}\n--- !u!108 &108\nMeshFilter:\n  m_GameObject: {fileID: 1}\n  m_Mesh: {fileID: 0}\n--- !u!1 &2\nGameObject:\n  m_Name: Main Camera"
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-01_arcade_dodger",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0, dark=0.9979, contrast=1)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0, dark=0.9979, contrast=1)"
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Arcade Dodger Game</title>\n    <style>\n        body {\n            margin: 0;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            background-color: #000;\n        }\n        canvas {\n            border: 1px solid #fff;\n        }\n        .hud {\n            position: absolute;\n            top: 10px;\n            left: 10px;\n            color: #ff"
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-01_arcade_dodger",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0, dark=0.9982, contrast=0.0722)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=2, bins=1, contrast=0.0722)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0, dark=0.9982, contrast=0.0722)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=2, bins=1, contrast=0.0722)"
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Arcade Dodger Game</title>\n    <style>\n        body {\n            margin: 0;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            background-color: #000;\n        }\n        canvas {\n            border: 1px solid #fff;\n        }\n        .hud {\n            position: absolute;\n            top: 10px;\n            left: 10px;\n            color: #ff"
+    },
+    {
+      "model": "qwen2.5-coder:14b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-01_arcade_dodger",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0, dark=0.9982, contrast=0.0722)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=2, bins=1, contrast=0.0722)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0, dark=0.9982, contrast=0.0722)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=2, bins=1, contrast=0.0722)"
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Arcade Dodger Game</title>\n    <style>\n        body {\n            margin: 0;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            height: 100vh;\n            background-color: #000;\n        }\n        canvas {\n            border: 1px solid #fff;\n        }\n        .hud {\n            position: absolute;\n            top: 10px;\n            left: 10px;\n            color: #ff"
+    }
+  ]
+}

@@ -6,8 +6,8 @@
  *   - FIX-WEB-HUD-01:    Clamps offscreen clipped inline-positioned HUD elements back inside 1280x720 viewport
  *   - FIX-WEB-SCROLL-01: Adds overflow: hidden scroll lock when inline HTML lacks scroll locking
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 
 const TRACKER_SCRIPT_RX =
   /<script\b[^>]*src=["'][^"']*(?:google-analytics|googletagmanager|mixpanel|segment\.io|facebook\.net|doubleclick|amplitude\.com)[^"']*["'][^>]*>\s*<\/script>\s*/gi;
@@ -145,9 +145,41 @@ export function runWebAutoFix(projectDir, opts = {}) {
     });
   }
 
+  // 5. FIX-WEB-RAF-01: Repair hallucinated canvas.requestAnimationFrame(...) -> requestAnimationFrame(...)
+  const fixBadRaf = (src, relFile) => {
+    let next = src;
+    next = next.replace(/\b([A-Za-z_$][A-Za-z0-9_$]*)\.requestAnimationFrame\s*\(/g, (full, recv) => {
+      if (['window', 'globalThis', 'self'].includes(recv)) return full;
+      fixes.push({
+        code: 'FIX-WEB-RAF-01',
+        file: relFile,
+        detail: `Repaired hallucinated '${recv}.requestAnimationFrame(' -> 'requestAnimationFrame('`,
+      });
+      return 'requestAnimationFrame(';
+    });
+    return next;
+  };
+
+  html = fixBadRaf(html, 'index.html');
   if (apply && html !== original) {
     writeFileSync(indexPath, html, 'utf8');
   }
+
+  // Also scan local .js files for hallucinated <nonWindow>.requestAnimationFrame()
+  const walkJs = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (['node_modules', '.git', '.wishsmith-cache', 'dist'].includes(e.name)) continue;
+      const full = join(dir, e.name);
+      if (e.isDirectory()) walkJs(full);
+      else if (e.name.endsWith('.js') || e.name.endsWith('.mjs')) {
+        const jsOrig = readFileSync(full, 'utf8');
+        const rel = relative(absDir, full).replace(/\\/g, '/');
+        const jsNext = fixBadRaf(jsOrig, rel);
+        if (apply && jsNext !== jsOrig) writeFileSync(full, jsNext, 'utf8');
+      }
+    }
+  };
+  walkJs(absDir);
 
   return {
     ok: true,

@@ -1,0 +1,9 @@
+{
+  "id": "MM-060_removed_move_and_slide_with_snap",
+  "title": "LLM-harvested bug: AI calls removed Godot 3 move_and_slide_with_snap() in Godot 4 CharacterBody3D (FC-GD-01)",
+  "kind": "project",
+  "expectedCode": "FC-GD-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA live run (ollama/qwen2.5-coder:14b on MM-008)"
+}

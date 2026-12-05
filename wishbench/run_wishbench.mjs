@@ -114,7 +114,8 @@ export function generateLeaderboardHtml(resultsDir = RESULTS_DIR, outFile = join
         const p3 = ab ? `${(ab.with_wishsmith_pass_at_3 * 100).toFixed(1)}%` : `${((data.track_a?.metrics?.pass_at_3 ?? 0) * 100).toFixed(1)}%`;
         const liftNum = ab ? ab.absolute_lift * 100 : ((data.track_a?.metrics?.pass_at_3 ?? 0) - (data.track_a?.metrics?.pass_at_1 ?? 0)) * 100;
         const lift = `${liftNum >= 0 ? '+' : ''}${liftNum.toFixed(1)}%`;
-        const mistakesHref = data.evidence_links?.mistakes_log ? ` &middot; <a href="../../${escapeHtml(data.evidence_links.mistakes_log)}">mistakes</a>` : '';
+        const mistakesFile = data.evidence_links?.mistakes_log ? String(data.evidence_links.mistakes_log).split('/').pop() : null;
+        const mistakesHref = mistakesFile ? ` &middot; <a href="../results/${escapeHtml(mistakesFile)}">mistakes</a>` : '';
         return `
         <tr>
           <td><strong>${escapeHtml(data.model_id)}</strong>${data.hardware ? `<div class="meta">${escapeHtml(data.hardware)}${data.avg_tokens_per_sec ? ` &middot; ${data.avg_tokens_per_sec} tok/s` : ''}</div>` : ''}</td>
