@@ -2,7 +2,7 @@
   "schema": "wishsmith.llm_mistakes/1",
   "suite_version": "wishbench-v2-21tasks",
   "model_id": "ollama/devstral:24b",
-  "timestamp": "2026-12-05T23:35:15.066Z",
+  "timestamp": "2026-12-06T07:34:38.111Z",
   "total_failed_turns": 17,
   "mistakes": [
     {
@@ -292,7 +292,7 @@
           "detail": "HUD element 'hud' clipped outside 1280x720 viewport (rect=[0,0,1320,50])"
         }
       ],
-      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Side-Scrolling Platform Jumper</title>\n    <style>\n        body { margin: 0; overflow: hidden; }\n        canvas { display: block; }\n        #hud { position: absolute; top: 0; left: 0; width: 100%; height: 50px; background: rgba(0, 0, 0, 0.5); color: white; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; max-width: 1280px; margin: 0 auto; }\n    </style>\n</head>\n<body>\n    <canvas id=\"gam"
+      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Side-Scrolling Platform Jumper</title>\n    <style>\n        body { margin: 0; overflow: hidden; }\n        canvas { display: block; }\n        #hud { position: absolute; top: 0; left: 0; width: 100%; max-width: 1280px; height: 50px; background: rgba(0, 0, 0, 0.5); color: white; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }\n    </style>\n</head>\n<body>\n    <canvas id=\"game\" width=\"960\" h"
     },
     {
       "model": "devstral:24b",
@@ -308,66 +308,66 @@
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-GD-01",
-          "file": "scripts/player.gd:4",
-          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-GD-01",
-          "file": "scripts/player.gd:20",
-          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:14",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:21",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:31",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:40",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         }
       ],
       "introduced_regressions": [
         {
-          "code": "FC-GD-01",
-          "file": "scripts/player.gd:4",
-          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-GD-01",
-          "file": "scripts/player.gd:20",
-          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:14",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:21",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:31",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:40",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         }
       ],
       "raw_excerpt": "FILE: project.godot\n```\n[general]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=1 format=3]\n\n[node]\nid = Main\ntype = Node3D\nname = Main\n\n[node]\nid = Camera3D\nparent = Main\ntype = Camera3D\nposition = Vector3(0, 4, 9)\n\n[node]\nid = Floor\nparent = Main\ntype = StaticBody3D\nname = Floor\nposition = Vector3(0, -0.25, 0)\n\n[node]\nid = MeshInstance3D\nparent = Floor\ntype = MeshInstance3D\n\n[resource]\ntype = BoxMesh\nsize = Vector3(24, 0.5, 24)\nmetadata/ground_surface = true\n\n[node]\nid = CollisionShape3D\nparent = Floor\ntype = Coll"
@@ -379,21 +379,30 @@
       "engine": "godot4",
       "turn": 2,
       "written_files": [
-        "project.godot",
         "scenes/main.tscn",
         "scripts/player.gd"
       ],
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' sinks below support (bottom_y=-0.75, support_y=0.00; suggest position.y=0.50)"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
           "code": "FC-RT-ERR",
           "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "detail": "ERROR: res://scenes/main.tscn:13 - Parse Error: Unknown tag 'resource' in file."
         },
         {
           "code": "FC-RT-ERR",
@@ -404,23 +413,28 @@
           "code": "FC-RT-ERR",
           "file": "godot-stderr",
           "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
-        },
-        {
-          "code": "FC-RT-LOAD",
-          "file": "runtime",
-          "detail": "failed to load PackedScene: res://scenes/main.tscn"
         }
       ],
       "introduced_regressions": [
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' sinks below support (bottom_y=-0.75, support_y=0.00; suggest position.y=0.50)"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
           "code": "FC-RT-ERR",
           "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "detail": "ERROR: res://scenes/main.tscn:13 - Parse Error: Unknown tag 'resource' in file."
         },
         {
           "code": "FC-RT-ERR",
@@ -431,14 +445,9 @@
           "code": "FC-RT-ERR",
           "file": "godot-stderr",
           "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
-        },
-        {
-          "code": "FC-RT-LOAD",
-          "file": "runtime",
-          "detail": "failed to load PackedScene: res://scenes/main.tscn"
         }
       ],
-      "raw_excerpt": "FILE: project.godot\n```\n[general]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=1 format=3]\n\n[node]\nid = Main\ntype = Node3D\nname = Main\n\n[node]\nid = Camera3D\nparent = Main\ntype = Camera3D\nposition = Vector3(0, 4, 9)\n\n[node]\nid = Floor\nparent = Main\ntype = StaticBody3D\nname = Floor\nposition = Vector3(0, -0.25, 0)\n\n[node]\nid = MeshInstance3D\nparent = Floor\ntype = MeshInstance3D\n\n[resource]\ntype = BoxMesh\nsize = Vector3(24, 0.5, 24)\nmetadata/ground_surface = true\n\n[node]\nid = CollisionShape3D\nparent = Floor\ntype = Coll"
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=1 format=3]\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 4, 9)\n\n[node name=\"Floor\" type=\"StaticBody3D\" parent=\".\"]\nposition = Vector3(0, -0.25, 0)\n\n[node name=\"MeshInstance3D\" type=\"MeshInstance3D\" parent=\"Floor\"]\n\n[resource type=\"BoxMesh\" name=\"BoxMesh\"]\nsize = Vector3(24, 0.5, 24)\nmetadata/ground_surface = true\n\n[node name=\"CollisionShape3D\" type=\"CollisionShape3D\" parent=\"Floor\"]\n\n[resource type=\"BoxShape3D\" name=\"BoxShape3D\"]\nsize = Vector3(24, 0.5, 24)\n\n[node name=\"Crate\" type=\"Me"
     },
     {
       "model": "devstral:24b",
@@ -447,21 +456,24 @@
       "engine": "godot4",
       "turn": 3,
       "written_files": [
-        "project.godot",
-        "scenes/main.tscn",
-        "scripts/player.gd"
+        "scenes/main.tscn"
       ],
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
           "code": "FC-RT-ERR",
           "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "detail": "ERROR: res://scenes/main.tscn:14 - Parse Error: Unknown tag 'resource' in file."
         },
         {
           "code": "FC-RT-ERR",
@@ -481,14 +493,19 @@
       ],
       "introduced_regressions": [
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
           "code": "FC-RT-ERR",
           "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "detail": "ERROR: res://scenes/main.tscn:14 - Parse Error: Unknown tag 'resource' in file."
         },
         {
           "code": "FC-RT-ERR",
@@ -506,7 +523,7 @@
           "detail": "failed to load PackedScene: res://scenes/main.tscn"
         }
       ],
-      "raw_excerpt": "FILE: project.godot\n```\n[general]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=1 format=3]\n\n[node]\nid = Main\ntype = Node3D\nname = Main\n\n[node]\nid = Camera3D\nparent = Main\ntype = Camera3D\nposition = Vector3(0, 4, 9)\n\n[node]\nid = Floor\nparent = Main\ntype = StaticBody3D\nname = Floor\nposition = Vector3(0, -0.25, 0)\n\n[node]\nid = MeshInstance3D\nparent = Floor\ntype = MeshInstance3D\n\n[resource]\ntype = BoxMesh\nsize = Vector3(24, 0.5, 24)\nmetadata/ground_surface = true\n\n[node]\nid = CollisionShape3D\nparent = Floor\ntype = Coll"
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=1 format=3]\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 4, 9)\n\n[node name=\"Floor\" type=\"StaticBody3D\" parent=\".\"]\nposition = Vector3(0, -0.25, 0)\n\n[node name=\"MeshInstance3D\" type=\"MeshInstance3D\" parent=\"Floor\"]\nposition = Vector3(0, 0.75, 0)\n\n[resource type=\"BoxMesh\" name=\"BoxMesh\"]\nsize = Vector3(24, 0.5, 24)\nmetadata/ground_surface = true\n\n[node name=\"CollisionShape3D\" type=\"CollisionShape3D\" parent=\"Floor\"]\nshape = BoxShape3D\n\n[resource type=\"BoxShape3D\" name=\"BoxShape3D\"]\nsize ="
     },
     {
       "model": "devstral:24b",
@@ -522,66 +539,66 @@
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-GD-01",
-          "file": "scripts/player.gd:3",
-          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-GD-01",
-          "file": "scripts/player.gd:10",
-          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:14",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:22",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:32",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:42",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         }
       ],
       "introduced_regressions": [
         {
-          "code": "FC-GD-01",
-          "file": "scripts/player.gd:3",
-          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-GD-01",
-          "file": "scripts/player.gd:10",
-          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:14",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:22",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:32",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:42",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
         }
       ],
       "raw_excerpt": "FILE: project.godot\n```\n[general]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[node]\nid = Root\ntype = Node3D\nname = Main\n\n[node]\nid = Camera3D\ntype = Camera3D\nparent = Root\nposition = Vector3(0, 3, 8)\n\n[node]\nid = Ground\ntype = StaticBody3D\nparent = Root\nname = Ground\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[node]\nid = MeshInstance3D\ntype = MeshInstance3D\nparent = Ground\n\n[resource]\ntype = BoxMesh\nsize = Vector3(20, 0.5, 20)\n[/resource]\n\n[node]\nid = CollisionShape3D\ntype = CollisionShape3"
@@ -593,66 +610,75 @@
       "engine": "godot4",
       "turn": 2,
       "written_files": [
-        "project.godot",
         "scenes/main.tscn",
         "scripts/player.gd"
       ],
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' sinks below support (bottom_y=-0.75, support_y=0.00; suggest position.y=0.50)"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
-          "code": "FC-RT-LOAD",
-          "file": "runtime",
-          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "Area3D 'CoinTrigger' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         }
       ],
       "introduced_regressions": [
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' sinks below support (bottom_y=-0.75, support_y=0.00; suggest position.y=0.50)"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
-          "code": "FC-RT-LOAD",
-          "file": "runtime",
-          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "Area3D 'CoinTrigger' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         }
       ],
-      "raw_excerpt": "FILE: project.godot\n```\n[general]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[node]\nid = Root\ntype = Node3D\nname = Main\n\n[node]\nid = Camera3D\ntype = Camera3D\nparent = Root\nposition = Vector3(0, 3, 8)\n\n[node]\nid = Ground\ntype = StaticBody3D\nparent = Root\nname = Ground\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[node]\nid = MeshInstance3D\ntype = MeshInstance3D\nparent = Ground\n\n[resource]\ntype = BoxMesh\nsize = Vector3(20, 0.5, 20)\n[/resource]\n\n[node]\nid = CollisionShape3D\ntype = CollisionShape3"
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 3, 8)\n[/node]\n\n[node name=\"Ground\" type=\"StaticBody3D\" parent=\".\"]\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[node name=\"MeshInstance3D\" type=\"MeshInstance3D\" parent=\"Ground\"]\n\n[resource type=\"BoxMesh\" size=\"Vector3(20, 0.5, 20)\" metadata/ground_surface=\"true\"]\n[/resource]\n\n[node name=\"CollisionShape3D\" type=\"CollisionShape3D\" parent=\"Ground\"]\n\n[resource type=\"BoxShape3D\" size=\"Vector3(20, 0.5, 20)\"]\n[/resource]\n\n[/nod"
     },
     {
       "model": "devstral:24b",
@@ -661,66 +687,74 @@
       "engine": "godot4",
       "turn": 3,
       "written_files": [
-        "project.godot",
-        "scenes/main.tscn",
-        "scripts/player.gd"
+        "scenes/main.tscn"
       ],
       "parse_failed": false,
       "remaining_errors": [
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' floats above support (bottom_y=2.00, support_y=0.00; suggest position.y=0.50)"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
-          "code": "FC-RT-LOAD",
-          "file": "runtime",
-          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "Area3D 'CoinTrigger' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         }
       ],
       "introduced_regressions": [
         {
-          "code": "FC-CAM-01",
-          "file": "scenes/",
-          "detail": "project contains no Camera3D in any scene or script"
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' floats above support (bottom_y=2.00, support_y=0.00; suggest position.y=0.50)"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Parse Error: Parse error. [Resource file res://scenes/main.tscn:4]"
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CharacterBody3D 'Player' has no child CollisionShape3D"
         },
         {
-          "code": "FC-RT-ERR",
-          "file": "godot-stderr",
-          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         },
         {
-          "code": "FC-RT-LOAD",
-          "file": "runtime",
-          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "Area3D 'CoinTrigger' has no child CollisionShape3D"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
         }
       ],
-      "raw_excerpt": "FILE: project.godot\n```\n[general]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[node]\nid = Root\ntype = Node3D\nname = Main\n\n[node]\nid = Camera3D\ntype = Camera3D\nparent = Root\nposition = Vector3(0, 3, 8)\n\n[node]\nid = Ground\ntype = StaticBody3D\nparent = Root\nname = Ground\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[node]\nid = MeshInstance3D\ntype = MeshInstance3D\nparent = Ground\n\n[resource]\ntype = BoxMesh\nsize = Vector3(20, 0.5, 20)\n[/resource]\n\n[node]\nid = CollisionShape3D\ntype = CollisionShape3"
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[sub_resource type=\"BoxShape3D\" id=\"BoxShape3D_wsfix_1\"]\nsize = Vector3(1, 1, 1)\n\n[sub_resource type=\"BoxShape3D\" id=\"BoxShape3D_wsfix_2\"]\nsize = Vector3(1, 1, 1)\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 3, 8)\n[/node]\n\n[node name=\"Ground\" type=\"StaticBody3D\" parent=\".\"]\ncollision_layer = 1\nposition = Vector3(0, 1.75, 0)\n\n[node name=\"MeshInstance3D\" type=\"MeshInstance3D\" parent=\"Ground\"]\nposition = Vector3(0, 0.75, 0)\n\n[resource type=\"BoxMesh\" size=\"Vector3(20, 0.5, 20)"
     }
   ]
 }

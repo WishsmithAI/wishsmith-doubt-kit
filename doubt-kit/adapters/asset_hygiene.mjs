@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { inspectGlbFile } from '../float-check/checks/pantry_check.mjs';
 
 const SKIP_DIRS = new Set(['.git', '.godot', '.wishsmith-cache', 'node_modules', 'Library', 'Temp', 'Obj', 'Logs', 'dist', 'build', 'build-web']);
 const PNG_SIG = '89504e470d0a1a0a';
@@ -31,6 +32,7 @@ export function runAssetHygieneChecks(projectDir, opts = {}) {
   const findings = [];
   let pngsChecked = 0;
   let wavsChecked = 0;
+  let glbsChecked = 0;
   let lfsPointersSkipped = 0;
 
   for (const full of walkAssets(absDir)) {
@@ -111,12 +113,37 @@ export function runAssetHygieneChecks(projectDir, opts = {}) {
           autoFixable: false,
         });
       }
+      continue;
+    }
+
+    if (lower.endsWith('.glb') && opts.engine === 'godot4') {
+      glbsChecked++;
+      let buf;
+      try {
+        buf = readFileSync(full);
+      } catch {
+        continue;
+      }
+      if (isGitLfsPointer(buf)) {
+        lfsPointersSkipped++;
+        continue;
+      }
+      const info = inspectGlbFile(full);
+      if (info.ok && info.godotWebpCompatIssues?.length > 0) {
+        findings.push({
+          severity: 'error',
+          code: 'FC-GLB-WEBP-01',
+          file: rel,
+          detail: `GLB has Godot 4.4 GLTFDocument EXT_texture_webp incompatibility (${info.godotWebpCompatIssues.join(', ')}); auto-fixable via FIX-GLB-01`,
+          autoFixable: true,
+        });
+      }
     }
   }
 
   return {
     ok: findings.every((f) => f.severity !== 'error'),
     findings,
-    stats: { pngsChecked, wavsChecked, lfsPointersSkipped, maxTexDim },
+    stats: { pngsChecked, wavsChecked, glbsChecked, lfsPointersSkipped, maxTexDim },
   };
 }

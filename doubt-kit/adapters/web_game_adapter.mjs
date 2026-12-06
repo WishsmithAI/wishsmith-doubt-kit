@@ -140,7 +140,8 @@ export function runWebStaticChecks(projectDir) {
     }
     const cleanRef = ref.split('?')[0].split('#')[0].replace(/^\//, '');
     if (!existsSync(join(dirname(entry.entryPath), cleanRef)) && !existsSync(join(absDir, cleanRef))) {
-      add('error', 'FC-RES-01', entry.entryRel, `missing local web resource '${ref}'`);
+      const isOptionalPwaMeta = /(?:^|\/)(?:favicon\.(?:ico|png|svg)|manifest\.json|site\.webmanifest|apple-touch-icon[^/]*\.png)$/i.test(cleanRef);
+      add(isOptionalPwaMeta ? 'warn' : 'error', 'FC-RES-01', entry.entryRel, `missing local web resource '${ref}'`);
     }
   }
 
@@ -375,7 +376,7 @@ export async function runWebRuntimeCheckAsync(projectDir, opts = {}) {
         if (text && !/favicon\.ico/i.test(text)) runtimeErrors.push(`console.error: ${text}`);
       } else if (data.method === 'Network.responseReceived') {
         const resp = data.params?.response;
-        if (resp && resp.status >= 400 && !/favicon\.ico/i.test(resp.url || '')) {
+        if (resp && resp.status >= 400 && !/(?:favicon\.ico|manifest\.json|site\.webmanifest)/i.test(resp.url || '')) {
           failedAssets.push(`${resp.status} ${resp.url}`);
         }
       }

@@ -240,6 +240,114 @@ const TRACK_B_TASKS = [
   },
 ];
 
+// WishBench-QA v3 Held-Out Generalization Suite (12 brand-new unseen multi-engine tasks: 4 Godot 4 + 4 HTML5 + 4 Unity)
+const V3_HELDOUT_TASKS = [
+  {
+    id: 'V3-GD-01_godot4_stepped_pillars',
+    engine: 'godot4',
+    tier: 'full',
+    defaultFile: null,
+    prompt: [
+      'Create a runnable Godot 4.4 3D stepped-pillar jumping arena (`project.godot`, `scenes/main.tscn`, `scripts/jumper.gd`):',
+      '- `project.godot` with `config_version=5` and `run/main_scene="res://scenes/main.tscn"`.',
+      '- `scenes/main.tscn` (`format=3`) with `Main` (`Node3D`), `DirectionalLight3D`, `Camera3D` at `(0, 5, 11)`, solid `Floor` (`StaticBody3D` at `(0, -0.25, 0)` with `BoxMesh` & `BoxShape3D` `Vector3(24, 0.5, 24)`, `metadata/ground_surface = true`), two grounded stone pillars (`BoxMesh`/`BoxShape3D` `Vector3(2, 1.0, 2)` at `(-3, 0.5, 0)` and `(3, 0.5, 0)`), and `CharacterBody3D` `Player` at `(0, 1.0, 3)` with `CapsuleShape3D`.',
+      '- `scripts/jumper.gd`: valid Godot 4 `extends CharacterBody3D` (no duplicate `var velocity`, WASD/Arrows + Space jump, 0-arg `move_and_slide()`).',
+    ].join('\n'),
+  },
+  {
+    id: 'V3-GD-02_godot4_checkpoint_gate',
+    engine: 'godot4',
+    tier: 'full',
+    defaultFile: null,
+    prompt: [
+      'Create a runnable Godot 4.4 3D checkpoint archway scene (`project.godot`, `scenes/main.tscn`, `scripts/runner.gd`, `scripts/gate.gd`):',
+      '- `Main` (`Node3D`), `Camera3D` at `(0, 4, 10)`, grounded `Floor` (`StaticBody3D` `24x0.5x24` flush at `y=0`, `collision_layer = 1`, `metadata/ground_surface = true`).',
+      '- `CharacterBody3D` `Runner` (`collision_layer = 2`, `collision_mask = 1`, at `(0, 1.0, 4)`) with `CapsuleShape3D` and `scripts/runner.gd` (WASD/Arrows, `move_and_slide()`).',
+      '- `Area3D` `CheckpointGate` (`collision_layer = 4`, `collision_mask = 2`, at `(0, 1.0, -2)`) with `BoxShape3D` and `scripts/gate.gd` connecting `body_entered`.',
+    ].join('\n'),
+  },
+  {
+    id: 'V3-GD-03_godot4_crate_courtyard',
+    engine: 'godot4',
+    tier: 'full',
+    defaultFile: null,
+    prompt: [
+      'Create a runnable Godot 4.4 3D cozy courtyard (`project.godot`, `scenes/main.tscn`, `scripts/walker.gd`):',
+      '- Solid `Ground` (`StaticBody3D` at `(0, -0.25, 0)`, `BoxMesh` & `BoxShape3D` `Vector3(20, 0.5, 20)`, `metadata/ground_surface = true`).',
+      '- Grounded `Bench` (`MeshInstance3D` `BoxMesh` `Vector3(2, 0.8, 0.8)` at `(-3, 0.4, -2)`) and `LanternPost` (`CylinderMesh` height `2.0` at `(3, 1.0, -2)`).',
+      '- `Camera3D` at `(0, 4.5, 9)` and `CharacterBody3D` `Hero` at `(0, 1.0, 2)` with `CapsuleShape3D` and Godot 4 movement script `scripts/walker.gd`.',
+    ].join('\n'),
+  },
+  {
+    id: 'V3-GD-04_godot4_layered_arena',
+    engine: 'godot4',
+    tier: 'full',
+    defaultFile: null,
+    prompt: [
+      'Create a runnable Godot 4.4 3D collectible gem arena (`project.godot`, `scenes/main.tscn`, `scripts/hero.gd`, `scripts/gem.gd`):',
+      '- `Floor` (`StaticBody3D`, `collision_layer = 1`, top at `y=0`, `22x0.5x22`, `metadata/ground_surface = true`), `DirectionalLight3D`, `Camera3D` at `(0, 5, 10)`.',
+      '- `CharacterBody3D` `Hero` (`collision_layer = 2`, `collision_mask = 1`, at `(0, 1.0, 3)`) + `scripts/hero.gd`.',
+      '- Two `Area3D` gems (`collision_layer = 4`, `collision_mask = 2`, at `(-2.5, 0.8, 0)` and `(2.5, 0.8, 0)`) with `SphereShape3D` + `scripts/gem.gd`.',
+    ].join('\n'),
+  },
+  {
+    id: 'V3-WEB-01_space_meteor_blaster',
+    engine: 'web_game',
+    tier: 'full',
+    defaultFile: 'index.html',
+    prompt: 'Create a single-file playable HTML5 Canvas 2D space meteor blaster (`index.html`, `<canvas width="960" height="540">`) with a colorful nebula gradient sky, player starfighter moved by ArrowLeft/ArrowRight/A/D and Space laser shots, drifting meteors, smooth `requestAnimationFrame` loop, and clean in-viewport `data-hud="true"` Score HUD. Zero external URLs or console errors.',
+  },
+  {
+    id: 'V3-WEB-02_river_frog_crosser',
+    engine: 'web_game',
+    tier: 'full',
+    defaultFile: 'index.html',
+    prompt: 'Create a single-file playable HTML5 Canvas 2D frog river-crossing arcade game (`index.html`, `<canvas width="960" height="540">`) with lush grassy banks, blue flowing river, moving wooden logs, green frog controlled by WASD/Arrows, `requestAnimationFrame` loop, and clean in-viewport `data-hud="true"` HUD. Zero external URLs or console errors.',
+  },
+  {
+    id: 'V3-WEB-03_neon_pong_duel',
+    engine: 'web_game',
+    tier: 'full',
+    defaultFile: 'index.html',
+    prompt: 'Create a single-file playable HTML5 Canvas 2D retro paddle duel (`index.html`, `<canvas width="960" height="540">`) with a rich slate-teal court, glowing player paddle controlled by ArrowUp/ArrowDown/W/S, AI rival paddle, animated bouncing ball, `requestAnimationFrame` loop, and clean `data-hud="true"` Scoreboard HUD. Zero external URLs or console errors.',
+  },
+  {
+    id: 'V3-WEB-04_firefly_lantern_garden',
+    engine: 'web_game',
+    tier: 'full',
+    defaultFile: 'index.html',
+    prompt: 'Create a kid-safe single-file HTML5 Canvas 2D firefly catching game (`index.html`, `<meta name="wishsmith-kid-safe" content="true">`, `<canvas width="960" height="540">`) with a twilight teal garden background, glowing drifting fireflies, net-wielding hero moved by WASD/Arrows, `requestAnimationFrame` loop, and clean `data-hud="true"` HUD. Zero external URLs/tracking.',
+  },
+  {
+    id: 'V3-UNI-01_unity_patrol_guard',
+    engine: 'unity_static',
+    tier: 'fast',
+    defaultFile: null,
+    prompt: 'Create a clean Unity 3D patrol scene (`ProjectSettings/ProjectVersion.txt`, `Assets/Scenes/Main.unity`, `Assets/Scripts/PatrolGuard.cs`, `Assets/Scripts/PatrolGuard.cs.meta`) with a valid Main Camera (!u!1/!u!4/!u!20 at y=3, z=-9), grounded BoxCollider floor, dynamic Rigidbody guard with convex MeshCollider (`m_Convex: 1`), MonoBehaviour referencing the script GUID, and modern `SceneManager.LoadScene`.',
+  },
+  {
+    id: 'V3-UNI-02_unity_coin_collector',
+    engine: 'unity_static',
+    tier: 'fast',
+    defaultFile: null,
+    prompt: 'Create a clean Unity 3D coin collector scene (`ProjectSettings/ProjectVersion.txt`, `Assets/Scenes/Main.unity`, `Assets/Scripts/CoinMagnet.cs`, `Assets/Scripts/CoinMagnet.cs.meta`) with Main Camera (!u!20), grounded BoxCollider floor, positive non-zero `m_LocalScale`, dynamic Rigidbody player with BoxCollider, linked script GUID, and zero deprecated Unity APIs.',
+  },
+  {
+    id: 'V3-UNI-03_unity_boat_harbor',
+    engine: 'unity_static',
+    tier: 'fast',
+    defaultFile: null,
+    prompt: 'Create a clean Unity 3D harbor scene (`ProjectSettings/ProjectVersion.txt`, `Assets/Scenes/Main.unity`, `Assets/Scripts/BoatHelm.cs`, `Assets/Scripts/BoatHelm.cs.meta`) with valid Main Camera (!u!1/!u!4/!u!20 at y=4, z=-10), grounded pier BoxCollider, dynamic Rigidbody boat with convex MeshCollider, valid GUID reference, and modern C# Input/SceneManagement.',
+  },
+  {
+    id: 'V3-UNI-04_unity_crate_pusher',
+    engine: 'unity_static',
+    tier: 'fast',
+    defaultFile: null,
+    prompt: 'Create a clean Unity 3D puzzle room (`ProjectSettings/ProjectVersion.txt`, `Assets/Scenes/Main.unity`, `Assets/Scripts/CratePusher.cs`, `Assets/Scripts/CratePusher.cs.meta`) with Main Camera (!u!20), grounded BoxCollider floor, dynamic Rigidbody crate with BoxCollider, linked script GUID, and modern `UnityEngine.SceneManagement` reset.',
+  },
+];
+
 function round4(n) {
   return Number(Number(n).toFixed(4));
 }
@@ -677,10 +785,15 @@ export async function runLlmBenchmark(opts = {}) {
     totalLlmSec += sec;
   };
 
-  console.log(`\n=== WishBench-QA v2 Real LLM Eval: ${displayModel} (provider=${provider}, concurrency=${concurrency}, noThink=${noThink}, ablationHeal=${ablationHeal}, tasks=${TRACK_A_TASKS.length + TRACK_B_TASKS.length}) ===`);
+  const suiteMode = opts.suite || 'v2';
+  const activeTrackA = suiteMode === 'v3-heldout' ? [] : TRACK_A_TASKS;
+  const activeTrackB = suiteMode === 'v3-heldout' ? V3_HELDOUT_TASKS : TRACK_B_TASKS;
+  const suiteVersionStr = suiteMode === 'v3-heldout' ? 'wishbench-v3-heldout-12tasks' : 'wishbench-v2-21tasks';
 
-  // --- TRACK A: 15 Real Multi-Engine Repair Tasks ---
-  const trackAResults = await runPool(TRACK_A_TASKS, async (task) => {
+  console.log(`\n=== WishBench-QA (${suiteVersionStr}) Real LLM Eval: ${displayModel} (provider=${provider}, concurrency=${concurrency}, noThink=${noThink}, ablationHeal=${ablationHeal}, tasks=${activeTrackA.length + activeTrackB.length}) ===`);
+
+  // --- TRACK A: Real Multi-Engine Repair Tasks ---
+  const trackAResults = await runPool(activeTrackA, async (task) => {
     const srcCaseDir = join(MUSEUM_FAILURES, task.id);
     if (!existsSync(srcCaseDir)) return null;
     const workDir = mkdtempSync(join(tmpdir(), `ws-llm-a-${task.id}-`));
@@ -755,8 +868,8 @@ export async function runLlmBenchmark(opts = {}) {
     }
   });
 
-  // --- TRACK B: 6 From-Scratch Playable Game Creation Tasks (HTML5 + Godot 4 + Unity!) ---
-  const trackBResults = await runPool(TRACK_B_TASKS, async (task) => {
+  // --- TRACK B: From-Scratch Playable Game Creation Tasks (HTML5 + Godot 4 + Unity!) ---
+  const trackBResults = await runPool(activeTrackB, async (task) => {
     const workDir = mkdtempSync(join(tmpdir(), `ws-llm-b-${task.id}-`));
     try {
       const r = await evaluateTaskLoop({
@@ -853,7 +966,7 @@ export async function runLlmBenchmark(opts = {}) {
 
   const manifest = {
     schema: 'wishsmith.bench_manifest/1',
-    suite_version: 'wishbench-v2-21tasks',
+    suite_version: suiteVersionStr,
     model_id: displayModel,
     agent_harness: harness,
     hardware: opts.hardware || 'unknown',
@@ -968,6 +1081,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     concurrency: getArg('--concurrency') ? Number(getArg('--concurrency')) : undefined,
     noThink: args.includes('--no-think'),
     ablationHeal: !args.includes('--no-heal'),
+    suite: getArg('--suite') || 'v2',
     outDir: getArg('--out-dir') || undefined,
     commitSha: getArg('--commit') || undefined,
   })

@@ -1,51 +1,57 @@
-# Wishsmith AI — Multi-Engine Doubt Kit, Self-Healing QA & Dual-Target Game Pipeline (`v0.7.0`)
+# Wishsmith AI — Multi-Engine Doubt Kit, Self-Healing QA & Dual-Target Game Pipeline (`v0.8.0`)
 
-**Wishsmith AI** (`wishsmithai.ai` · `WishsmithAI/wishsmith-doubt-kit` · [Live Showcase & 13-Model Frontier Leaderboard](https://wishsmithai.github.io/wishsmith-doubt-kit/)) is a 100% offline, zero-fee, zero-login, zero-npm-dependency open-source **Multi-Engine Game QA & Auto-Repair Suite**, **10-tool stdio MCP server**, **one-command `wishsmith init-agent` repo bootstrapper**, **176-check Mistake Museum**, **Offline HTML Diagnostic Studio**, **125-Seed Multi-Engine OSS Hunter**, and **Dual-Target Recipe Compiler** (`Godot 4.4.1 3D` + instant zero-install offline `HTML5 Canvas`).
+**Wishsmith AI** (`wishsmithai.ai` · `WishsmithAI/wishsmith-doubt-kit` · [Live Showcase & 19-Model GPU Leaderboard](https://wishsmithai.github.io/wishsmith-doubt-kit/)) is a 100% offline, zero-fee, zero-login, zero-npm-dependency open-source **Multi-Engine Game QA & Auto-Repair Suite**, **10-tool stdio MCP server**, **one-command `wishsmith init-agent` repo bootstrapper**, **188-check Mistake Museum**, **Offline HTML Diagnostic Studio**, **212-Seed Multi-Engine OSS Hunter**, and **Dual-Target Recipe Compiler** (`Godot 4.4.1 3D` + instant zero-install offline `HTML5 Canvas`).
 
 External coding agents (**Claude Code**, **Codex**, **Cursor**, **Grok Bot**, **Antigravity**) and human indie creators can drop Wishsmith into ANY game repo with `wishsmith init-agent <repo>` and run one command — `wishsmith heal <project-dir>` or `wishsmith check <project-dir>` — against **ANY** supported game project:
-- **Godot 4.x** (static XZ grounding, Godot 4.4 `uid://` & Godot 4.5+ version-aware `format=4`, deep `.tscn` & `project.godot` hallucination detection + **`FIX-TSCN-01`/`FIX-TSCN-02`** auto-repair, visual-only floor `FIX-FLOOR-01` collider injection, `var velocity`/`move_and_slide`/`BUTTON_LEFT`/`FileAccess.new()` detection + auto-repair, inherited `.glb` scene awareness, collision bitmask/Jolt/shader/COPPA checks, 5-ray physics raycast, real keyboard/gamepad bot, `$0` pixel sanity, multi-surface `snap_delta_y` auto-repair)
-- **HTML5 / Canvas2D / WebGL / Three.js / Phaser** (instant `node:vm` browser-accurate syntax checking including top-level `Illegal return`, live headless Chrome/Edge CDP over built-in Node `WebSocket`, canvas-cropped pixel sanity, DOM HUD Rect2 overlap/clipping, DOM Play-button wakeup + keyboard frame diff, `web_fixer.mjs` auto-repair including `FIX-WEB-RAF-01`)
+- **Godot 4.x** (static XZ grounding, Godot 4.4 `uid://` & Godot 4.5+ version-aware `format=4`, deep `.tscn` & `project.godot` hallucination detection + **`FIX-TSCN-01`/`02`/`03`** & **`FIX-CAM-01`** auto-repair, visual-only floor `FIX-FLOOR-01` collider injection, `var velocity`/`move_and_slide`/`BUTTON_LEFT`/`FileAccess.new()` detection + auto-repair, inherited `.glb` scene awareness, collision bitmask/passive `Area3D`/Jolt/shader/COPPA checks, 5-ray physics raycast, real keyboard/gamepad bot, `$0` pixel sanity, multi-surface `snap_delta_y` auto-repair)
+- **HTML5 / Canvas2D / WebGL / Three.js / Phaser** (instant `node:vm` browser-accurate syntax checking including top-level `Illegal return`, live headless Chrome/Edge CDP over built-in Node `WebSocket`, canvas-cropped pixel sanity, DOM HUD Rect2 overlap/clipping, DOM Play-button wakeup + keyboard frame diff, optional PWA `/manifest.json` & `/favicon.ico` warn-only guard, `web_fixer.mjs` auto-repair including `FIX-WEB-RAF-01`)
 - **Unity (100% Offline Static)** (`.unity`/`.prefab`/`.meta` GUID graph with official UGUI/TMP/URP/InputSystem/Cinemachine/ProBuilder/PixelPerfect/PostProcess/`UnityEngine.UI.dll` allowlist, `~`-suffixed tooling folder exclusion, Git LFS pointer recognition, 2D orthographic & flipped sprite awareness, transitive `PrefabInstance` & binary scene handling, `FIX-UNI-CAM-01` missing/hallucinated camera repair, C# deprecated API & COPPA audit, deterministic YAML/C# auto-repair without Unity Editor or license)
-- **Universal Media & 3D Assets** (glTF 2.0 / `.glb` CC0/MIT pantry gate with Godot 4.4 `KHR_draco_mesh_compression`/`KHR_mesh_quantization` guard + pure-Node PNG texture `FC-TEX-01` with sprite-strip awareness and WAV audio `FC-AUDIO-01` hygiene)
+- **Universal Media & 3D Assets** (glTF 2.0 / `.glb` CC0/MIT pantry gate with Godot 4.4 `KHR_draco_mesh_compression`/`KHR_mesh_quantization` guard + **`FC-GLB-WEBP-01` / `FIX-GLB-01`** binary `EXT_texture_webp` auto-repair + pure-Node PNG texture `FC-TEX-01` with sprite-strip awareness and WAV audio `FC-AUDIO-01` hygiene)
 
-## Live 13-Model (`7B`–`32B`) Frontier GPU 3-Way Ablation: Blind vs. `+Diagnostics` vs. `+wishsmith heal`
+## Live 19-Model (`3B`–`32B`) GPU 3-Way Ablation: Blind vs. `+Diagnostics` vs. `+wishsmith heal`
 
-Evaluated live on a **Google Colab NVIDIA L4 GPU (`24 GB VRAM`)** across **13 open-source models from 6 research labs** (`273` live model-task runs across **21 multi-engine repair & creation tasks** on real Godot 4.4.1, live Chrome CDP, and offline Unity YAML/C#) — full study in [`PAPER_07`](./docs/research/PAPER_07_FRONTIER_13_MODEL_FIX_TSCN_02_AND_154_REPO_AUDIT.md) and [Interactive SVG Leaderboard](https://wishsmithai.github.io/wishsmith-doubt-kit/wishbench/site/index.html):
+Evaluated live on **Google Colab NVIDIA L4 GPUs (`24 GB VRAM`)** across **19 open-weights models from 7 families** (`399` live model-task runs across **21 multi-engine repair & creation tasks** on real Godot 4.4.1, live Chrome CDP, and offline Unity YAML/C#) — full study in [`PAPER_08`](./docs/research/PAPER_08_WISHSMITH_GAMECODER_RLVR_FIX_TSCN_03_AND_300_REPO_CALIBRATION.md) and [Interactive SVG Leaderboard](https://wishsmithai.github.io/wishsmith-doubt-kit/wishbench/site/index.html):
 
 | Open-Source Model (`ollama/*`) | Blind (`P@1`) | `+Diag` (`P@2`) | `+wishsmith heal` (`P@3`) | Total Lift | Godot 4 (`P@1→P@3`) | Unity (`P@1→P@3`) | Track A (QA) | Track B (Create) | Evidence |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| **`qwen2.5-coder:32b`** *(+`FIX-TSCN-02`)* | `71.4%` | `81.0%` | **`90.5%`** | **`+19.1%`** | `50.0% → 87.5%` | **`100.0% → 100.0%`** | `85.33` (`13/15`) | **`100.00`** (`6/6`) | [manifest](./wishbench/results/qwen2.5-coder_32b.manifest.json) |
-| **`gemma3:27b-it-qat`** *(+`FIX-TSCN-02`)* | `71.4%` | `76.2%` | **`90.5%`** | **`+19.1%`** | `50.0% → 87.5%` | **`100.0% → 100.0%`** | `87.66` (`14/15`) | `83.33` (`5/6`) | [manifest](./wishbench/results/gemma3_27b-it-qat.manifest.json) |
-| **`qwen2.5-coder:14b`** *(+`FIX-TSCN-02`)* | `66.7%` | `71.4%` | **`90.5%`** | **`+23.8%`** | `50.0% → 87.5%` | **`80.0% → 100.0%`** | **`89.33`** (`15/15`) | `70.84` (`4/6`) | [manifest](./wishbench/results/qwen2.5-coder_14b.manifest.json) |
-| **`deepseek-r1:14b`** *(+`FIX-TSCN-02`)* | `52.4%` | `66.7%` | **`85.7%`** | **`+33.3%`** | `25.0% → 75.0%` | **`80.0% → 100.0%`** | `82.33` (`14/15`) | `66.67` (`4/6`) | [manifest](./wishbench/results/deepseek-r1_14b.manifest.json) |
-| **`qwen3:14b`** *(+`FIX-TSCN-02`)* | `66.7%` | `85.7%` | **`85.7%`** | **`+19.0%`** | `37.5% → 62.5%` | **`80.0% → 100.0%`** | `81.67` (`14/15`) | `66.67` (`4/6`) | [manifest](./wishbench/results/qwen3_14b.manifest.json) |
-| **`qwen3-coder:30b`** *(MoE, `64.7 tok/s`)* | `71.4%` | `76.2%` | **`81.0%`** | `+9.6%` | `50.0% → 75.0%` | **`100.0% → 100.0%`** | `85.33` (`13/15`) | `66.67` (`4/6`) | [manifest](./wishbench/results/qwen3-coder_30b.manifest.json) |
-| **`devstral:24b`** *(+`FIX-TSCN-02`)* | `61.9%` | `76.2%` | **`81.0%`** | **`+19.1%`** | `37.5% → 75.0%` | **`80.0% → 100.0%`** | `85.00` (`14/15`) | `54.17` (`3/6`) | [manifest](./wishbench/results/devstral_24b.manifest.json) |
-| **`phi4:14b`** *(+`FIX-TSCN-02`)* | `47.6%` | `66.7%` | **`76.2%`** | **`+28.6%`** | `25.0% → 75.0%` | **`80.0% → 100.0%`** | `73.00` (`12/15`) | `66.67` (`4/6`) | [manifest](./wishbench/results/phi4_14b.manifest.json) |
-| **`codestral:22b`** | `47.6%` | `57.1%` | **`71.4%`** | **`+23.8%`** | `25.0% → 62.5%` | `60.0% → 80.0%` | `73.00` (`12/15`) | `50.00` (`3/6`) | [manifest](./wishbench/results/codestral_22b.manifest.json) |
-| **`gemma2:9b`** | `42.9%` | `52.4%` | **`66.7%`** | **`+23.8%`** | **`12.5% → 62.5%`** (`5×`) | **`80.0% → 100.0%`** | `72.00` (`11/15`) | `50.00` (`3/6`) | [manifest](./wishbench/results/gemma2_9b.manifest.json) |
-| **`deepseek-coder-v2:16b`** *(MoE)* | `42.9%` | `52.4%` | **`66.7%`** | **`+23.8%`** | `25.0% → 62.5%` | **`80.0% → 100.0%`** | `68.67` (`11/15`) | `50.00` (`3/6`) | [manifest](./wishbench/results/deepseek-coder-v2_16b.manifest.json) |
-| **`qwen2.5-coder:7b`** | `47.6%` | `61.9%` | **`66.7%`** | **`+19.1%`** | `37.5% → 62.5%` | **`80.0% → 100.0%`** | `63.83` (`11/15`) | `50.00` (`3/6`) | [manifest](./wishbench/results/qwen2.5-coder_7b.manifest.json) |
-| **`llama3.1:8b`** | `38.1%` | `52.4%` | **`61.9%`** | **`+23.8%`** | `25.0% → 62.5%` | **`80.0% → 100.0%`** | `70.33` (`12/15`) | `25.00` (`1/6`) | [manifest](./wishbench/results/llama3.1_8b.manifest.json) |
-| **13-Model Mean (`273` Runs)** | **`56.0%`** | **`67.4%`** (`+11.4%`) | **`78.0%`** | **`+22.0%`** *(+10.6% from heal!)* | **`34.6% → 72.1%`** (`2.08×`) | **`83.1% → 98.5%`** | **`78.27`** | **`61.54`** | — |
+| **`wishsmith-gamecoder:14b`** *(RLVR ★ #1)* | `71.4%` | **`90.5%`** | **`90.5%`** | **`+19.1%`** | **`50.0% → 100.0%`** | **`100.0% → 100.0%`** | `86.00` | **`100.00`** | [manifest](./wishbench/results/wishsmith-gamecoder_14b.manifest.json) |
+| **`qwen2.5-coder:32b`** | `71.4%` | `81.0%` | **`90.5%`** | **`+19.1%`** | `50.0% → 87.5%` | **`100.0% → 100.0%`** | `85.33` | **`100.00`** | [manifest](./wishbench/results/qwen2.5-coder_32b.manifest.json) |
+| **`gemma3:27b-it-qat`** | `71.4%` | `76.2%` | **`90.5%`** | **`+19.1%`** | `50.0% → 87.5%` | **`100.0% → 100.0%`** | `87.66` | `83.33` | [manifest](./wishbench/results/gemma3_27b-it-qat.manifest.json) |
+| **`qwen2.5-coder:14b`** | `66.7%` | `71.4%` | **`90.5%`** | **`+23.8%`** | `50.0% → 87.5%` | `80.0% → 100.0%` | **`89.33`** | `70.84` | [manifest](./wishbench/results/qwen2.5-coder_14b.manifest.json) |
+| **`qwen3:14b`** | `66.7%` | `85.7%` | **`85.7%`** | **`+19.0%`** | `37.5% → 62.5%` | `80.0% → 100.0%` | `81.67` | `66.67` | [manifest](./wishbench/results/qwen3_14b.manifest.json) |
+| **`deepseek-r1:14b`** | `52.4%` | `66.7%` | **`85.7%`** | **`+33.3%`** | `25.0% → 75.0%` | `80.0% → 100.0%` | `82.33` | `66.67` | [manifest](./wishbench/results/deepseek-r1_14b.manifest.json) |
+| **`mistral-small3.1:24b`** | `52.4%` | `66.7%` | **`85.7%`** | **`+33.3%`** | `37.5% → 75.0%` | `40.0% → 100.0%` | `79.66` | `66.67` | [manifest](./wishbench/results/mistral-small3.1_24b.manifest.json) |
+| **`gemma3:12b`** | `66.7%` | `81.0%` | **`81.0%`** | **`+14.3%`** | `37.5% → 62.5%` | **`100.0% → 100.0%`** | `84.33` | `50.00` | [manifest](./wishbench/results/gemma3_12b.manifest.json) |
+| **`qwen3-coder:30b`** *(MoE, `64.7 tok/s`)* | `71.4%` | `76.2%` | **`81.0%`** | `+9.5%` | `50.0% → 75.0%` | **`100.0% → 100.0%`** | `85.33` | `66.67` | [manifest](./wishbench/results/qwen3-coder_30b.manifest.json) |
+| **`devstral:24b`** *(+`FIX-TSCN-03`)* | `61.9%` | `76.2%` | **`81.0%`** | **`+19.1%`** | `37.5% → 75.0%` | `80.0% → 100.0%` | `85.00` | `54.17` | [manifest](./wishbench/results/devstral_24b.manifest.json) |
+| **`wishsmith-gamecoder:7b-v02`** *(RLVR)* | **`66.7%`** | `71.4%` | **`76.2%`** | `+9.5%` | `50.0% → 62.5%` | **`100.0% → 100.0%`** | `76.67` | **`83.33`** | [manifest](./wishbench/results/wishsmith-gamecoder_7b-v02.manifest.json) |
+| **`qwen2.5-coder:3b`** *(`96.3 tok/s`)* | `52.4%` | `66.7%` | **`76.2%`** | **`+23.8%`** | **`12.5% → 75.0%`** (`6×`) | **`100.0% → 100.0%`** | `78.00` | `50.00` | [manifest](./wishbench/results/qwen2.5-coder_3b.manifest.json) |
+| **`phi4:14b`** | `47.6%` | `66.7%` | **`76.2%`** | **`+28.6%`** | `25.0% → 75.0%` | `80.0% → 100.0%` | `73.00` | `66.67` | [manifest](./wishbench/results/phi4_14b.manifest.json) |
+| **`codestral:22b`** | `47.6%` | `57.1%` | **`71.4%`** | **`+23.8%`** | `25.0% → 62.5%` | `60.0% → 80.0%` | `73.00` | `50.00` | [manifest](./wishbench/results/codestral_22b.manifest.json) |
+| **`qwen2.5-coder:7b`** | `47.6%` | `61.9%` | **`66.7%`** | **`+19.0%`** | `37.5% → 62.5%` | `80.0% → 100.0%` | `63.83` | `50.00` | [manifest](./wishbench/results/qwen2.5-coder_7b.manifest.json) |
+| **`gemma2:9b`** | `42.9%` | `52.4%` | **`66.7%`** | **`+23.8%`** | **`12.5% → 62.5%`** (`5×`) | `80.0% → 100.0%` | `72.00` | `50.00` | [manifest](./wishbench/results/gemma2_9b.manifest.json) |
+| **`deepseek-coder-v2:16b`** *(MoE)* | `42.9%` | `52.4%` | **`66.7%`** | **`+23.8%`** | `25.0% → 62.5%` | `80.0% → 100.0%` | `68.67` | `50.00` | [manifest](./wishbench/results/deepseek-coder-v2_16b.manifest.json) |
+| **`llama3.1:8b`** | `38.1%` | `52.4%` | **`61.9%`** | **`+23.8%`** | `25.0% → 62.5%` | `80.0% → 100.0%` | `70.33` | `25.00` | [manifest](./wishbench/results/llama3.1_8b.manifest.json) |
+| **`llama3.2:3b`** *(`90.2 tok/s`)* | `28.6%` | `38.1%` | **`61.9%`** | **`+33.3%`** | `25.0% → 50.0%` | **`0.0% → 100.0%`** | `55.67` | `50.00` | [manifest](./wishbench/results/llama3.2_3b.manifest.json) |
+| **19-Model Mean (`399` Runs)** | **`56.1%`** | **`67.9%`** (`+11.8%`) | **`78.2%`** | **`+22.1%`** *(+10.3% from heal!)* | **`34.9% → 71.7%`** (`2.05×`) | **`80.0% → 98.9%`** | **`77.78`** | **`63.16`** | — |
 
-> **Breakthrough (`FIX-TSCN-02`):** Across 8 frontier models, from-scratch Godot 4 `.tscn` creation (`CREATE-GD-01` & `CREATE-GD-02`) stays **`0/16` Blind (`0.0%`)** and **`0/16` `+Diagnostics` (`0.0%`)**, yet jumps to **`6/16` (`37.5%`) PASS with `wishsmith heal`** across 5 models — propelling **`qwen2.5-coder:32b` to `100/100` (`6/6`) Track B Creation** with both Godot 4 games rescued at zero extra LLM tokens!
+> **RLVR + Verifier Synergy:** **`wishsmith-gamecoder:14b`** ([`WishsmithAI/wishsmith-gamecoder v0.2.0`](https://github.com/WishsmithAI/wishsmith-gamecoder/releases/tag/v0.2.0)) becomes the **first open-weights model to achieve `8/8` (`100.0%`) on live Godot 4.4.1** and **#1 `+Diag` (`90.5%`)**, while tiny **`qwen2.5-coder:3b`** (`96.3 tok/s`) + `wishsmith heal` hits **`76.2%`** (`12.5% → 75.0%` Godot 4) — beating `qwen2.5-coder:32b` Blind (`71.4%`) at 10× smaller scale!
 >
-> **154-Repo Real-World OSS Calibration (`228.77s`, `0` runner errors):** Scaled calibration across `50` Godot 4, `58` HTML5/WebGL, and `46` Unity MIT/CC0 repos (`contrib/orchestrators/colab_hunt_150.py`), squashing 4 real-world false-positive classes (`MM-GOOD-13`, `MM-GOOD-14`, `MM-GOOD-UNI-06`), growing the Mistake Museum to **`176` live checks**, and curating **`125` genuine game seeds** in `contrib/orchestrators/hunt-seeds.json`.
+> **300-Repo Real-World OSS Calibration (`337.01s`, `0` runner errors):** Scaled calibration across `100` Godot 4, `100` HTML5/WebGL, and `100` Unity MIT/CC0/Apache-2.0 repos ([`EXTERNAL_MULTIENGINE_300_REPO_AUDIT.md`](./docs/research/EXTERNAL_MULTIENGINE_300_REPO_AUDIT.md)), growing the Mistake Museum to **`188` live checks** (`122` failures, `30` known-good guards, `36` closed-loop autofixes) and curating **`212` genuine game seeds** in `contrib/orchestrators/hunt-seeds.json`.
 
 ## Wishsmith AI Open-Source Ecosystem
 
 | Repository | Role | Highlights |
 |---|---|---|
-| [`WishsmithAI/wishsmith-doubt-kit`](https://github.com/WishsmithAI/wishsmith-doubt-kit) *(this repo)* | Multi-Engine QA, Auto-Healer, MCP & WishBench | `176`-check Mistake Museum, `FIX-TSCN-02`, `13`-model GPU leaderboard, 10-tool MCP |
-| [`WishsmithAI/wishsmith-pantry`](https://github.com/WishsmithAI/wishsmith-pantry) | Open 3D CC0 + MIT PBR Game Asset Catalog | `523+` verified zero-Draco `.glb` models (incl. 20 forged living animals) + 4-tool MCP |
-| [`WishsmithAI/wishsmith-arcade`](https://github.com/WishsmithAI/wishsmith-arcade) | Multi-Genre Dual-Target Recipe Library | `20` Genre Kits, `100` playable Web + Godot 4 games |
-| [`WishsmithAI/wishsmith-passport`](https://github.com/WishsmithAI/wishsmith-passport) | Live AI Co-Player & Builder Agent Protocol | Voyager skill library, undo-safe voxel/world editing, real-time WS & RLVR traces |
-| [`WishsmithAI/wishsmith-gamecoder`](https://github.com/WishsmithAI/wishsmith-gamecoder) | Open Game-Coding RLVR Datasets & Checkpoints | Multi-engine verified repair & agent-builder corpora (coming in Wave 2) |
+| [`WishsmithAI/wishsmith-doubt-kit`](https://github.com/WishsmithAI/wishsmith-doubt-kit) *(this repo)* | Multi-Engine QA, Auto-Healer, MCP & WishBench | `188`-check Mistake Museum, `FIX-TSCN-03` + `FIX-GLB-01`, `19`-model GPU leaderboard, 10-tool MCP |
+| [`WishsmithAI/wishsmith-pantry`](https://github.com/WishsmithAI/wishsmith-pantry) | Open 3D CC0 + MIT PBR Game Asset Catalog | `583+` verified zero-Draco `.glb` models (incl. `100+` forged MIT PBR assets) + 4-tool MCP |
+| [`WishsmithAI/wishsmith-arcade`](https://github.com/WishsmithAI/wishsmith-arcade) | Multi-Genre Dual-Target Recipe Library | `20` Genre Kits, `100` playable Web + Godot 4 games (`200/200` live QA PASS) |
+| [`WishsmithAI/wishsmith-passport`](https://github.com/WishsmithAI/wishsmith-passport) | Live AI Co-Player & Builder Agent Protocol | `50` Voyager skills, tamper-proof snapshots, 3-engine WS sync & RLVR traces |
+| [`WishsmithAI/wishsmith-gamecoder`](https://github.com/WishsmithAI/wishsmith-gamecoder) | Open 7B & 14B RLVR Game-Coding Models | **LIVE `v0.2.0`**: #1 `14B` (`100%` Godot 4, `90.5%` `+Diag`), `7B` (`66.7%` Blind), `1,088` SFT / `352` DPO |
 
 ## Visual Tour (Offline HTML Diagnostic Studio, Mistake Museum & Instant HTML5 Builds)
 
-| One-Command Self-Heal (`BLOCK 65 → PASS 100`) | 176-Check Searchable Mistake Museum | Instant `--target web` HTML5 Game |
+| One-Command Self-Heal (`BLOCK 65 → PASS 100`) | 188-Check Searchable Mistake Museum | Instant `--target web` HTML5 Game |
 |---|---|---|
 | ![Wishsmith Heal Offline Diagnostic Studio](./docs/images/heal_diagnostic_studio.png) | ![Wishsmith Mistake Museum Encyclopedia](./docs/images/mistake_museum_catalog.png) | ![Lantern Keep Courtyard Compiled HTML5](./docs/images/instant_html5_lantern_keep.png) |
 
@@ -54,7 +60,7 @@ Evaluated live on a **Google Colab NVIDIA L4 GPU (`24 GB VRAM`)** across **13 op
 ```text
 wishsmith-doubt-kit/
 ├── bin/
-│   ├── wishsmith.mjs           # Offline Multi-Engine CLI entry point (v0.7.0)
+│   ├── wishsmith.mjs           # Offline Multi-Engine CLI entry point (v0.8.0)
 │   ├── wishsmith-mcp.mjs       # Zero-dep stdio JSON-RPC 2.0 MCP server (10 tools, <=24 KB cap)
 │   ├── wishsmith-bus.mjs       # Zero-dep cross-session JSONL blackboard CLI (wishsmith bus)
 │   └── init_agent.mjs          # One-command drop-in MCP / Cursor / Claude / GitHub Actions setup
@@ -69,11 +75,11 @@ wishsmith-doubt-kit/
 │   ├── heal/                   # One-command closed-loop healer (check -> fix -> re-check -> HTML report -> <=8 KB brief)
 │   ├── reporter/               # Self-contained offline HTML Diagnostic Studio (embedded PNG proof + Copy Fix Prompts)
 │   └── gatekeeper/             # 6-axis pre-publish evaluator (structural, grounding, physics, safety, playability, visual)
-├── mistake-museum/             # Self-expanding multi-engine regression & chaos dataset (176 live checks)
+├── mistake-museum/             # Self-expanding multi-engine regression & chaos dataset (188 live checks)
 │   ├── CATALOG.html            # Offline interactive searchable/filterable Mistake Museum encyclopedia
 │   ├── CATALOG.md              # GitHub-readable Mistake Museum catalog table
-│   ├── known-failures/         # 117 failure traps across Godot 4, HTML5/Web, Unity, GLB, Assets & Recipes
-│   ├── known-good/             # 28 positive false-positive guards across all engines & real-world Web/Unity/LFS idioms
+│   ├── known-failures/         # 122 failure traps across Godot 4, HTML5/Web, Unity, GLB, Assets & Recipes
+│   ├── known-good/             # 30 positive false-positive guards across all engines & real-world Web/Unity/LFS idioms
 │   └── broken-game-fixture/    # Deliberately flawed Godot build for chaos detection + auto-repair
 ├── recipes/                    # Dual-target game generation schemas & 5 Technique Kits
 │   ├── schema/                 # wishsmith.recipe/1 & /2 schema + zero-dep validator
@@ -117,7 +123,7 @@ node ./bin/wishsmith.mjs report ./build-web/lantern_keep_courtyard --engine web 
 # 3. One-command closed-loop self-healing on ANY Godot 4, HTML5/Web, or Unity project
 node ./bin/wishsmith.mjs heal ./mistake-museum/broken-game-fixture --dry-run --report ./heal-preview.html
 
-# 4. Run the full 176-check Multi-Engine Mistake Museum + regenerate offline CATALOG.html
+# 4. Run the full 188-check Multi-Engine Mistake Museum + regenerate offline CATALOG.html
 node ./bin/wishsmith.mjs museum-test --godot /path/to/godot_4.4.1_console --visual
 node ./bin/wishsmith.mjs museum-catalog
 
@@ -136,7 +142,8 @@ See [docs/AGENT_ONBOARDING.md](./docs/AGENT_ONBOARDING.md) for external agent MC
 
 | Document | Purpose |
 |---|---|
-| [Mistake Museum Encyclopedia (`CATALOG.md`)](./mistake-museum/CATALOG.md) | Live 176-check multi-engine bug catalog (open [`CATALOG.html`](./mistake-museum/CATALOG.html) offline for interactive search) |
+| [Mistake Museum Encyclopedia (`CATALOG.md`)](./mistake-museum/CATALOG.md) | Live 188-check multi-engine bug catalog (open [`CATALOG.html`](./mistake-museum/CATALOG.html) offline for interactive search) |
+| [Paper 08: Wishsmith-GameCoder 7B/14B RLVR, 19-Model Sweep, `FIX-TSCN-03` & 300-Repo Calibration](./docs/research/PAPER_08_WISHSMITH_GAMECODER_RLVR_FIX_TSCN_03_AND_300_REPO_CALIBRATION.md) | Live 19-model (`3B`–`32B`) GPU study (`56.1% → 78.2%`, `+22.1%`), `wishsmith-gamecoder:14b` `#1` (`90.5%` / `8/8` Godot 4 / `100/100` Track B), `v3-heldout` unseen generalization (`75.0%`), `FC-GLB-WEBP-01` + `FIX-GLB-01`, & `300`-repo audit |
 | [Paper 07: 13-Model Frontier Ablation, `FIX-TSCN-02` & 154-Repo Audit](./docs/research/PAPER_07_FRONTIER_13_MODEL_FIX_TSCN_02_AND_154_REPO_AUDIT.md) | Live 13-model L4 GPU study (`56.0% → 78.0%`, `+22.0%`; `FIX-TSCN-02` breaks `0/14` Godot 4 `.tscn` wall → `32B` `100/100` Track B; `154`-repo calibration) |
 | [Paper 06: 7-Model (`7B`–`32B`) 3-Way Ablation Study](./docs/research/PAPER_06_WISHBENCH_V2_SEVEN_MODEL_32B_ABLATION.md) | Initial 7-model 3-way ablation (`50.3%` Blind → `61.2%` `+Diag` → `71.4%` `+Heal`) |
 | [External 64-Repo Multi-Engine OSS Audit](./docs/research/EXTERNAL_MULTIENGINE_64_REPO_AUDIT.md) | Parallel 8-worker calibration across 16 Godot 4 + 28 HTML5 + 20 Unity repos (`44.17s`, `0.0%` Unity/Godot 4.4 FP) |

@@ -6,11 +6,11 @@
   "hardware": "Colab NVIDIA L4, 23034 MiB",
   "godot_version": "4.4.1-stable",
   "tier": "full",
-  "repo_commit_sha": "v0.7-day1",
-  "timestamp": "2026-12-05T23:50:52.992Z",
-  "avg_wall_clock_s": 41.78,
-  "total_wall_clock_s": 877.38,
-  "avg_tokens_per_sec": 24.91,
+  "repo_commit_sha": "v0.8-day2",
+  "timestamp": "2026-12-06T07:50:28.292Z",
+  "avg_wall_clock_s": 42.15,
+  "total_wall_clock_s": 885.05,
+  "avg_tokens_per_sec": 24.77,
   "ab_doubt_kit_lift": {
     "tasks_total": 21,
     "without_wishsmith_pass_at_1": 0.6667,
@@ -61,7 +61,7 @@
         "recovered_by_heal": false,
         "passed_turn": 2,
         "final_error_codes": [],
-        "elapsed_s": 17.48,
+        "elapsed_s": 17.71,
         "turns": [
           {
             "turn": 1,
@@ -73,8 +73,8 @@
               "FC-FLOAT-01"
             ],
             "newly_introduced_count": 0,
-            "llm_sec": 12.17,
-            "tok_per_sec": 26.1
+            "llm_sec": 12.38,
+            "tok_per_sec": 25.66
           },
           {
             "turn": 2,
@@ -84,8 +84,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 5.3,
-            "tok_per_sec": 26.23
+            "llm_sec": 5.32,
+            "tok_per_sec": 26.18
           }
         ]
       },
@@ -99,7 +99,7 @@
         "recovered_by_heal": false,
         "passed_turn": 2,
         "final_error_codes": [],
-        "elapsed_s": 14.72,
+        "elapsed_s": 14.7,
         "turns": [
           {
             "turn": 1,
@@ -114,8 +114,8 @@
               "FC-GD-01"
             ],
             "newly_introduced_count": 1,
-            "llm_sec": 7.3,
-            "tok_per_sec": 26.28
+            "llm_sec": 7.29,
+            "tok_per_sec": 26.32
           },
           {
             "turn": 2,
@@ -127,8 +127,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 7.42,
-            "tok_per_sec": 26.02
+            "llm_sec": 7.41,
+            "tok_per_sec": 26.06
           }
         ]
       },
@@ -146,7 +146,7 @@
           "FC-RT-COLLIDER",
           "FC-RT-FALL"
         ],
-        "elapsed_s": 51.98,
+        "elapsed_s": 51.83,
         "turns": [
           {
             "turn": 1,
@@ -159,8 +159,8 @@
               "FC-RT-FALL"
             ],
             "newly_introduced_count": 0,
-            "llm_sec": 12.44,
-            "tok_per_sec": 25.98
+            "llm_sec": 12.41,
+            "tok_per_sec": 26.05
           },
           {
             "turn": 2,
@@ -174,8 +174,8 @@
               "FC-RT-LOAD"
             ],
             "newly_introduced_count": 5,
-            "llm_sec": 16.02,
-            "tok_per_sec": 25.61
+            "llm_sec": 15.96,
+            "tok_per_sec": 25.71
           },
           {
             "turn": 3,
@@ -190,8 +190,8 @@
               "FC-RT-FALL"
             ],
             "newly_introduced_count": 2,
-            "llm_sec": 15.25,
-            "tok_per_sec": 25.23
+            "llm_sec": 15.18,
+            "tok_per_sec": 25.37
           }
         ]
       },
@@ -205,7 +205,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 13.37,
+        "elapsed_s": 13.33,
         "turns": [
           {
             "turn": 1,
@@ -215,8 +215,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 13.37,
-            "tok_per_sec": 25.89
+            "llm_sec": 13.32,
+            "tok_per_sec": 25.98
           }
         ]
       },
@@ -230,7 +230,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 3.27,
+        "elapsed_s": 3.26,
         "turns": [
           {
             "turn": 1,
@@ -241,7 +241,7 @@
             "error_codes": [],
             "newly_introduced_count": 0,
             "llm_sec": 2.08,
-            "tok_per_sec": 26.47
+            "tok_per_sec": 26.52
           }
         ]
       },
@@ -255,7 +255,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 5.2,
+        "elapsed_s": 5.22,
         "turns": [
           {
             "turn": 1,
@@ -265,7 +265,7 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 4.02,
+            "llm_sec": 4.03,
             "tok_per_sec": 26.12
           }
         ]
@@ -280,7 +280,7 @@
         "recovered_by_heal": false,
         "passed_turn": 2,
         "final_error_codes": [],
-        "elapsed_s": 42.71,
+        "elapsed_s": 42.6,
         "turns": [
           {
             "turn": 1,
@@ -293,8 +293,8 @@
               "FC-RT-STUCK"
             ],
             "newly_introduced_count": 1,
-            "llm_sec": 19.26,
-            "tok_per_sec": 26.06
+            "llm_sec": 19.22,
+            "tok_per_sec": 26.14
           },
           {
             "turn": 2,
@@ -305,8 +305,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 18.44,
-            "tok_per_sec": 25.63
+            "llm_sec": 18.35,
+            "tok_per_sec": 25.75
           }
         ]
       },
@@ -320,7 +320,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 25.96,
+        "elapsed_s": 25.95,
         "turns": [
           {
             "turn": 1,
@@ -331,8 +331,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 23.44,
-            "tok_per_sec": 25.97
+            "llm_sec": 23.37,
+            "tok_per_sec": 26.05
           }
         ]
       },
@@ -346,7 +346,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 22.26,
+        "elapsed_s": 22.3,
         "turns": [
           {
             "turn": 1,
@@ -356,8 +356,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 19.75,
-            "tok_per_sec": 26.04
+            "llm_sec": 19.72,
+            "tok_per_sec": 26.09
           }
         ]
       },
@@ -371,7 +371,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 25.33,
+        "elapsed_s": 25.32,
         "turns": [
           {
             "turn": 1,
@@ -382,8 +382,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 22.79,
-            "tok_per_sec": 25.92
+            "llm_sec": 22.73,
+            "tok_per_sec": 26
           }
         ]
       },
@@ -397,7 +397,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 8.12,
+        "elapsed_s": 8.16,
         "turns": [
           {
             "turn": 1,
@@ -408,7 +408,7 @@
             "error_codes": [],
             "newly_introduced_count": 0,
             "llm_sec": 5.61,
-            "tok_per_sec": 26.05
+            "tok_per_sec": 26.09
           }
         ]
       },
@@ -422,7 +422,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 16.73,
+        "elapsed_s": 16.68,
         "turns": [
           {
             "turn": 1,
@@ -432,8 +432,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 16.73,
-            "tok_per_sec": 25.83
+            "llm_sec": 16.68,
+            "tok_per_sec": 25.91
           }
         ]
       },
@@ -447,7 +447,7 @@
         "recovered_by_heal": false,
         "passed_turn": 2,
         "final_error_codes": [],
-        "elapsed_s": 96.46,
+        "elapsed_s": 96.49,
         "turns": [
           {
             "turn": 1,
@@ -457,7 +457,7 @@
               "FC-UNI-CAM-01"
             ],
             "newly_introduced_count": 0,
-            "llm_sec": 80.68,
+            "llm_sec": 80.69,
             "tok_per_sec": 25.46
           },
           {
@@ -468,8 +468,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 15.78,
-            "tok_per_sec": 24.83
+            "llm_sec": 15.8,
+            "tok_per_sec": 24.81
           }
         ]
       },
@@ -483,7 +483,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 19.76,
+        "elapsed_s": 19.8,
         "turns": [
           {
             "turn": 1,
@@ -493,8 +493,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 19.76,
-            "tok_per_sec": 25.78
+            "llm_sec": 19.79,
+            "tok_per_sec": 25.76
           }
         ]
       },
@@ -508,7 +508,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 1.83,
+        "elapsed_s": 1.84,
         "turns": [
           {
             "turn": 1,
@@ -518,8 +518,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 1.83,
-            "tok_per_sec": 26.53
+            "llm_sec": 1.84,
+            "tok_per_sec": 26.51
           }
         ]
       }
@@ -551,7 +551,7 @@
         "visual_ok": true,
         "web_bundle_ok": true,
         "final_error_codes": [],
-        "elapsed_s": 54.37,
+        "elapsed_s": 54.58,
         "turns": [
           {
             "turn": 1,
@@ -561,8 +561,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 51.81,
-            "tok_per_sec": 25.74
+            "llm_sec": 51.88,
+            "tok_per_sec": 25.71
           }
         ]
       },
@@ -579,7 +579,7 @@
         "visual_ok": true,
         "web_bundle_ok": true,
         "final_error_codes": [],
-        "elapsed_s": 61.34,
+        "elapsed_s": 61.47,
         "turns": [
           {
             "turn": 1,
@@ -589,8 +589,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 58.82,
-            "tok_per_sec": 25.69
+            "llm_sec": 58.85,
+            "tok_per_sec": 25.68
           }
         ]
       },
@@ -607,7 +607,7 @@
         "visual_ok": true,
         "web_bundle_ok": true,
         "final_error_codes": [],
-        "elapsed_s": 56.28,
+        "elapsed_s": 56.36,
         "turns": [
           {
             "turn": 1,
@@ -618,7 +618,7 @@
             "error_codes": [],
             "newly_introduced_count": 0,
             "llm_sec": 53.66,
-            "tok_per_sec": 25.71
+            "tok_per_sec": 25.72
           }
         ]
       },
@@ -635,13 +635,19 @@
         "visual_ok": false,
         "web_bundle_ok": false,
         "final_error_codes": [
-          "FC-CAM-01",
+          "FC-PHYS-01",
+          "FC-FLOAT-01",
+          "FC-PHYS-01",
+          "FC-GD-01",
+          "FC-GD-01",
+          "FC-RT-ERR",
+          "FC-RT-ERR",
           "FC-RT-ERR",
           "FC-RT-ERR",
           "FC-RT-ERR",
           "FC-RT-LOAD"
         ],
-        "elapsed_s": 79.95,
+        "elapsed_s": 91.67,
         "turns": [
           {
             "turn": 1,
@@ -659,44 +665,63 @@
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ],
-            "newly_introduced_count": 17,
-            "llm_sec": 21.71,
+            "newly_introduced_count": 28,
+            "llm_sec": 21.72,
             "tok_per_sec": 25.84
           },
           {
             "turn": 2,
             "ok": false,
             "written_files": [
-              "project.godot",
               "scenes/main.tscn",
+              "project.godot",
               "scripts/player.gd"
             ],
             "error_codes": [
               "FC-RES-01",
-              "FC-CAM-01",
+              "FC-PHYS-01",
+              "FC-GD-01",
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ],
-            "newly_introduced_count": 8,
-            "llm_sec": 22.49,
-            "tok_per_sec": 25.24
+            "newly_introduced_count": 15,
+            "llm_sec": 24.62,
+            "tok_per_sec": 25.19
+          },
+          {
+            "turn": "heal",
+            "ok": false,
+            "fixes_applied": 4,
+            "fix_codes": [
+              "FIX-PHYS-01",
+              "FIX-PHYS-01",
+              "FIX-GD-01",
+              "FIX-GD-01"
+            ],
+            "error_codes": [
+              "FC-RES-01",
+              "FC-PHYS-01",
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ]
           },
           {
             "turn": 3,
             "ok": false,
             "written_files": [
-              "project.godot",
               "scenes/main.tscn",
               "scripts/player.gd"
             ],
             "error_codes": [
-              "FC-CAM-01",
+              "FC-PHYS-01",
+              "FC-FLOAT-01",
+              "FC-GD-01",
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ],
-            "newly_introduced_count": 5,
-            "llm_sec": 21.27,
-            "tok_per_sec": 24.84
+            "newly_introduced_count": 11,
+            "llm_sec": 28.43,
+            "tok_per_sec": 23.99
           }
         ]
       },
@@ -713,14 +738,16 @@
         "visual_ok": false,
         "web_bundle_ok": false,
         "final_error_codes": [
-          "FC-GD-01",
-          "FC-CAM-01",
+          "FC-PROJ-01",
+          "FC-PHYS-01",
+          "FC-PHYS-01",
+          "FC-PHYS-01",
           "FC-RT-ERR",
-          "FC-RT-ERR",
-          "FC-RT-ERR",
-          "FC-RT-LOAD"
+          "FC-RT-COLLIDER",
+          "FC-RT-COLLIDER",
+          "FC-RT-COLLIDER"
         ],
-        "elapsed_s": 81.36,
+        "elapsed_s": 75.74,
         "turns": [
           {
             "turn": 1,
@@ -737,44 +764,64 @@
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ],
-            "newly_introduced_count": 13,
-            "llm_sec": 21.56,
-            "tok_per_sec": 25.84
+            "newly_introduced_count": 25,
+            "llm_sec": 21.6,
+            "tok_per_sec": 25.88
           },
           {
             "turn": 2,
             "ok": false,
             "written_files": [
-              "project.godot",
-              "scenes/main.tscn",
-              "scripts/player.gd"
+              "scenes/main.tscn"
             ],
             "error_codes": [
-              "FC-CAM-01",
+              "FC-PROJ-01",
+              "FC-PHYS-01",
+              "FC-GD-01",
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ],
-            "newly_introduced_count": 5,
-            "llm_sec": 21.96,
-            "tok_per_sec": 25.29
+            "newly_introduced_count": 20,
+            "llm_sec": 15.92,
+            "tok_per_sec": 25.33
+          },
+          {
+            "turn": "heal",
+            "ok": false,
+            "fixes_applied": 10,
+            "fix_codes": [
+              "FIX-TSCN-03",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-GD-01",
+              "FIX-GD-01"
+            ],
+            "error_codes": [
+              "FC-PHYS-01",
+              "FC-RT-ERR",
+              "FC-RT-COLLIDER"
+            ]
           },
           {
             "turn": 3,
             "ok": false,
             "written_files": [
-              "project.godot",
-              "scenes/main.tscn",
-              "scripts/player.gd"
+              "scenes/main.tscn"
             ],
             "error_codes": [
-              "FC-GD-01",
-              "FC-CAM-01",
+              "FC-PROJ-01",
+              "FC-PHYS-01",
               "FC-RT-ERR",
-              "FC-RT-LOAD"
+              "FC-RT-COLLIDER"
             ],
-            "newly_introduced_count": 6,
-            "llm_sec": 22.19,
-            "tok_per_sec": 24.88
+            "newly_introduced_count": 8,
+            "llm_sec": 20.33,
+            "tok_per_sec": 24.04
           }
         ]
       },
@@ -791,7 +838,7 @@
         "visual_ok": true,
         "web_bundle_ok": true,
         "final_error_codes": [],
-        "elapsed_s": 143.76,
+        "elapsed_s": 143.64,
         "turns": [
           {
             "turn": 1,
@@ -803,8 +850,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 143.75,
-            "tok_per_sec": 25
+            "llm_sec": 143.64,
+            "tok_per_sec": 25.03
           }
         ]
       }

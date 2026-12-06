@@ -1,0 +1,9 @@
+{
+  "id": "MM-076_tscn_class_section_headers_and_children_prop",
+  "title": "14B LLM-harvested bug: Node class used as .tscn section header [Camera3D name=...] with children=[] (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (qwen3:14b on CREATE-GD-01/02)"
+}

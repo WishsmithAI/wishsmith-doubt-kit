@@ -58,13 +58,13 @@
         <div class="card-head">
           <div>
             <h2>wishsmith/deterministic-baseline-v0.3-multiengine</h2>
-            <p class="meta">Harness: <code>deterministic-compiler</code> &middot; Engine: <code>4.4.1-stable</code> &middot; Commit: <code>0727f6c9</code> &middot; Recorded: 2026-12-06T01:23:02.723Z</p>
+            <p class="meta">Harness: <code>deterministic-compiler</code> &middot; Engine: <code>4.4.1-stable</code> &middot; Commit: <code>d3dbde75</code> &middot; Recorded: 2026-12-06T09:03:25.270Z</p>
           </div>
           <a class="pill" href="../results/baseline_deterministic.manifest.json">Manifest JSON</a>
         </div>
         <div class="grid">
           <div class="metric-box">
-            <h3>Track A: WishBench-QA (176/176)</h3>
+            <h3>Track A: WishBench-QA (188/188)</h3>
             <div class="score">100<span>/100</span></div>
             <ul>
               <li>Pass@1 (Museum Recall + Precision): <strong>100.0%</strong></li>
@@ -91,11 +91,11 @@
       <h2>External Model Leaderboard</h2>
       
       <div class="kpi-row" id="wb-kpis">
-        <div class="kpi"><div class="kpi-label">Live GPU Models</div><div class="kpi-val">13</div></div>
-        <div class="kpi"><div class="kpi-label">Mean Blind Pass@1</div><div class="kpi-val" id="kpi-p1">56.0%</div></div>
-        <div class="kpi"><div class="kpi-label">Mean +Diagnostics (P@2)</div><div class="kpi-val" style="color:var(--accent)" id="kpi-p2">67.4%</div></div>
-        <div class="kpi"><div class="kpi-label">Mean +wishsmith heal (P@3)</div><div class="kpi-val" style="color:var(--ok)" id="kpi-p3">78.0%</div></div>
-        <div class="kpi"><div class="kpi-label">Mean Lift</div><div class="kpi-val" style="color:var(--ok)" id="kpi-lift">+22.0%</div></div>
+        <div class="kpi"><div class="kpi-label">Live GPU Models</div><div class="kpi-val">19</div></div>
+        <div class="kpi"><div class="kpi-label">Mean Blind Pass@1</div><div class="kpi-val" id="kpi-p1">56.1%</div></div>
+        <div class="kpi"><div class="kpi-label">Mean +Diagnostics (P@2)</div><div class="kpi-val" style="color:var(--accent)" id="kpi-p2">67.9%</div></div>
+        <div class="kpi"><div class="kpi-label">Mean +wishsmith heal (P@3)</div><div class="kpi-val" style="color:var(--ok)" id="kpi-p3">78.2%</div></div>
+        <div class="kpi"><div class="kpi-label">Mean Lift</div><div class="kpi-val" style="color:var(--ok)" id="kpi-lift">+22.1%</div></div>
       </div>
       <div class="card">
         <div class="chart-head">
@@ -116,37 +116,23 @@
           <span><i style="background:#4ade80"></i>Pass@3 +Doubt Kit &amp; wishsmith heal</span>
         </div>
         <div style="overflow-x:auto">
-          <svg id="wb-chart" viewBox="0 0 820 730" width="100%" style="max-width:820px;display:block" role="img" aria-label="WishBench 3-way ablation lift bar chart">
+          <svg id="wb-chart" viewBox="0 0 820 1054" width="100%" style="max-width:820px;display:block" role="img" aria-label="WishBench 3-way ablation lift bar chart">
             
         <g transform="translate(0,16)">
-          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">qwen2.5-coder:14b</text>
-          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 2 auto-healed</text>
-          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="2" width="320" height="10" rx="4" fill="#64748b" />
-          <text x="536" y="11" fill="#cbd5e1" font-size="10.5">66.7%</text>
-          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="16" width="343" height="10" rx="4" fill="#38bdf8" />
-          <text x="559" y="25" fill="#7dd3fc" font-size="10.5">71.4%</text>
-          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="30" width="434" height="10" rx="4" fill="#4ade80" />
-          <text x="650" y="39" fill="#86efac" font-size="10.5" font-weight="700">90.5% (+23.8%)</text>
-        </g>
-
-        <g transform="translate(0,70)">
-          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">gemma3:27b-it-qat</text>
-          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 1 auto-healed</text>
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">wishsmith-gamecoder:14b</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks</text>
           <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
           <rect x="210" y="2" width="343" height="10" rx="4" fill="#64748b" />
           <text x="559" y="11" fill="#cbd5e1" font-size="10.5">71.4%</text>
           <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="16" width="366" height="10" rx="4" fill="#38bdf8" />
-          <text x="582" y="25" fill="#7dd3fc" font-size="10.5">76.2%</text>
+          <rect x="210" y="16" width="434" height="10" rx="4" fill="#38bdf8" />
+          <text x="650" y="25" fill="#7dd3fc" font-size="10.5">90.5%</text>
           <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
           <rect x="210" y="30" width="434" height="10" rx="4" fill="#4ade80" />
           <text x="650" y="39" fill="#86efac" font-size="10.5" font-weight="700">90.5% (+19.1%)</text>
         </g>
 
-        <g transform="translate(0,124)">
+        <g transform="translate(0,70)">
           <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">qwen2.5-coder:32b</text>
           <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 2 auto-healed</text>
           <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
@@ -160,18 +146,32 @@
           <text x="650" y="39" fill="#86efac" font-size="10.5" font-weight="700">90.5% (+19.1%)</text>
         </g>
 
-        <g transform="translate(0,178)">
-          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">deepseek-r1:14b</text>
-          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 3 auto-healed</text>
+        <g transform="translate(0,124)">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">gemma3:27b-it-qat</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 1 auto-healed</text>
           <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="2" width="251" height="10" rx="4" fill="#64748b" />
-          <text x="467" y="11" fill="#cbd5e1" font-size="10.5">52.4%</text>
+          <rect x="210" y="2" width="343" height="10" rx="4" fill="#64748b" />
+          <text x="559" y="11" fill="#cbd5e1" font-size="10.5">71.4%</text>
           <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="16" width="320" height="10" rx="4" fill="#38bdf8" />
-          <text x="536" y="25" fill="#7dd3fc" font-size="10.5">66.7%</text>
+          <rect x="210" y="16" width="366" height="10" rx="4" fill="#38bdf8" />
+          <text x="582" y="25" fill="#7dd3fc" font-size="10.5">76.2%</text>
           <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="30" width="411" height="10" rx="4" fill="#4ade80" />
-          <text x="627" y="39" fill="#86efac" font-size="10.5" font-weight="700">85.7% (+33.3%)</text>
+          <rect x="210" y="30" width="434" height="10" rx="4" fill="#4ade80" />
+          <text x="650" y="39" fill="#86efac" font-size="10.5" font-weight="700">90.5% (+19.1%)</text>
+        </g>
+
+        <g transform="translate(0,178)">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">qwen2.5-coder:14b</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 2 auto-healed</text>
+          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="2" width="320" height="10" rx="4" fill="#64748b" />
+          <text x="536" y="11" fill="#cbd5e1" font-size="10.5">66.7%</text>
+          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="16" width="343" height="10" rx="4" fill="#38bdf8" />
+          <text x="559" y="25" fill="#7dd3fc" font-size="10.5">71.4%</text>
+          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="30" width="434" height="10" rx="4" fill="#4ade80" />
+          <text x="650" y="39" fill="#86efac" font-size="10.5" font-weight="700">90.5% (+23.8%)</text>
         </g>
 
         <g transform="translate(0,232)">
@@ -189,6 +189,48 @@
         </g>
 
         <g transform="translate(0,286)">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">deepseek-r1:14b</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 3 auto-healed</text>
+          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="2" width="251" height="10" rx="4" fill="#64748b" />
+          <text x="467" y="11" fill="#cbd5e1" font-size="10.5">52.4%</text>
+          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="16" width="320" height="10" rx="4" fill="#38bdf8" />
+          <text x="536" y="25" fill="#7dd3fc" font-size="10.5">66.7%</text>
+          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="30" width="411" height="10" rx="4" fill="#4ade80" />
+          <text x="627" y="39" fill="#86efac" font-size="10.5" font-weight="700">85.7% (+33.3%)</text>
+        </g>
+
+        <g transform="translate(0,340)">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">mistral-small3.1:24b</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 3 auto-healed</text>
+          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="2" width="251" height="10" rx="4" fill="#64748b" />
+          <text x="467" y="11" fill="#cbd5e1" font-size="10.5">52.4%</text>
+          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="16" width="320" height="10" rx="4" fill="#38bdf8" />
+          <text x="536" y="25" fill="#7dd3fc" font-size="10.5">66.7%</text>
+          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="30" width="411" height="10" rx="4" fill="#4ade80" />
+          <text x="627" y="39" fill="#86efac" font-size="10.5" font-weight="700">85.7% (+33.3%)</text>
+        </g>
+
+        <g transform="translate(0,394)">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">gemma3:12b</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks</text>
+          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="2" width="320" height="10" rx="4" fill="#64748b" />
+          <text x="536" y="11" fill="#cbd5e1" font-size="10.5">66.7%</text>
+          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="16" width="389" height="10" rx="4" fill="#38bdf8" />
+          <text x="605" y="25" fill="#7dd3fc" font-size="10.5">81.0%</text>
+          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="30" width="389" height="10" rx="4" fill="#4ade80" />
+          <text x="605" y="39" fill="#86efac" font-size="10.5" font-weight="700">81.0% (+14.3%)</text>
+        </g>
+
+        <g transform="translate(0,448)">
           <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">qwen3-coder:30b</text>
           <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks</text>
           <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
@@ -202,7 +244,7 @@
           <text x="605" y="39" fill="#86efac" font-size="10.5" font-weight="700">81.0% (+9.5%)</text>
         </g>
 
-        <g transform="translate(0,340)">
+        <g transform="translate(0,502)">
           <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">devstral:24b</text>
           <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 1 auto-healed</text>
           <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
@@ -216,7 +258,35 @@
           <text x="605" y="39" fill="#86efac" font-size="10.5" font-weight="700">81.0% (+19.1%)</text>
         </g>
 
-        <g transform="translate(0,394)">
+        <g transform="translate(0,556)">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">wishsmith-gamecoder:7b-v02</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 1 auto-healed</text>
+          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="2" width="320" height="10" rx="4" fill="#64748b" />
+          <text x="536" y="11" fill="#cbd5e1" font-size="10.5">66.7%</text>
+          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="16" width="343" height="10" rx="4" fill="#38bdf8" />
+          <text x="559" y="25" fill="#7dd3fc" font-size="10.5">71.4%</text>
+          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="30" width="366" height="10" rx="4" fill="#4ade80" />
+          <text x="582" y="39" fill="#86efac" font-size="10.5" font-weight="700">76.2% (+9.5%)</text>
+        </g>
+
+        <g transform="translate(0,610)">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">qwen2.5-coder:3b</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 2 auto-healed</text>
+          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="2" width="251" height="10" rx="4" fill="#64748b" />
+          <text x="467" y="11" fill="#cbd5e1" font-size="10.5">52.4%</text>
+          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="16" width="320" height="10" rx="4" fill="#38bdf8" />
+          <text x="536" y="25" fill="#7dd3fc" font-size="10.5">66.7%</text>
+          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="30" width="366" height="10" rx="4" fill="#4ade80" />
+          <text x="582" y="39" fill="#86efac" font-size="10.5" font-weight="700">76.2% (+23.8%)</text>
+        </g>
+
+        <g transform="translate(0,664)">
           <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">phi4:14b</text>
           <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 1 auto-healed</text>
           <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
@@ -230,7 +300,7 @@
           <text x="582" y="39" fill="#86efac" font-size="10.5" font-weight="700">76.2% (+28.6%)</text>
         </g>
 
-        <g transform="translate(0,448)">
+        <g transform="translate(0,718)">
           <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">codestral:22b</text>
           <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 3 auto-healed</text>
           <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
@@ -244,35 +314,7 @@
           <text x="559" y="39" fill="#86efac" font-size="10.5" font-weight="700">71.4% (+23.8%)</text>
         </g>
 
-        <g transform="translate(0,502)">
-          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">gemma2:9b</text>
-          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 2 auto-healed</text>
-          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="2" width="206" height="10" rx="4" fill="#64748b" />
-          <text x="422" y="11" fill="#cbd5e1" font-size="10.5">42.9%</text>
-          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="16" width="251" height="10" rx="4" fill="#38bdf8" />
-          <text x="467" y="25" fill="#7dd3fc" font-size="10.5">52.4%</text>
-          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="30" width="320" height="10" rx="4" fill="#4ade80" />
-          <text x="536" y="39" fill="#86efac" font-size="10.5" font-weight="700">66.7% (+23.8%)</text>
-        </g>
-
-        <g transform="translate(0,556)">
-          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">deepseek-coder-v2:16b</text>
-          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 3 auto-healed</text>
-          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="2" width="206" height="10" rx="4" fill="#64748b" />
-          <text x="422" y="11" fill="#cbd5e1" font-size="10.5">42.9%</text>
-          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="16" width="251" height="10" rx="4" fill="#38bdf8" />
-          <text x="467" y="25" fill="#7dd3fc" font-size="10.5">52.4%</text>
-          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
-          <rect x="210" y="30" width="320" height="10" rx="4" fill="#4ade80" />
-          <text x="536" y="39" fill="#86efac" font-size="10.5" font-weight="700">66.7% (+23.8%)</text>
-        </g>
-
-        <g transform="translate(0,610)">
+        <g transform="translate(0,772)">
           <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">qwen2.5-coder:7b</text>
           <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 1 auto-healed</text>
           <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
@@ -286,7 +328,35 @@
           <text x="536" y="39" fill="#86efac" font-size="10.5" font-weight="700">66.7% (+19.0%)</text>
         </g>
 
-        <g transform="translate(0,664)">
+        <g transform="translate(0,826)">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">gemma2:9b</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 2 auto-healed</text>
+          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="2" width="206" height="10" rx="4" fill="#64748b" />
+          <text x="422" y="11" fill="#cbd5e1" font-size="10.5">42.9%</text>
+          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="16" width="251" height="10" rx="4" fill="#38bdf8" />
+          <text x="467" y="25" fill="#7dd3fc" font-size="10.5">52.4%</text>
+          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="30" width="320" height="10" rx="4" fill="#4ade80" />
+          <text x="536" y="39" fill="#86efac" font-size="10.5" font-weight="700">66.7% (+23.8%)</text>
+        </g>
+
+        <g transform="translate(0,880)">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">deepseek-coder-v2:16b</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 3 auto-healed</text>
+          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="2" width="206" height="10" rx="4" fill="#64748b" />
+          <text x="422" y="11" fill="#cbd5e1" font-size="10.5">42.9%</text>
+          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="16" width="251" height="10" rx="4" fill="#38bdf8" />
+          <text x="467" y="25" fill="#7dd3fc" font-size="10.5">52.4%</text>
+          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="30" width="320" height="10" rx="4" fill="#4ade80" />
+          <text x="536" y="39" fill="#86efac" font-size="10.5" font-weight="700">66.7% (+23.8%)</text>
+        </g>
+
+        <g transform="translate(0,934)">
           <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">llama3.1:8b</text>
           <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 2 auto-healed</text>
           <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
@@ -299,6 +369,20 @@
           <rect x="210" y="30" width="297" height="10" rx="4" fill="#4ade80" />
           <text x="513" y="39" fill="#86efac" font-size="10.5" font-weight="700">61.9% (+23.8%)</text>
         </g>
+
+        <g transform="translate(0,988)">
+          <text x="0" y="14" fill="#f1f5f9" font-size="13" font-weight="700">llama3.2:3b</text>
+          <text x="0" y="30" fill="#94a3b8" font-size="11">21 tasks · 5 auto-healed</text>
+          <rect x="210" y="2" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="2" width="137" height="10" rx="4" fill="#64748b" />
+          <text x="353" y="11" fill="#cbd5e1" font-size="10.5">28.6%</text>
+          <rect x="210" y="16" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="16" width="183" height="10" rx="4" fill="#38bdf8" />
+          <text x="399" y="25" fill="#7dd3fc" font-size="10.5">38.1%</text>
+          <rect x="210" y="30" width="480" height="10" rx="4" fill="#0f172a" />
+          <rect x="210" y="30" width="297" height="10" rx="4" fill="#4ade80" />
+          <text x="513" y="39" fill="#86efac" font-size="10.5" font-weight="700">61.9% (+33.3%)</text>
+        </g>
           </svg>
         </div>
       </div>
@@ -310,27 +394,15 @@
         </thead>
         <tbody>
         <tr>
-          <td><strong>ollama/qwen2.5-coder:14b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 24.82 tok/s</div></td>
-          <td><code>ollama-wishbench-v2-heal</code></td>
-          <td>66.7%</td>
-          <td>71.4%</td>
-          <td><strong>90.5%</strong> <span style="color:var(--ok);font-weight:700">(+23.8%)</span> <span class="badge-heal">2 auto-healed</span></td>
-          <td><strong>89.33</strong>/100</td>
-          <td><strong>70.84</strong>/100</td>
-          <td>48.54s</td>
-          <td><a href="../results/qwen2.5-coder_14b.manifest.json">manifest</a> &middot; <a href="../results/qwen2.5-coder_14b.mistakes.json">mistakes</a></td>
-        </tr>
-
-        <tr>
-          <td><strong>ollama/gemma3:27b-it-qat</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 12.53 tok/s</div></td>
+          <td><strong>ollama/wishsmith-gamecoder:14b</strong> <span class="badge-heal" style="background:rgba(56,189,248,0.18);color:#7dd3fc">RLVR</span><div class="meta">unknown &middot; 21.35 tok/s</div></td>
           <td><code>ollama-wishbench-v2-heal</code></td>
           <td>71.4%</td>
-          <td>76.2%</td>
-          <td><strong>90.5%</strong> <span style="color:var(--ok);font-weight:700">(+19.1%)</span> <span class="badge-heal">1 auto-healed</span></td>
-          <td><strong>87.66</strong>/100</td>
-          <td><strong>83.33</strong>/100</td>
-          <td>80.45s</td>
-          <td><a href="../results/gemma3_27b-it-qat.manifest.json">manifest</a> &middot; <a href="../results/gemma3_27b-it-qat.mistakes.json">mistakes</a></td>
+          <td>90.5%</td>
+          <td><strong>90.5%</strong> <span style="color:var(--ok);font-weight:700">(+19.1%)</span></td>
+          <td><strong>86</strong>/100</td>
+          <td><strong>100</strong>/100</td>
+          <td>44.83s</td>
+          <td><a href="../results/wishsmith-gamecoder_14b.manifest.json">manifest</a> &middot; <a href="../results/wishsmith-gamecoder_14b.mistakes.json">mistakes</a></td>
         </tr>
 
         <tr>
@@ -346,6 +418,42 @@
         </tr>
 
         <tr>
+          <td><strong>ollama/gemma3:27b-it-qat</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 12.53 tok/s</div></td>
+          <td><code>ollama-wishbench-v2-heal</code></td>
+          <td>71.4%</td>
+          <td>76.2%</td>
+          <td><strong>90.5%</strong> <span style="color:var(--ok);font-weight:700">(+19.1%)</span> <span class="badge-heal">1 auto-healed</span></td>
+          <td><strong>87.66</strong>/100</td>
+          <td><strong>83.33</strong>/100</td>
+          <td>80.45s</td>
+          <td><a href="../results/gemma3_27b-it-qat.manifest.json">manifest</a> &middot; <a href="../results/gemma3_27b-it-qat.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
+          <td><strong>ollama/qwen2.5-coder:14b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 24.82 tok/s</div></td>
+          <td><code>ollama-wishbench-v2-heal</code></td>
+          <td>66.7%</td>
+          <td>71.4%</td>
+          <td><strong>90.5%</strong> <span style="color:var(--ok);font-weight:700">(+23.8%)</span> <span class="badge-heal">2 auto-healed</span></td>
+          <td><strong>89.33</strong>/100</td>
+          <td><strong>70.84</strong>/100</td>
+          <td>48.54s</td>
+          <td><a href="../results/qwen2.5-coder_14b.manifest.json">manifest</a> &middot; <a href="../results/qwen2.5-coder_14b.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
+          <td><strong>ollama/qwen3:14b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 24.77 tok/s</div></td>
+          <td><code>ollama-wishbench-v2-heal</code></td>
+          <td>66.7%</td>
+          <td>85.7%</td>
+          <td><strong>85.7%</strong> <span style="color:var(--ok);font-weight:700">(+19.0%)</span></td>
+          <td><strong>81.67</strong>/100</td>
+          <td><strong>66.67</strong>/100</td>
+          <td>42.15s</td>
+          <td><a href="../results/qwen3_14b.manifest.json">manifest</a> &middot; <a href="../results/qwen3_14b.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
           <td><strong>ollama/deepseek-r1:14b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 25.11 tok/s</div></td>
           <td><code>ollama-wishbench-v2-heal</code></td>
           <td>52.4%</td>
@@ -358,15 +466,27 @@
         </tr>
 
         <tr>
-          <td><strong>ollama/qwen3:14b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 24.91 tok/s</div></td>
+          <td><strong>ollama/mistral-small3.1:24b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 16.29 tok/s</div></td>
+          <td><code>ollama-wishbench-v2-heal</code></td>
+          <td>52.4%</td>
+          <td>66.7%</td>
+          <td><strong>85.7%</strong> <span style="color:var(--ok);font-weight:700">(+33.3%)</span> <span class="badge-heal">3 auto-healed</span></td>
+          <td><strong>79.66</strong>/100</td>
+          <td><strong>66.67</strong>/100</td>
+          <td>88.91s</td>
+          <td><a href="../results/mistral-small3.1_24b.manifest.json">manifest</a> &middot; <a href="../results/mistral-small3.1_24b.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
+          <td><strong>ollama/gemma3:12b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 26.09 tok/s</div></td>
           <td><code>ollama-wishbench-v2-heal</code></td>
           <td>66.7%</td>
-          <td>85.7%</td>
-          <td><strong>85.7%</strong> <span style="color:var(--ok);font-weight:700">(+19.0%)</span></td>
-          <td><strong>81.67</strong>/100</td>
-          <td><strong>66.67</strong>/100</td>
-          <td>41.78s</td>
-          <td><a href="../results/qwen3_14b.manifest.json">manifest</a> &middot; <a href="../results/qwen3_14b.mistakes.json">mistakes</a></td>
+          <td>81.0%</td>
+          <td><strong>81.0%</strong> <span style="color:var(--ok);font-weight:700">(+14.3%)</span></td>
+          <td><strong>84.33</strong>/100</td>
+          <td><strong>50</strong>/100</td>
+          <td>42.84s</td>
+          <td><a href="../results/gemma3_12b.manifest.json">manifest</a> &middot; <a href="../results/gemma3_12b.mistakes.json">mistakes</a></td>
         </tr>
 
         <tr>
@@ -382,15 +502,39 @@
         </tr>
 
         <tr>
-          <td><strong>ollama/devstral:24b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 16.32 tok/s</div></td>
+          <td><strong>ollama/devstral:24b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 16.15 tok/s</div></td>
           <td><code>ollama-wishbench-v2-heal</code></td>
           <td>61.9%</td>
           <td>76.2%</td>
           <td><strong>81.0%</strong> <span style="color:var(--ok);font-weight:700">(+19.1%)</span> <span class="badge-heal">1 auto-healed</span></td>
           <td><strong>85</strong>/100</td>
           <td><strong>54.17</strong>/100</td>
-          <td>67.23s</td>
+          <td>67.5s</td>
           <td><a href="../results/devstral_24b.manifest.json">manifest</a> &middot; <a href="../results/devstral_24b.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
+          <td><strong>ollama/wishsmith-gamecoder:7b-v02</strong> <span class="badge-heal" style="background:rgba(56,189,248,0.18);color:#7dd3fc">RLVR</span><div class="meta">unknown &middot; 45.5 tok/s</div></td>
+          <td><code>ollama-wishbench-v2-heal</code></td>
+          <td>66.7%</td>
+          <td>71.4%</td>
+          <td><strong>76.2%</strong> <span style="color:var(--ok);font-weight:700">(+9.5%)</span> <span class="badge-heal">1 auto-healed</span></td>
+          <td><strong>76.67</strong>/100</td>
+          <td><strong>83.33</strong>/100</td>
+          <td>21.54s</td>
+          <td><a href="../results/wishsmith-gamecoder_7b-v02.manifest.json">manifest</a> &middot; <a href="../results/wishsmith-gamecoder_7b-v02.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
+          <td><strong>ollama/qwen2.5-coder:3b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 96.26 tok/s</div></td>
+          <td><code>ollama-wishbench-v2-heal</code></td>
+          <td>52.4%</td>
+          <td>66.7%</td>
+          <td><strong>76.2%</strong> <span style="color:var(--ok);font-weight:700">(+23.8%)</span> <span class="badge-heal">2 auto-healed</span></td>
+          <td><strong>78</strong>/100</td>
+          <td><strong>50</strong>/100</td>
+          <td>14.11s</td>
+          <td><a href="../results/qwen2.5-coder_3b.manifest.json">manifest</a> &middot; <a href="../results/qwen2.5-coder_3b.mistakes.json">mistakes</a></td>
         </tr>
 
         <tr>
@@ -418,6 +562,18 @@
         </tr>
 
         <tr>
+          <td><strong>ollama/qwen2.5-coder:7b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 48.04 tok/s</div></td>
+          <td><code>ollama-wishbench-v2-heal</code></td>
+          <td>47.6%</td>
+          <td>61.9%</td>
+          <td><strong>66.7%</strong> <span style="color:var(--ok);font-weight:700">(+19.0%)</span> <span class="badge-heal">1 auto-healed</span></td>
+          <td><strong>63.83</strong>/100</td>
+          <td><strong>50</strong>/100</td>
+          <td>50.64s</td>
+          <td><a href="../results/qwen2.5-coder_7b.manifest.json">manifest</a> &middot; <a href="../results/qwen2.5-coder_7b.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
           <td><strong>ollama/gemma2:9b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 33.32 tok/s</div></td>
           <td><code>ollama-wishbench-v2-heal</code></td>
           <td>42.9%</td>
@@ -442,18 +598,6 @@
         </tr>
 
         <tr>
-          <td><strong>ollama/qwen2.5-coder:7b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 48.04 tok/s</div></td>
-          <td><code>ollama-wishbench-v2-heal</code></td>
-          <td>47.6%</td>
-          <td>61.9%</td>
-          <td><strong>66.7%</strong> <span style="color:var(--ok);font-weight:700">(+19.0%)</span> <span class="badge-heal">1 auto-healed</span></td>
-          <td><strong>63.83</strong>/100</td>
-          <td><strong>50</strong>/100</td>
-          <td>50.64s</td>
-          <td><a href="../results/qwen2.5-coder_7b.manifest.json">manifest</a> &middot; <a href="../results/qwen2.5-coder_7b.mistakes.json">mistakes</a></td>
-        </tr>
-
-        <tr>
           <td><strong>ollama/llama3.1:8b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 43.63 tok/s</div></td>
           <td><code>ollama-wishbench-v2-heal</code></td>
           <td>38.1%</td>
@@ -463,12 +607,24 @@
           <td><strong>25</strong>/100</td>
           <td>47.32s</td>
           <td><a href="../results/llama3.1_8b.manifest.json">manifest</a> &middot; <a href="../results/llama3.1_8b.mistakes.json">mistakes</a></td>
+        </tr>
+
+        <tr>
+          <td><strong>ollama/llama3.2:3b</strong><div class="meta">Colab NVIDIA L4, 23034 MiB &middot; 90.22 tok/s</div></td>
+          <td><code>ollama-wishbench-v2-heal</code></td>
+          <td>28.6%</td>
+          <td>38.1%</td>
+          <td><strong>61.9%</strong> <span style="color:var(--ok);font-weight:700">(+33.3%)</span> <span class="badge-heal">5 auto-healed</span></td>
+          <td><strong>55.67</strong>/100</td>
+          <td><strong>50</strong>/100</td>
+          <td>28.28s</td>
+          <td><a href="../results/llama3.2_3b.manifest.json">manifest</a> &middot; <a href="../results/llama3.2_3b.mistakes.json">mistakes</a></td>
         </tr></tbody>
       </table>
       </div>
       <script>
       (function () {
-        var DATA = [{"model":"ollama/qwen2.5-coder:14b","shortName":"qwen2.5-coder:14b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.6667,"p2":0.7143,"p3":0.9048,"hasP2":true,"healRecovered":2,"byEngine":{"godot4":{"tasks":8,"p1":0.5,"p2":0.625,"p3":0.875},"web_game":{"tasks":8,"p1":0.75,"p2":0.75,"p3":0.875},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"qwen2.5-coder_14b.manifest.json"},{"model":"ollama/gemma3:27b-it-qat","shortName":"gemma3:27b-it-qat","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.7143,"p2":0.7619,"p3":0.9048,"hasP2":true,"healRecovered":1,"byEngine":{"godot4":{"tasks":8,"p1":0.5,"p2":0.625,"p3":0.875},"web_game":{"tasks":8,"p1":0.75,"p2":0.75,"p3":0.875},"unity_static":{"tasks":5,"p1":1,"p2":1,"p3":1}},"file":"gemma3_27b-it-qat.manifest.json"},{"model":"ollama/qwen2.5-coder:32b","shortName":"qwen2.5-coder:32b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.7143,"p2":0.8095,"p3":0.9048,"hasP2":true,"healRecovered":2,"byEngine":{"godot4":{"tasks":8,"p1":0.5,"p2":0.625,"p3":0.875},"web_game":{"tasks":8,"p1":0.75,"p2":0.875,"p3":0.875},"unity_static":{"tasks":5,"p1":1,"p2":1,"p3":1}},"file":"qwen2.5-coder_32b.manifest.json"},{"model":"ollama/deepseek-r1:14b","shortName":"deepseek-r1:14b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.5238,"p2":0.6667,"p3":0.8571,"hasP2":true,"healRecovered":3,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.375,"p3":0.75},"web_game":{"tasks":8,"p1":0.625,"p2":0.875,"p3":0.875},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"deepseek-r1_14b.manifest.json"},{"model":"ollama/qwen3:14b","shortName":"qwen3:14b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.6667,"p2":0.8571,"p3":0.8571,"hasP2":true,"healRecovered":0,"byEngine":{"godot4":{"tasks":8,"p1":0.375,"p2":0.625,"p3":0.625},"web_game":{"tasks":8,"p1":0.875,"p2":1,"p3":1},"unity_static":{"tasks":5,"p1":0.8,"p2":1,"p3":1}},"file":"qwen3_14b.manifest.json"},{"model":"ollama/qwen3-coder:30b","shortName":"qwen3-coder:30b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.7143,"p2":0.7619,"p3":0.8095,"hasP2":true,"healRecovered":0,"byEngine":{"godot4":{"tasks":8,"p1":0.5,"p2":0.625,"p3":0.75},"web_game":{"tasks":8,"p1":0.75,"p2":0.75,"p3":0.75},"unity_static":{"tasks":5,"p1":1,"p2":1,"p3":1}},"file":"qwen3-coder_30b.manifest.json"},{"model":"ollama/devstral:24b","shortName":"devstral:24b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.619,"p2":0.7619,"p3":0.8095,"hasP2":true,"healRecovered":1,"byEngine":{"godot4":{"tasks":8,"p1":0.375,"p2":0.625,"p3":0.75},"web_game":{"tasks":8,"p1":0.75,"p2":0.75,"p3":0.75},"unity_static":{"tasks":5,"p1":0.8,"p2":1,"p3":1}},"file":"devstral_24b.manifest.json"},{"model":"ollama/phi4:14b","shortName":"phi4:14b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.4762,"p2":0.6667,"p3":0.7619,"hasP2":true,"healRecovered":1,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.625,"p3":0.75},"web_game":{"tasks":8,"p1":0.5,"p2":0.5,"p3":0.625},"unity_static":{"tasks":5,"p1":0.8,"p2":1,"p3":1}},"file":"phi4_14b.manifest.json"},{"model":"ollama/codestral:22b","shortName":"codestral:22b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.4762,"p2":0.5714,"p3":0.7143,"hasP2":true,"healRecovered":3,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.375,"p3":0.625},"web_game":{"tasks":8,"p1":0.625,"p2":0.75,"p3":0.75},"unity_static":{"tasks":5,"p1":0.6,"p2":0.6,"p3":0.8}},"file":"codestral_22b.manifest.json"},{"model":"ollama/gemma2:9b","shortName":"gemma2:9b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.4286,"p2":0.5238,"p3":0.6667,"hasP2":true,"healRecovered":2,"byEngine":{"godot4":{"tasks":8,"p1":0.125,"p2":0.375,"p3":0.625},"web_game":{"tasks":8,"p1":0.5,"p2":0.5,"p3":0.5},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"gemma2_9b.manifest.json"},{"model":"ollama/deepseek-coder-v2:16b","shortName":"deepseek-coder-v2:16b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.4286,"p2":0.5238,"p3":0.6667,"hasP2":true,"healRecovered":3,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.375,"p3":0.625},"web_game":{"tasks":8,"p1":0.375,"p2":0.5,"p3":0.5},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"deepseek-coder-v2_16b.manifest.json"},{"model":"ollama/qwen2.5-coder:7b","shortName":"qwen2.5-coder:7b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.4762,"p2":0.619,"p3":0.6667,"hasP2":true,"healRecovered":1,"byEngine":{"godot4":{"tasks":8,"p1":0.375,"p2":0.625,"p3":0.625},"web_game":{"tasks":8,"p1":0.375,"p2":0.5,"p3":0.5},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"qwen2.5-coder_7b.manifest.json"},{"model":"ollama/llama3.1:8b","shortName":"llama3.1:8b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.381,"p2":0.5238,"p3":0.619,"hasP2":true,"healRecovered":2,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.5,"p3":0.625},"web_game":{"tasks":8,"p1":0.25,"p2":0.375,"p3":0.375},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"llama3.1_8b.manifest.json"}];
+        var DATA = [{"model":"ollama/wishsmith-gamecoder:14b","shortName":"wishsmith-gamecoder:14b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.7143,"p2":0.9048,"p3":0.9048,"hasP2":true,"healRecovered":0,"byEngine":{"godot4":{"tasks":8,"p1":0.5,"p2":1,"p3":1},"web_game":{"tasks":8,"p1":0.75,"p2":0.75,"p3":0.75},"unity_static":{"tasks":5,"p1":1,"p2":1,"p3":1}},"file":"wishsmith-gamecoder_14b.manifest.json"},{"model":"ollama/qwen2.5-coder:32b","shortName":"qwen2.5-coder:32b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.7143,"p2":0.8095,"p3":0.9048,"hasP2":true,"healRecovered":2,"byEngine":{"godot4":{"tasks":8,"p1":0.5,"p2":0.625,"p3":0.875},"web_game":{"tasks":8,"p1":0.75,"p2":0.875,"p3":0.875},"unity_static":{"tasks":5,"p1":1,"p2":1,"p3":1}},"file":"qwen2.5-coder_32b.manifest.json"},{"model":"ollama/gemma3:27b-it-qat","shortName":"gemma3:27b-it-qat","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.7143,"p2":0.7619,"p3":0.9048,"hasP2":true,"healRecovered":1,"byEngine":{"godot4":{"tasks":8,"p1":0.5,"p2":0.625,"p3":0.875},"web_game":{"tasks":8,"p1":0.75,"p2":0.75,"p3":0.875},"unity_static":{"tasks":5,"p1":1,"p2":1,"p3":1}},"file":"gemma3_27b-it-qat.manifest.json"},{"model":"ollama/qwen2.5-coder:14b","shortName":"qwen2.5-coder:14b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.6667,"p2":0.7143,"p3":0.9048,"hasP2":true,"healRecovered":2,"byEngine":{"godot4":{"tasks":8,"p1":0.5,"p2":0.625,"p3":0.875},"web_game":{"tasks":8,"p1":0.75,"p2":0.75,"p3":0.875},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"qwen2.5-coder_14b.manifest.json"},{"model":"ollama/qwen3:14b","shortName":"qwen3:14b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.6667,"p2":0.8571,"p3":0.8571,"hasP2":true,"healRecovered":0,"byEngine":{"godot4":{"tasks":8,"p1":0.375,"p2":0.625,"p3":0.625},"web_game":{"tasks":8,"p1":0.875,"p2":1,"p3":1},"unity_static":{"tasks":5,"p1":0.8,"p2":1,"p3":1}},"file":"qwen3_14b.manifest.json"},{"model":"ollama/deepseek-r1:14b","shortName":"deepseek-r1:14b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.5238,"p2":0.6667,"p3":0.8571,"hasP2":true,"healRecovered":3,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.375,"p3":0.75},"web_game":{"tasks":8,"p1":0.625,"p2":0.875,"p3":0.875},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"deepseek-r1_14b.manifest.json"},{"model":"ollama/mistral-small3.1:24b","shortName":"mistral-small3.1:24b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.5238,"p2":0.6667,"p3":0.8571,"hasP2":true,"healRecovered":3,"byEngine":{"godot4":{"tasks":8,"p1":0.375,"p2":0.625,"p3":0.75},"web_game":{"tasks":8,"p1":0.75,"p2":0.75,"p3":0.875},"unity_static":{"tasks":5,"p1":0.4,"p2":0.6,"p3":1}},"file":"mistral-small3.1_24b.manifest.json"},{"model":"ollama/gemma3:12b","shortName":"gemma3:12b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.6667,"p2":0.8095,"p3":0.8095,"hasP2":true,"healRecovered":0,"byEngine":{"godot4":{"tasks":8,"p1":0.375,"p2":0.625,"p3":0.625},"web_game":{"tasks":8,"p1":0.75,"p2":0.875,"p3":0.875},"unity_static":{"tasks":5,"p1":1,"p2":1,"p3":1}},"file":"gemma3_12b.manifest.json"},{"model":"ollama/qwen3-coder:30b","shortName":"qwen3-coder:30b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.7143,"p2":0.7619,"p3":0.8095,"hasP2":true,"healRecovered":0,"byEngine":{"godot4":{"tasks":8,"p1":0.5,"p2":0.625,"p3":0.75},"web_game":{"tasks":8,"p1":0.75,"p2":0.75,"p3":0.75},"unity_static":{"tasks":5,"p1":1,"p2":1,"p3":1}},"file":"qwen3-coder_30b.manifest.json"},{"model":"ollama/devstral:24b","shortName":"devstral:24b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.619,"p2":0.7619,"p3":0.8095,"hasP2":true,"healRecovered":1,"byEngine":{"godot4":{"tasks":8,"p1":0.375,"p2":0.625,"p3":0.75},"web_game":{"tasks":8,"p1":0.75,"p2":0.75,"p3":0.75},"unity_static":{"tasks":5,"p1":0.8,"p2":1,"p3":1}},"file":"devstral_24b.manifest.json"},{"model":"ollama/wishsmith-gamecoder:7b-v02","shortName":"wishsmith-gamecoder:7b-v02","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.6667,"p2":0.7143,"p3":0.7619,"hasP2":true,"healRecovered":1,"byEngine":{"godot4":{"tasks":8,"p1":0.5,"p2":0.5,"p3":0.625},"web_game":{"tasks":8,"p1":0.625,"p2":0.75,"p3":0.75},"unity_static":{"tasks":5,"p1":1,"p2":1,"p3":1}},"file":"wishsmith-gamecoder_7b-v02.manifest.json"},{"model":"ollama/qwen2.5-coder:3b","shortName":"qwen2.5-coder:3b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.5238,"p2":0.6667,"p3":0.7619,"hasP2":true,"healRecovered":2,"byEngine":{"godot4":{"tasks":8,"p1":0.125,"p2":0.5,"p3":0.75},"web_game":{"tasks":8,"p1":0.625,"p2":0.625,"p3":0.625},"unity_static":{"tasks":5,"p1":1,"p2":1,"p3":1}},"file":"qwen2.5-coder_3b.manifest.json"},{"model":"ollama/phi4:14b","shortName":"phi4:14b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.4762,"p2":0.6667,"p3":0.7619,"hasP2":true,"healRecovered":1,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.625,"p3":0.75},"web_game":{"tasks":8,"p1":0.5,"p2":0.5,"p3":0.625},"unity_static":{"tasks":5,"p1":0.8,"p2":1,"p3":1}},"file":"phi4_14b.manifest.json"},{"model":"ollama/codestral:22b","shortName":"codestral:22b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.4762,"p2":0.5714,"p3":0.7143,"hasP2":true,"healRecovered":3,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.375,"p3":0.625},"web_game":{"tasks":8,"p1":0.625,"p2":0.75,"p3":0.75},"unity_static":{"tasks":5,"p1":0.6,"p2":0.6,"p3":0.8}},"file":"codestral_22b.manifest.json"},{"model":"ollama/qwen2.5-coder:7b","shortName":"qwen2.5-coder:7b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.4762,"p2":0.619,"p3":0.6667,"hasP2":true,"healRecovered":1,"byEngine":{"godot4":{"tasks":8,"p1":0.375,"p2":0.625,"p3":0.625},"web_game":{"tasks":8,"p1":0.375,"p2":0.5,"p3":0.5},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"qwen2.5-coder_7b.manifest.json"},{"model":"ollama/gemma2:9b","shortName":"gemma2:9b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.4286,"p2":0.5238,"p3":0.6667,"hasP2":true,"healRecovered":2,"byEngine":{"godot4":{"tasks":8,"p1":0.125,"p2":0.375,"p3":0.625},"web_game":{"tasks":8,"p1":0.5,"p2":0.5,"p3":0.5},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"gemma2_9b.manifest.json"},{"model":"ollama/deepseek-coder-v2:16b","shortName":"deepseek-coder-v2:16b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.4286,"p2":0.5238,"p3":0.6667,"hasP2":true,"healRecovered":3,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.375,"p3":0.625},"web_game":{"tasks":8,"p1":0.375,"p2":0.5,"p3":0.5},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"deepseek-coder-v2_16b.manifest.json"},{"model":"ollama/llama3.1:8b","shortName":"llama3.1:8b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.381,"p2":0.5238,"p3":0.619,"hasP2":true,"healRecovered":2,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.5,"p3":0.625},"web_game":{"tasks":8,"p1":0.25,"p2":0.375,"p3":0.375},"unity_static":{"tasks":5,"p1":0.8,"p2":0.8,"p3":1}},"file":"llama3.1_8b.manifest.json"},{"model":"ollama/llama3.2:3b","shortName":"llama3.2:3b","suite":"wishbench-v2-21tasks","tasks":21,"p1":0.2857,"p2":0.381,"p3":0.619,"hasP2":true,"healRecovered":5,"byEngine":{"godot4":{"tasks":8,"p1":0.25,"p2":0.5,"p3":0.5},"web_game":{"tasks":8,"p1":0.5,"p2":0.5,"p3":0.5},"unity_static":{"tasks":5,"p1":0,"p2":0,"p3":1}},"file":"llama3.2_3b.manifest.json"}];
         var svg = document.getElementById('wb-chart');
         var btns = document.querySelectorAll('.fbtn');
         if (!svg || !btns.length) return;

@@ -1,0 +1,8 @@
+{
+  "id": "MM-GOOD-15_godot_tool_addon_and_passive_area3d",
+  "title": "Valid Godot 4 @tool editor addon with OS.execute and passive Area3D (monitoring=false, collision_mask=0)",
+  "kind": "project",
+  "allowWarnings": true,
+  "requiresGodot": false,
+  "discoveredBy": "300-repo real-world OSS calibration (godot-open-rts & TakiGodotTemplate)"
+}

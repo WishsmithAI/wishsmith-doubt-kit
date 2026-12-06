@@ -17,6 +17,8 @@ Turns a Session 3 `wishsmith.forge_queue/1` JSON manifest into Godot 4.4 + WebGL
 import gc
 import json
 import os
+os.environ.setdefault("USE_TF", "0")
+os.environ.setdefault("USE_FLAX", "0")
 import shutil
 import subprocess
 import sys
@@ -25,7 +27,9 @@ import urllib.request
 
 QUEUE_PATH = os.environ.get("FORGE_QUEUE", "/content/forge_queue_batch1.json")
 OUT_ROOT = os.environ.get("FORGE_OUT_DIR", "/content/forge_out")
-MAX_ITEMS = int(os.environ.get("FORGE_MAX_ITEMS", "20"))
+MAX_ITEMS = int(os.environ.get("FORGE_MAX_ITEMS", "40"))
+TAR_OUT = os.environ.get("FORGE_TAR_OUT", "/content/forge_batch_ready.tar.gz")
+ALBEDO_SAT = float(os.environ.get("FORGE_ALBEDO_SAT", "1.22"))
 BLENDER_VER = "4.2.3"
 BLENDER_URL = f"https://download.blender.org/release/Blender4.2/blender-{BLENDER_VER}-linux-x64.tar.xz"
 BLENDER_BIN = f"/content/tools/blender-{BLENDER_VER}-linux-x64/blender"
@@ -56,17 +60,28 @@ if len(meshes) > 1:
 obj = bpy.context.view_layer.objects.active
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
-# Count triangles via triangulated eval
-depsgraph = bpy.context.evaluated_depsgraph_get()
-eval_obj = obj.evaluated_get(depsgraph)
-tmp_mesh = eval_obj.to_mesh()
-tmp_mesh.calc_loop_triangles()
-cur_tris = len(tmp_mesh.loop_triangles)
-eval_obj.to_mesh_clear()
+# Clean up duplicate vertices and run up to 3 decimate passes so spiky/foliage meshes ALWAYS stay <= max_tris!
+bpy.ops.object.mode_set(mode='EDIT')
+bpy.ops.mesh.select_all(action='SELECT')
+bpy.ops.mesh.remove_doubles(threshold=0.0008)
+bpy.ops.object.mode_set(mode='OBJECT')
 
-if cur_tris > max_tris:
-    ratio = max(0.01, min(0.99, (max_tris * 0.92) / float(cur_tris)))
-    mod = obj.modifiers.new(name="Decimate", type='DECIMATE')
+for _pass in range(4):
+    if _pass > 0:
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.mesh.remove_doubles(threshold=0.004 * _pass)
+        bpy.ops.object.mode_set(mode='OBJECT')
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    eval_obj = obj.evaluated_get(depsgraph)
+    tmp_mesh = eval_obj.to_mesh()
+    tmp_mesh.calc_loop_triangles()
+    cur_tris = len(tmp_mesh.loop_triangles)
+    eval_obj.to_mesh_clear()
+    if cur_tris <= max_tris:
+        break
+    ratio = max(0.01, min(0.92, (max_tris * 0.85) / float(cur_tris)))
+    mod = obj.modifiers.new(name=f"Decimate_{_pass}", type='DECIMATE')
     mod.decimate_type = 'COLLAPSE'
     mod.ratio = ratio
     mod.use_collapse_triangulate = True
@@ -132,8 +147,12 @@ if not has_img_tex and len(obj.data.color_attributes) > 0:
         bsdf.inputs['Roughness'].default_value = 0.72
         vcol = nt.nodes.new('ShaderNodeVertexColor')
         vcol.layer_name = obj.data.color_attributes[0].name
+        hsv = nt.nodes.new('ShaderNodeHueSaturation')
+        hsv.inputs['Saturation'].default_value = float(os.environ.get("FORGE_ALBEDO_SAT", "1.22"))
+        hsv.inputs['Value'].default_value = 1.04
         emit = nt.nodes.new('ShaderNodeEmission')
-        nt.links.new(vcol.outputs['Color'], emit.inputs['Color'])
+        nt.links.new(vcol.outputs['Color'], hsv.inputs['Color'])
+        nt.links.new(hsv.outputs['Color'], emit.inputs['Color'])
         nt.links.new(emit.outputs['Emission'], out_n.inputs['Surface'])
 
         tex_img = bpy.data.images.new(name="AlbedoBaked", width=512, height=512)
@@ -361,6 +380,36 @@ def stage2_trellis_to_glb(items, concepts_dir, raw_dir):
         return stage2_triposr_fallback(todo, concepts_dir, raw_dir)
 
 
+def patch_glb_godot_webp(glb_path):
+    """Copy EXT_texture_webp.source -> textures[].source for Godot 4.4.1 GLTFDocument compatibility."""
+    import struct
+    raw = open(glb_path, "rb").read()
+    if len(raw) < 20 or raw[:4] != b"glTF":
+        return False
+    json_len = struct.unpack_from("<I", raw, 12)[0]
+    if raw[16:20] != b"JSON" or 20 + json_len > len(raw):
+        return False
+    gltf = json.loads(raw[20:20 + json_len].decode("utf-8"))
+    rest = raw[20 + json_len:]
+    changed = False
+    if isinstance(gltf.get("textures"), list) and gltf.get("images"):
+        for tex in gltf["textures"]:
+            if "source" not in tex and isinstance(tex.get("extensions"), dict):
+                w = tex["extensions"].get("EXT_texture_webp")
+                if isinstance(w, dict) and "source" in w:
+                    tex["source"] = w["source"]
+                    changed = True
+    if not changed:
+        return False
+    jb = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
+    pad = (4 - (len(jb) % 4)) % 4
+    if pad:
+        jb += b" " * pad
+    hdr = struct.pack("<4sIIII", b"glTF", 2, 20 + len(jb) + len(rest), len(jb), 0x4E4F534A)
+    open(glb_path, "wb").write(hdr + jb + rest)
+    return True
+
+
 def main():
     os.makedirs(OUT_ROOT, exist_ok=True)
     if os.path.exists("/content/wishsmith_local.tar.gz") and not os.path.exists(os.path.join(REPO_DIR, "bin", "wishsmith.mjs")):
@@ -368,7 +417,7 @@ def main():
         sh(f'tar -xzf /content/wishsmith_local.tar.gz -C "{REPO_DIR}"')
     if not shutil.which("node"):
         sh("curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null 2>&1 && apt-get install -y -qq nodejs >/dev/null", check=False)
-    sh('pip install -q "transformers<5.0.0,>=4.46.0" diffusers accelerate sentencepiece protobuf pillow')
+    sh('pip install -q --upgrade "protobuf>=7.36.0" && pip install -q "transformers<5.0.0,>=4.46.0" diffusers accelerate sentencepiece pillow')
 
     queue = json.load(open(QUEUE_PATH, "r", encoding="utf-8"))
     items = sorted(queue.get("items", []), key=lambda x: (x.get("priority", 9), x.get("id", "")))[:MAX_ITEMS]
@@ -403,6 +452,7 @@ def main():
         if rc != 0 or not os.path.exists(out_glb):
             print(f"WARN: Blender normalization failed for {it['id']}", flush=True)
             continue
+        patch_glb_godot_webp(out_glb)
         meta = json.load(open(out_meta, "r", encoding="utf-8"))
         # Copy studio concept render as thumbnail
         thumb_src = os.path.join(concepts_dir, f"{it['id']}.png")
@@ -439,7 +489,29 @@ def main():
         print("\n=== STAGE 4: Verifying ALL forged GLBs with wishsmith pantry-check ===", flush=True)
         sh(f'node "{REPO_DIR}/bin/wishsmith.mjs" pantry-check "{ready_dir}" --json', check=False)
 
-    tar_out = "/content/forge_batch_ready.tar.gz"
+    # Build contact sheet of all concept renders for instant visual QC
+    try:
+        from PIL import Image, ImageDraw
+        cols = 5
+        rows = max(1, (len(items) + cols - 1) // cols)
+        cell = 256
+        sheet = Image.new("RGB", (cols * cell, rows * cell), (245, 247, 250))
+        draw = ImageDraw.Draw(sheet)
+        for i, it in enumerate(items):
+            p = os.path.join(concepts_dir, f"{it['id']}.png")
+            if os.path.exists(p):
+                im = Image.open(p).convert("RGB").resize((cell, cell), Image.LANCZOS)
+                r, c = divmod(i, cols)
+                sheet.paste(im, (c * cell, r * cell))
+                draw.rectangle([c * cell, r * cell + cell - 22, c * cell + cell, r * cell + cell], fill=(15, 23, 42))
+                draw.text((c * cell + 6, r * cell + cell - 18), it["id"], fill=(241, 245, 249))
+        sheet_path = os.path.join(ready_dir, "concepts_sheet.png")
+        sheet.save(sheet_path)
+        print(f"CONTACT_SHEET ok {sheet_path}", flush=True)
+    except Exception as sheet_err:
+        print(f"CONTACT_SHEET warn: {sheet_err}", flush=True)
+
+    tar_out = TAR_OUT
     sh(f'tar -czf "{tar_out}" -C "{ready_dir}" .')
     print(f"FORGE_DONE assets={len(catalog_assets)} tar={tar_out} bytes={os.path.getsize(tar_out)}", flush=True)
 

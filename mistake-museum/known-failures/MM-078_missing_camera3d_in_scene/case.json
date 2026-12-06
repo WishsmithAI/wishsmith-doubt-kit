@@ -1,0 +1,9 @@
+{
+  "id": "MM-078_missing_camera3d_in_scene",
+  "title": "14B/24B LLM-harvested bug: 3D Godot 4 scene missing any Camera3D (FC-CAM-01)",
+  "kind": "project",
+  "expectedCode": "FC-CAM-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (deepseek-r1:14b, qwen3:14b & devstral:24b on CREATE-GD-01/02)"
+}

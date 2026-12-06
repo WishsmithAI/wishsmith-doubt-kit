@@ -1,0 +1,6 @@
+[general]
+config_version=5
+
+[application]
+config/name="MM075"
+run/main_scene="res://scenes/main.tscn"

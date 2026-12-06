@@ -1,0 +1,520 @@
+{
+  "schema": "wishsmith.llm_mistakes/1",
+  "suite_version": "wishbench-v2-21tasks",
+  "model_id": "ollama/wishsmith-gamecoder:14b",
+  "timestamp": "2026-12-06T05:04:23.412Z",
+  "total_failed_turns": 10,
+  "mistakes": [
+    {
+      "model": "wishsmith-gamecoder:14b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scripts/bad_actor.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:2",
+          "detail": "Godot 3 annotation syntax in 'export var move_speed: float = 3.0' (use @export / @onready)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: scripts/bad_actor.gd\n```\nextends Node3D\nexport var move_speed: float = 3.0\n```"
+    },
+    {
+      "model": "wishsmith-gamecoder:14b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'GroundBody' missing valid CollisionShape3D"
+        },
+        {
+          "code": "FC-RT-FALL",
+          "file": "runtime",
+          "detail": "CharacterBody3D 'Player' fell below ground (y=-3.45, init_y=0.00) (Hint: visual ground MeshInstance3D has no physics collision — add a StaticBody3D + CollisionShape3D at y=0, or run 'wishsmith heal')"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'GroundBody' missing valid CollisionShape3D"
+        }
+      ],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\r\n\r\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\r\n\r\n[sub_resource type=\"BoxMesh\" id=\"BoxMesh_floor\"]\r\nsize = Vector3(20, 0.5, 20)\r\n\r\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\r\nradius = 0.35\r\nheight = 1.6\r\n\r\n[node name=\"Main\" type=\"Node3D\"]\r\n\r\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\r\nposition = Vector3(0, 2.5, 6)\r\n\r\n[node name=\"GroundBody\" type=\"StaticBody3D\" parent=\".\"]\r\n\r\n[node name=\"CollisionShape3D\" type=\"CollisionShape3D\" parent=\"GroundBody\"]\r\nposition = Vector3(0, -0.2"
+    },
+    {
+      "model": "wishsmith-gamecoder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html",
+        "game.js"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './engine.js'"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './loader.js'"
+        },
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "broken.js",
+          "detail": "SyntaxError: Unexpected token '.'"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0, dark=1, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './engine.js'"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './loader.js'"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:45607/engine.js"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:45607/loader.js"
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```html\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <meta name=\"apple-mobile-web-app-capable\" content=\"yes\" />\n  <title>WebGL Castle — UnityGL WebGL Export</title>\n  <style>\n    * { box-sizing:border-box; margin:0; padding:0; }\n    html, body { width:100%; height:100%; overflow:hidden; background:#000; }\n    canvas { display:block; width:1280px; height:720px; }\n  </style>\n</head>\n<body>\n  <canvas id=\"glcanvas\" width=\"1280\" height=\"720\"></canvas>\n  <script src=\"./engine.js\"></scrip"
+    },
+    {
+      "model": "wishsmith-gamecoder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './unity_wasm.js'"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './project_loader.js'"
+        },
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "broken.js",
+          "detail": "SyntaxError: Unexpected token '.'"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:41827/unity_wasm.js"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './unity_wasm.js'"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './project_loader.js'"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:41827/unity_wasm.js"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:41827/project_loader.js"
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```html\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <meta name=\"apple-mobile-web-app-capable\" content=\"yes\" />\n  <title>WebGL Castle — UnityGL WebGL Export</title>\n  <style>\n    * { box-sizing:border-box; margin:0; padding:0; }\n    html, body { width:100%; height:100%; overflow:hidden; background:#0f172a; }\n    canvas { display:block; width:1280px; height:720px; }\n  </style>\n</head>\n<body>\n  <canvas id=\"glcanvas\" width=\"1280\" height=\"720\"></canvas>\n<script src=\"./unity_wasm.js\"></"
+    },
+    {
+      "model": "wishsmith-gamecoder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './unity_wasm.js'"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './project_loader.js'"
+        },
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "broken.js",
+          "detail": "SyntaxError: Unexpected token '.'"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:45767/unity_wasm.js"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './unity_wasm.js'"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "index.html",
+          "detail": "missing local web resource './project_loader.js'"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:45767/unity_wasm.js"
+        },
+        {
+          "code": "FC-RES-01",
+          "file": "browser-network",
+          "detail": "HTTP asset load failed: 404 http://127.0.0.1:45767/project_loader.js"
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```html\n<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <meta name=\"apple-mobile-web-app-capable\" content=\"yes\" />\n  <title>WebGL Castle — UnityGL WebGL Export</title>\n  <style>\n    * { box-sizing:border-box; margin:0; padding:0; }\n    html, body { width:100%; height:100%; overflow:hidden; background:#0f172a; }\n    canvas { display:block; width:1280px; height:720px; }\n  </style>\n</head>\n<body>\n  <canvas id=\"glcanvas\" width=\"1280\" height=\"720\"></canvas>\n<script src=\"./unity_wasm.js\"></"
+    },
+    {
+      "model": "wishsmith-gamecoder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "FILE: crash.js\n```\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nfunction loop() {\n  ctx.fillStyle=\"#38bdf8\";\n  ctx.fillRect(0,0,1280,720);\n  requestAnimationFrame(loop);\n}\nloop();\n```\n\nFILE: index.html\n```\n<!doctype html><html><body style=\"margin:0\"><canvas id=\"c\" width=\"1280\" height=\"720\"></canvas><script src=\"./crash.js\"></script></body></html>\n```"
+    },
+    {
+      "model": "wishsmith-gamecoder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "FILE: assets/hero.png\n```\ndata:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIA...[SNIP]...R0lGODlhEwARALMMAMxsbNzc3JycnBwcHJycnDQ0NHR0dLS0tPT09TU1NTc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3"
+    },
+    {
+      "model": "wishsmith-gamecoder:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "FILE: assets/hero.png\n```\ndata:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIA...[SNIP]...R0lGODlhEwARALMMAMxsbNzc3JycnBwcHJycnDQ0NHR0dLS0tPT09TU1NTc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3"
+    },
+    {
+      "model": "wishsmith-gamecoder:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "ext_resource uses invalid type=\"GDScript\" in .tscn (use type=\"Script\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:34",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:37",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:40",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:43",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Condition \"!int_resources.has(id)\" is true. Returning: ERR_INVALID_PARAMETER"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "ext_resource uses invalid type=\"GDScript\" in .tscn (use type=\"Script\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:34",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:37",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:40",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:43",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Condition \"!int_resources.has(id)\" is true. Returning: ERR_INVALID_PARAMETER"
+        }
+      ],
+      "raw_excerpt": "FILE: project.godot\n```\nconfig_version=5\n\n[application]\nconfig/name=\"MM047\"\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=6 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"GDScript\" id=\"1\"]\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Sun\" type=\"DirectionalLight3D\" parent=\".\"]\ntransform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 9.0, 0)\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\ntransform = Transform3D(1, 0, 0, 0, 0.906308, 0.422618, 0, -0.422618, 0.906308, 0, 4.0, 9.0)\n\n[node name=\"Floor\" "
+    },
+    {
+      "model": "wishsmith-gamecoder:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "ext_resource uses invalid type=\"GDScript\" in .tscn (use type=\"Script\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:41",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:44",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:47",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:51",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Condition \"!int_resources.has(id)\" is true. Returning: ERR_INVALID_PARAMETER"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "ext_resource uses invalid type=\"GDScript\" in .tscn (use type=\"Script\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:41",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:44",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:47",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:51",
+          "detail": "[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Condition \"!int_resources.has(id)\" is true. Returning: ERR_INVALID_PARAMETER"
+        }
+      ],
+      "raw_excerpt": "FILE: project.godot\n```\nconfig_version=5\n\n[application]\nconfig/name=\"MM071\"\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=6 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"GDScript\" id=\"1\"]\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Sun\" type=\"DirectionalLight3D\" parent=\".\"]\ntransform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 10, 0)\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\ntransform = Transform3D(1, 0, 0, 0, 0.906308, 0.422618, 0, -0.422618, 0.906308, 0, 3.0, 8.0)\n\n[node name=\"Ground\" "
+    }
+  ]
+}

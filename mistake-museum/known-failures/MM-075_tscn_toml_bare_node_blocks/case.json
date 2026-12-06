@@ -1,0 +1,9 @@
+{
+  "id": "MM-075_tscn_toml_bare_node_blocks",
+  "title": "24B LLM-harvested bug: TOML-style bare [node] blocks and [general] config_version in project.godot (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (devstral:24b on CREATE-GD-01/02)"
+}

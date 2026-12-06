@@ -1,0 +1,9 @@
+{
+  "assets": [
+    {
+      "id": "bad_webp_missing_source",
+      "file": "bad_webp.glb",
+      "license": "MIT"
+    }
+  ]
+}

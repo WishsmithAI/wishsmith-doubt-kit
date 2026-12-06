@@ -175,11 +175,11 @@ export function runMuseumSuite(opts = {}) {
         }
       }
 
-      const fastOk = fastRes.ok && fastRes.findings.length === 0;
+      const fastOk = fastRes.ok && (meta.allowWarnings ? fastRes.findings.every((f) => f.severity === 'warn') : fastRes.findings.length === 0);
       const runtimeOk = visualMissingDisplay
         ? false
         : runtimeRes
-          ? runtimeRes.ok && runtimeRes.findings.length === 0
+          ? runtimeRes.ok && (meta.allowWarnings ? runtimeRes.findings.every((f) => f.severity === 'warn') : runtimeRes.findings.length === 0)
           : skippedRuntime || !(meta.requiresGodot || meta.requiresVisual);
       const allFindings = [...fastRes.findings, ...(runtimeRes ? runtimeRes.findings : [])];
       const ok = fastOk && runtimeOk;
@@ -412,6 +412,30 @@ export function runMuseumSuite(opts = {}) {
     }
   }
 
+  // Frontier LLM .tscn structural & missing Camera3D auto-repair proofs (FIX-TSCN-03, FIX-CAM-01)
+  for (const [caseName, testId, expectedFixCode] of [
+    ['MM-075_tscn_toml_bare_node_blocks', 'MM-075_AUTOFIX_TOML_NODE_BLOCKS', 'FIX-TSCN-03'],
+    ['MM-076_tscn_class_section_headers_and_children_prop', 'MM-076_AUTOFIX_CLASS_HEADERS', 'FIX-TSCN-03'],
+    ['MM-077_tscn_node_subresource_and_mesh_as_shape', 'MM-077_AUTOFIX_NODE_SUBRES_AND_MESH_SHAPE', 'FIX-TSCN-03'],
+    ['MM-078_missing_camera3d_in_scene', 'MM-078_AUTOFIX_MISSING_CAMERA3D', 'FIX-CAM-01'],
+  ]) {
+    const fDir = join(KNOWN_DIR, caseName);
+    if (existsSync(fDir)) {
+      const tmpT3 = mkdtempSync(join(tmpdir(), 'wishsmith-tscn3-fix-'));
+      try {
+        cpSync(fDir, tmpT3, { recursive: true });
+        const fixRes = runFloatFix(tmpT3, { apply: true });
+        const postCheck = runFloatCheck(tmpT3, { tier: godotPath ? 'full' : 'fast', godotPath });
+        const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === expectedFixCode);
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: testId, status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+      } finally {
+        rmSync(tmpT3, { recursive: true, force: true });
+      }
+    }
+  }
+
   // Unity static YAML auto-repair checks (FIX-UNI-SCALE-01, FIX-UNI-PHYS-01, FIX-UNI-CAM-01)
   for (const [caseName, testId, expectedFixCode] of [
     ['MM-UNI-002_zero_local_scale', 'MM-UNI-002_AUTOFIX_SCALE', 'FIX-UNI-SCALE-01'],
@@ -461,6 +485,25 @@ export function runMuseumSuite(opts = {}) {
         results.push({ id: testId, status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
       } finally {
         rmSync(tmpW, { recursive: true, force: true });
+      }
+    }
+  }
+
+  // Binary GLB Godot 4.4 EXT_texture_webp compatibility auto-repair check (FIX-GLB-01)
+  {
+    const gDir = join(KNOWN_DIR, 'MM-079_glb_ext_texture_webp_missing_source');
+    if (existsSync(gDir)) {
+      const tmpG = mkdtempSync(join(tmpdir(), 'wishsmith-glb-fix-'));
+      try {
+        cpSync(gDir, tmpG, { recursive: true });
+        const fixRes = runFloatFix(tmpG, { apply: true, engine: 'glb_pantry' });
+        const postCheck = runFloatCheck(tmpG, { tier: 'fast', engine: 'glb_pantry' });
+        const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-GLB-01');
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: 'MM-079_AUTOFIX_GLB_WEBP', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+      } finally {
+        rmSync(tmpG, { recursive: true, force: true });
       }
     }
   }

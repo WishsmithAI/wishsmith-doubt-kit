@@ -9,6 +9,7 @@ import { runWebAutoFix } from '../adapters/web_fixer.mjs';
 import { fixScenesInProject } from './fixers/scene_fixer.mjs';
 import { fixGdscriptsInProject } from './fixers/gdscript_fixer.mjs';
 import { fixBakedRecipeInProject } from './fixers/recipe_fixer.mjs';
+import { fixGlbsInProject } from './fixers/glb_fixer.mjs';
 
 export function runFloatFix(projectDir, opts = {}) {
   const absDir = resolve(projectDir);
@@ -61,6 +62,27 @@ export function runFloatFix(projectDir, opts = {}) {
     return report;
   }
 
+  if (engine === 'glb_pantry') {
+    const before = runFloatCheck(absDir, { tier: 'fast', engine: 'glb_pantry' });
+    const fixes = fixGlbsInProject(absDir, apply);
+    const after = apply ? runFloatCheck(absDir, { tier: 'fast', engine: 'glb_pantry' }) : before;
+    const report = {
+      engine: 'glb_pantry',
+      mode: apply ? 'apply' : 'dry-run',
+      projectDir: absDir,
+      beforeErrors: before.findings.length,
+      fixesPlannedOrApplied: fixes.length,
+      afterErrors: after.findings.length,
+      ok: apply ? after.ok : true,
+      fixes,
+      remainingFindings: after.findings,
+    };
+    if (apply) {
+      writeFileSync(join(absDir, '.wishsmith-fix-report.json'), JSON.stringify(report, null, 2) + '\n', 'utf8');
+    }
+    return report;
+  }
+
   let groundY = 0;
   const bakedPath = join(absDir, 'data', 'recipe_baked.json');
   if (existsSync(bakedPath)) {
@@ -94,7 +116,8 @@ export function runFloatFix(projectDir, opts = {}) {
   const sceneFixes = fixScenesInProject(absDir, groundY, apply, { probeFindings });
   const gdFixes = fixGdscriptsInProject(absDir, apply);
   const recipeFixes = fixBakedRecipeInProject(absDir, apply);
-  const fixes = [...sceneFixes, ...gdFixes, ...recipeFixes];
+  const glbFixes = fixGlbsInProject(absDir, apply);
+  const fixes = [...sceneFixes, ...gdFixes, ...recipeFixes, ...glbFixes];
   const after = apply ? runFloatCheck(absDir, { tier: checkTier, godotPath }) : before;
 
   const report = {

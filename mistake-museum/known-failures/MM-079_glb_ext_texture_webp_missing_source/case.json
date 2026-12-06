@@ -1,0 +1,9 @@
+{
+  "id": "MM-079_glb_ext_texture_webp_missing_source",
+  "title": "Blender 4.2+/5.2+ EXT_texture_webp GLB omits textures[].source causing Godot 4.4 GLTFDocument ERR_PARSE_ERROR (FC-GLB-WEBP-01)",
+  "kind": "pantry",
+  "expectedCode": "FC-GLB-WEBP-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Day 2 Cross-Session Pantry & 3D Forge Godot 4.4.1 GLTFDocument Audit"
+}

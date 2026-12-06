@@ -1,0 +1,40 @@
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(12, 0.5, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(12, 0.5, 12)
+
+[node]
+id = Root
+type = Node3D
+name = Main
+
+[node]
+id = Floor
+type = StaticBody3D
+parent = Root
+name = Floor
+position = Vector3(0, -0.25, 0)
+
+[node]
+id = FloorMesh
+type = MeshInstance3D
+parent = Floor
+name = FloorMesh
+mesh = SubResource("BoxMesh_1")
+
+[node]
+id = FloorCol
+type = CollisionShape3D
+parent = Floor
+name = FloorCol
+shape = SubResource("BoxShape3D_1")
+
+[node]
+id = Cam
+type = Camera3D
+parent = Root
+name = Camera3D
+position = Vector3(0, 4, 9)

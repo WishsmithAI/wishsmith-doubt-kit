@@ -276,7 +276,8 @@ export function runStaticChecks(projectDir) {
           add('error', 'FC-GD-01', `${rel}:${ln}`, 'FileAccess is abstract in Godot 4; use static FileAccess.open(path, mode) instead of FileAccess.new()', false, { fileRel: rel, line: ln });
         }
         if (/OS\.execute\s*\(/.test(line)) {
-          add('error', 'FC-GD-02', `${rel}:${ln}`, 'disallowed OS.execute call in generated script', false);
+          const isEditorToolAddon = rel.startsWith('addons/') && /^\s*@tool\b/m.test(text);
+          add(isEditorToolAddon ? 'warn' : 'error', 'FC-GD-02', `${rel}:${ln}`, isEditorToolAddon ? 'OS.execute call inside @tool editor addon (allowed for editor tooling)' : 'disallowed OS.execute call in generated script', false);
         }
         if (webNoThreads && !line.trim().startsWith('#') && /\bThread\.new\s*\(/.test(line)) {
           add(
@@ -428,10 +429,36 @@ export function runStaticChecks(projectDir) {
               'FC-PROJ-01',
               `${rel}:${ln}`,
               `invalid [sub_resource type="${nodeSubMatch[1]}"] in .tscn ('${nodeSubMatch[1]}' is a Node class, not a Resource; declare it as [node name="..." type="${nodeSubMatch[1]}" parent="."])`,
-              false,
+              true,
             );
           }
+        } else if (/^\[node\]\s*$/.test(line)) {
+          add(
+            'error',
+            'FC-PROJ-01',
+            `${rel}:${ln}`,
+            `bare TOML-style [node] header missing inline name="..." type="..." attributes in .tscn`,
+            true,
+          );
+        } else if (/^\[(Node3D|Node2D|Node|Camera3D|Camera2D|StaticBody3D|CharacterBody3D|RigidBody3D|Area3D|MeshInstance3D|CollisionShape3D|DirectionalLight3D|WorldEnvironment|CanvasLayer|Control|Label)\b/.test(line)) {
+          const classHdrMatch = line.match(/^\[([A-Za-z0-9_]+)\b/);
+          add(
+            'error',
+            'FC-PROJ-01',
+            `${rel}:${ln}`,
+            `invalid node-class section header [${classHdrMatch[1]} ...] in .tscn (must be [node name="..." type="${classHdrMatch[1]}" parent="."])`,
+            true,
+          );
         } else if (!line.startsWith(';') && !line.startsWith('[')) {
+          if (curSectionKind === 'node' && /^children\s*=/.test(line)) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              `${rel}:${ln}`,
+              `invalid 'children = ...' property inside [node] block (Godot .tscn declares hierarchy via parent="..." on child [node] headers)`,
+              true,
+            );
+          }
           if (curSectionKind === 'sub_resource' && curSectionType === 'BoxShape3D' && /^extents\s*=\s*Vector3\s*\(/.test(line)) {
             add(
               'error',
@@ -701,6 +728,8 @@ export function runStaticChecks(projectDir) {
         }
       }
       for (const area of areaBodies) {
+        // Passive hurtboxes/clickable targets explicitly set monitoring = false (detected by other bodies/rays, not active detectors)
+        if (area.sec.props.monitoring === 'false') continue;
         // Attached hurtboxes/detectors on a player/mob body intentionally exclude their own body layer
         const attachedToBody = hasDynamicAncestor(area.sec.attrs.parent);
         if (area.mask === 0 || (!attachedToBody && dynamicBodies.length > 0 && !dynamicBodies.some((d) => (area.mask & d.layer) !== 0))) {

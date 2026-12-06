@@ -186,7 +186,7 @@ function getArg(args, flag) {
 
 function parseFlexibleJson(raw, filePath = null) {
   if (filePath) {
-    return JSON.parse(readFileSync(resolve(filePath), 'utf8'));
+    return JSON.parse(readFileSync(resolve(filePath), 'utf8').replace(/^\uFEFF/, ''));
   }
   if (!raw) return null;
   try {

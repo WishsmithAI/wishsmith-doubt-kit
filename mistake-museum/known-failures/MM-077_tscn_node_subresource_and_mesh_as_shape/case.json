@@ -1,0 +1,9 @@
+{
+  "id": "MM-077_tscn_node_subresource_and_mesh_as_shape",
+  "title": "30B/32B LLM-harvested bug: Node class as [sub_resource] and PlaneMesh assigned to CollisionShape3D.shape (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (qwen2.5-coder:32b & qwen3-coder:30b on MM-008)"
+}

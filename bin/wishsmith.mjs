@@ -7,7 +7,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
 function usage() {
-  console.log(`wishsmith (Wishsmith AI Multi-Engine Doubt Kit CLI v0.7.0)
+  console.log(`wishsmith (Wishsmith AI Multi-Engine Doubt Kit CLI v0.8.0)
 Zero-fee, offline-first QA, auto-repair, HTML5/Godot compilation, and self-healing for Godot 4, HTML5/WebGL, Unity (offline static), and GLB assets.
 
 Commands:

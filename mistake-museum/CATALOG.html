@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wishsmith AI — Mistake Museum Encyclopedia (176 Live Checks)</title>
+  <title>Wishsmith AI — Mistake Museum Encyclopedia (188 Live Checks)</title>
   <style>
     :root { --bg:#0b1120; --surface:#111827; --surface2:#1e293b; --border:#283548; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
     * { box-sizing:border-box; }
@@ -51,11 +51,11 @@
       <h1>The Mistake Museum</h1>
       <p class="sub">Every bug we caught in Godot 4, HTML5/WebGL, Unity, GLB assets, and Recipes is permanently preserved as an automated regression trap and paired with false-positive guards.</p>
       <div class="stats">
-        <div class="stat"><span>Total Live Checks</span><strong>176</strong></div>
-        <div class="stat"><span>Failure Traps</span><strong>117</strong></div>
-        <div class="stat"><span>Known-Good Guards</span><strong>28</strong></div>
-        <div class="stat"><span>Auto-Fix Proofs</span><strong>31</strong></div>
-        <div class="stat"><span>Auto-Fixable Cases</span><strong>65</strong></div>
+        <div class="stat"><span>Total Live Checks</span><strong>188</strong></div>
+        <div class="stat"><span>Failure Traps</span><strong>122</strong></div>
+        <div class="stat"><span>Known-Good Guards</span><strong>30</strong></div>
+        <div class="stat"><span>Auto-Fix Proofs</span><strong>36</strong></div>
+        <div class="stat"><span>Auto-Fixable Cases</span><strong>75</strong></div>
       </div>
     </header>
 
@@ -71,7 +71,7 @@
         <button class="pill-btn" id="btn-fix" onclick="toggleFlag('autofix', this)">Auto-Fixable Only</button>
         <input id="q" type="search" class="search" placeholder="Search ID, error code (e.g. FC-RT-SUNK, FC-WEB), or bug description..." oninput="renderFilter()" />
       </div>
-      <div class="count-note" id="count-note">Showing 176 of 176 checks</div>
+      <div class="count-note" id="count-note">Showing 188 of 188 checks</div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>ID</th><th>Type</th><th>Engine</th><th>Expected Code</th><th>Tier</th><th>Auto-Fix</th><th>Description</th></tr></thead>
@@ -1189,6 +1189,81 @@
       <tr class="cat-row"
           data-engine="godot4"
           data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-075_tscn_toml_bare_node_blocks 24b llm-harvested bug: toml-style bare [node] blocks and [general] config_version in project.godot (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-075_tscn_toml_bare_node_blocks</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>24B LLM-harvested bug: TOML-style bare [node] blocks and [general] config_version in project.godot (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-076_tscn_class_section_headers_and_children_prop 14b llm-harvested bug: node class used as .tscn section header [camera3d name=...] with children=[] (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-076_tscn_class_section_headers_and_children_prop</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>14B LLM-harvested bug: Node class used as .tscn section header [Camera3D name=...] with children=[] (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-077_tscn_node_subresource_and_mesh_as_shape 30b/32b llm-harvested bug: node class as [sub_resource] and planemesh assigned to collisionshape3d.shape (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-077_tscn_node_subresource_and_mesh_as_shape</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>30B/32B LLM-harvested bug: Node class as [sub_resource] and PlaneMesh assigned to CollisionShape3D.shape (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-078_missing_camera3d_in_scene 14b/24b llm-harvested bug: 3d godot 4 scene missing any camera3d (fc-cam-01) fc-cam-01 godot4 failure static">
+        <td><code class="id-tag">MM-078_missing_camera3d_in_scene</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-CAM-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>14B/24B LLM-harvested bug: 3D Godot 4 scene missing any Camera3D (FC-CAM-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-079_glb_ext_texture_webp_missing_source blender 4.2+/5.2+ ext_texture_webp glb omits textures[].source causing godot 4.4 gltfdocument err_parse_error (fc-glb-webp-01) fc-glb-webp-01 pantry failure static">
+        <td><code class="id-tag">MM-079_glb_ext_texture_webp_missing_source</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">FC-GLB-WEBP-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Blender 4.2+/5.2+ EXT_texture_webp GLB omits textures[].source causing Godot 4.4 GLTFDocument ERR_PARSE_ERROR (FC-GLB-WEBP-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
           data-autofix="0"
           data-tier="static"
           data-search="mm-ast-001_godot_corrupt_png godot 4 project contains corrupt png texture triggering fc-tex-01 fc-tex-01 godot4 failure static">
@@ -2042,6 +2117,21 @@
       </tr>
 
       <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-15_godot_tool_addon_and_passive_area3d valid godot 4 @tool editor addon with os.execute and passive area3d (monitoring=false, collision_mask=0) expect_pass (0 findings) godot4 known-good static">
+        <td><code class="id-tag">MM-GOOD-15_godot_tool_addon_and_passive_area3d</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Valid Godot 4 @tool editor addon with OS.execute and passive Area3D (monitoring=false, collision_mask=0)</td>
+      </tr>
+
+      <tr class="cat-row"
           data-engine="pantry"
           data-cat="known-good"
           data-autofix="0"
@@ -2249,6 +2339,21 @@
         <td><span class="tier-tag">browser</span></td>
         <td><span class="no">No</span></td>
         <td>HTML5 game with non-index root game.html, protocol-relative external CSS, offscreen slide-in menu drawer, and DOM Play button passes live Chrome CDP</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-web-08_pwa_manifest_and_favicon valid html5 canvas game with optional /manifest.json and /favicon.ico pwa links (warn-only) expect_pass (0 findings) godot4 known-good static">
+        <td><code class="id-tag">MM-GOOD-WEB-08_pwa_manifest_and_favicon</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Valid HTML5 Canvas game with optional /manifest.json and /favicon.ico PWA links (warn-only)</td>
       </tr>
 
       <tr class="cat-row"
@@ -2522,6 +2627,66 @@
       </tr>
 
       <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-075_autofix_toml_node_blocks live deterministic auto-fix &amp; post-check proof (mm-075_autofix_toml_node_blocks) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-075_AUTOFIX_TOML_NODE_BLOCKS</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-075_AUTOFIX_TOML_NODE_BLOCKS)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-076_autofix_class_headers live deterministic auto-fix &amp; post-check proof (mm-076_autofix_class_headers) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-076_AUTOFIX_CLASS_HEADERS</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-076_AUTOFIX_CLASS_HEADERS)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-077_autofix_node_subres_and_mesh_shape live deterministic auto-fix &amp; post-check proof (mm-077_autofix_node_subres_and_mesh_shape) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-077_AUTOFIX_NODE_SUBRES_AND_MESH_SHAPE</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-077_AUTOFIX_NODE_SUBRES_AND_MESH_SHAPE)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-078_autofix_missing_camera3d live deterministic auto-fix &amp; post-check proof (mm-078_autofix_missing_camera3d) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-078_AUTOFIX_MISSING_CAMERA3D</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-078_AUTOFIX_MISSING_CAMERA3D)</td>
+      </tr>
+
+      <tr class="cat-row"
           data-engine="unity"
           data-cat="autofix"
           data-autofix="1"
@@ -2639,6 +2804,21 @@
         <td><span class="tier-tag">runtime</span></td>
         <td><span class="yes">Yes</span></td>
         <td>Live deterministic auto-fix &amp; post-check proof (MM-WEB-023_AUTOFIX_CANVAS_RAF)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-079_autofix_glb_webp live deterministic auto-fix &amp; post-check proof (mm-079_autofix_glb_webp) autofix_pass web autofix static">
+        <td><code class="id-tag">MM-079_AUTOFIX_GLB_WEBP</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-079_AUTOFIX_GLB_WEBP)</td>
       </tr>
 
       <tr class="cat-row"

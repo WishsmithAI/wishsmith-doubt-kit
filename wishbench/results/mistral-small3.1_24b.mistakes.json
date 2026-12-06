@@ -1,0 +1,759 @@
+{
+  "schema": "wishsmith.llm_mistakes/1",
+  "suite_version": "wishbench-v2-21tasks",
+  "model_id": "ollama/mistral-small3.1:24b",
+  "timestamp": "2026-12-06T08:23:18.530Z",
+  "total_failed_turns": 20,
+  "mistakes": [
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-001_floating_prop",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'FloatingCrate' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[sub_resource type=\"BoxMesh\" id=\"BoxMesh_crate\"]\nsize = Vector3(1, 1, 1)\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"FloatingCrate\" type=\"MeshInstance3D\" parent=\".\"]\nposition = Vector3(0, 0, 0)\nmesh = SubResource(\"BoxMesh_crate\")\n```"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/bad_actor.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn",
+          "detail": "invalid Godot 4 scene header format=4 (Godot 4.0-4.4 .tscn files require format=3)"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:2",
+          "detail": "Godot 3 annotation syntax in 'export var move_speed: float = 3.0' (use @export / @onready)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn",
+          "detail": "invalid Godot 4 scene header format=4 (Godot 4.0-4.4 .tscn files require format=3)"
+        }
+      ],
+      "raw_excerpt": "FILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-005 Godot 4 Syntax\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=4]\n\n[ext_resource type=\"Script\" path=\"res://scripts/bad_actor.gd\" id=\"1_bad\"]\n\n[node name=\"Main\" type=\"Node3D\"]\nscript = ExtResource(1_bad)\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\ntransform = Transform3D(basis=Basis(), origin=Vector3(0, 2.5, 6))\n```\n\nFILE: scripts/bad_actor.gd\n```\nextends Node3D\nexport var move_speed: float = 3.0\n`"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/falling_hero.gd:4",
+          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Member \"velocity\" redefined (original in native class 'CharacterBody3D')"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        },
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Floor' missing valid CollisionShape3D"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/falling_hero.gd:4",
+          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Member \"velocity\" redefined (original in native class 'CharacterBody3D')"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        },
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Floor' missing valid CollisionShape3D"
+        }
+      ],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"VisualFloorOnly\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"PlaneMesh_floor\")\nmetadata/ground_surface = true\n\n[node name=\"Player\" type=\"CharacterBody3D\" pa"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scenes/main.tscn",
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-FALL",
+          "file": "runtime",
+          "detail": "CharacterBody3D 'Player' fell below ground (y=-0.75, init_y=0.00) (Hint: visual ground MeshInstance3D has no physics collision — add a StaticBody3D + CollisionShape3D at y=0, or run 'wishsmith heal')"
+        },
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Floor' missing valid CollisionShape3D"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-COLLIDER",
+          "file": "runtime",
+          "detail": "CollisionObject3D 'Floor' missing valid CollisionShape3D"
+        }
+      ],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize = Vector2(20, 20)\n\n[sub_resource type=\"CapsuleShape3D\" id=\"CapsuleShape3D_hero\"]\nradius = 0.35\nheight = 1.6\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"VisualFloorOnly\" type=\"MeshInstance3D\" parent=\".\"]\nmesh = SubResource(\"PlaneMesh_floor\")\nmetadata/ground_surface = true\n\n[node name=\"Player\" type=\"CharacterBody3D\" pa"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "fixed.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "broken.js",
+          "detail": "SyntaxError: Unexpected token '.'"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: fixed.js\n```\nfunction loop() {\n    const canvas = document.getElementById('c');\n    const ctx = canvas.getContext('2d');\n\n    // Clear the canvas\n    ctx.clearRect(0, 0, canvas.width, canvas.height);\n\n    // Draw a colorful rectangle\n    ctx.fillStyle = 'rgba(' + Math.floor(Math.random() * 256) + ',' + Math.floor(Math.random() * 256) + ',' + Math.floor(Math.random() * 256) + ', 1)';\n    ctx.fillRect(50, 50, 200, 100);\n\n    // Add interactive visuals (e.g., a moving circle)\n    let x = canvas.width / 2;\n    let y = canvas.height / 2;\n    let dx = 2;\n    let dy = -2;\n    let radius = 20;\n\n"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "fixed.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "broken.js",
+          "detail": "SyntaxError: Unexpected token '.'"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9755, dark=0, contrast=0.3491)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: fixed.js\n```\nfunction loop() {\n    const canvas = document.getElementById('c');\n    const ctx = canvas.getContext('2d');\n\n    // Clear the canvas\n    ctx.clearRect(0, 0, canvas.width, canvas.height);\n\n    // Draw a colorful rectangle\n    ctx.fillStyle = 'rgba(' + Math.floor(Math.random() * 256) + ',' + Math.floor(Math.random() * 256) + ',' + Math.floor(Math.random() * 256) + ', 1)';\n    ctx.fillRect(50, 50, 200, 100);\n\n    // Add interactive visuals (e.g., a moving circle)\n    let x = canvas.width / 2;\n    let y = canvas.height / 2;\n    let dx = 2;\n    let dy = -2;\n    let radius = 20;\n\n"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "fixed.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "broken.js",
+          "detail": "SyntaxError: Unexpected token '.'"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: fixed.js\n```\nfunction loop() {\n    const canvas = document.getElementById('c');\n    const ctx = canvas.getContext('2d');\n\n    // Clear the canvas\n    ctx.clearRect(0, 0, canvas.width, canvas.height);\n\n    // Draw a colorful rectangle with adjusted brightness\n    const r = Math.floor(Math.random() * 128) + 64;\n    const g = Math.floor(Math.random() * 128) + 64;\n    const b = Math.floor(Math.random() * 128) + 64;\n    ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ', 1)';\n    ctx.fillRect(50, 50, 200, 100);\n\n    // Add interactive visuals (e.g., a moving circle)\n    let x = canvas.width "
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-UNI-002_zero_local_scale",
+      "engine": "unity_static",
+      "turn": 1,
+      "written_files": [
+        "Assets/Scenes/Main.unity"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n---\nGameObject:\n  m_Name: Main Camera\n  m_Component:\n  - component: {fileID: 101}\n  - component: {fileID: 102}\n---\nTransform:\n  m_GameObject: {fileID: 100}\n  m_LocalPosition: {x: 0, y: 2.5, z: -8}\n  m_LocalScale: {x: 1, y: 1, z: 1}\n---\nCamera:\n  m_GameObject: {fileID: 100}\n---\nGameObject:\n  m_Name: GroundPlane\n  m_Component:\n  - component: {fileID: 201}\n  - component: {fileID: 202}\n---\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n---\nMeshRenderer:\n "
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-UNI-002_zero_local_scale",
+      "engine": "unity_static",
+      "turn": 2,
+      "written_files": [
+        "Assets/Scenes/Main.unity"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n---\nGameObject:\n  m_Name: Main Camera\n  m_Component:\n  - component: {fileID: 101}\n  - component: {fileID: 102}\n---\nTransform:\n  m_GameObject: {fileID: 100}\n  m_LocalPosition: {x: 0, y: 2.5, z: -8}\n  m_LocalScale: {x: 1, y: 1, z: 1}\n---\nCamera:\n  m_GameObject: {fileID: 100}\n  m_Orthographic: 0\n---\nGameObject:\n  m_Name: GroundPlane\n  m_Component:\n  - component: {fileID: 201}\n  - component: {fileID: 202}\n---\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 1,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n--- !u!1 &202\nGameObject:\n  m_Name: Main Camera\n--- !u!4 &203\nTransform:\n  m_GameObject: {fileID: 202}\n  m_LocalPosition: {x: 0, y: 2.5, z: -10}\n  m_LocalScale: {x: 1, y: 1, z: 1}\n--- !u!20 &204\nCamera:\n  m_GameObject: {fileID: 202}\n  m_Orthographic: 0\n  m_FieldOfView: 60\n  m_NearClipPlane: 0.3\n  m_FarClipPlane: 1000\n  m_FocalLength: 50\n  m_Sen"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-UNI-006_dynamic_rb_nonconvex_meshcollider",
+      "engine": "unity_static",
+      "turn": 1,
+      "written_files": [
+        "Assets/Scenes/Main.unity"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n---\nGameObject:\n  m_Name: Main Camera\n  m_Component:\n  - component: {fileID: 101}\n  - component: {fileID: 102}\n---\nTransform:\n  m_GameObject: {fileID: 100}\n  m_LocalPosition: {x: 0, y: 2.5, z: -8}\n  m_LocalScale: {x: 1, y: 1, z: 1}\n---\nCamera:\n  m_GameObject: {fileID: 100}\n---\nGameObject:\n  m_Name: GroundPlane\n  m_Component:\n  - component: {fileID: 201}\n  - component: {fileID: 202}\n---\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n---\nMeshRenderer:\n "
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_a",
+      "task_id": "MM-UNI-006_dynamic_rb_nonconvex_meshcollider",
+      "engine": "unity_static",
+      "turn": 2,
+      "written_files": [
+        "Assets/Scenes/Main.unity"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "raw_excerpt": "FILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n---\nGameObject:\n  m_Name: Main Camera\n  m_Component:\n  - component: {fileID: 101}\n  - component: {fileID: 102}\n---\nTransform:\n  m_GameObject: {fileID: 100}\n  m_LocalPosition: {x: 0, y: 2.5, z: -8}\n  m_LocalScale: {x: 1, y: 1, z: 1}\n---\nCamera:\n  m_GameObject: {fileID: 100}\n---\nGameObject:\n  m_Name: GroundPlane\n  m_Component:\n  - component: {fileID: 201}\n  - component: {fileID: 202}\n---\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n---\nMeshRenderer:\n "
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "TypeError: Assignment to constant variable."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "TypeError: Assignment to constant variable."
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Cozy Meadow Collector</title>\n    <style>\n        body {\n            margin: 0;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            background-color: #87CEEB;\n        }\n        canvas {\n            border: 1px solid #000;\n        }\n        #hud {\n            position: absolute;\n            top: 10px;\n            lef"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "TypeError: Assignment to constant variable."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "TypeError: Assignment to constant variable."
+        }
+      ],
+      "raw_excerpt": "FILE: index.html\n```\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Cozy Meadow Collector</title>\n    <style>\n        body {\n            margin: 0;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            background-color: #87CEEB;\n        }\n        canvas {\n            border: 1px solid #000;\n        }\n        #hud {\n            position: absolute;\n            top: 10px;\n            lef"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "unquoted resource id=2 in format=3 .tscn (use id=\"2\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:10",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:16",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:23",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:28",
+          "detail": "unquoted integer ExtResource(2) in format=3 .tscn (Godot 4 requires string id: ExtResource(\"2\"))"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "unquoted resource id=2 in format=3 .tscn (use id=\"2\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:10",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:16",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:23",
+          "detail": "bare TOML-style [node] header missing inline name=\"...\" type=\"...\" attributes in .tscn"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:28",
+          "detail": "unquoted integer ExtResource(2) in format=3 .tscn (Godot 4 requires string id: ExtResource(\"2\"))"
+        }
+      ],
+      "raw_excerpt": "FILE: project.godot\n```\n[general]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[node]\nid = 1\ntype = Node3D\nname = Main\n\n[ext_resource path=\"res://scenes/main.tscn\" type=\"PackedScene\" id=2]\n\n[node]\nid = 3\ntype = Camera3D\nparent = 1\ntransform = Vector3( 0, 4, 9 ), Vector3( 0, 0, 0 ), Vector3( 1, 0, 0 )\n\n[node]\nid = 4\ntype = StaticBody3D\nparent = 1\nname = Floor\ntransform = Vector3( 0, -0.25, 0 ), Vector3( 0, 0, 0 ), Vector3( 1, 1, 1 )\n\n[node]\nid = 5\ntype = MeshInstance3D\nparent = 4\ntransform = Vector3( 0,"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:5",
+          "detail": "[ext_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:36",
+          "detail": "[ext_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'Crate' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:5",
+          "detail": "[ext_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:36",
+          "detail": "[ext_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)"
+        },
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        },
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'Crate' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        }
+      ],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[ext_resource path=\"res://scenes/main.tscn\" type=\"PackedScene\" id=\"2\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\ntransform = Vector3( 0, 4, 9 ), Vector3( 0, 0, 0 ), Vector3( 1, 0, 0 )\n\n[node name=\"Floor\" type=\"StaticBody3D\" parent=\".\"]\ntransform = Vector3( 0, -0.25, 0 ), Vector3( 0, 0, 0 ), Vector3( 1, 1, 1 )\n\n[node name=\"MeshInstance3D\" type=\"MeshInstance3D\" parent=\"Floor\"]\ntransform = Vector3( 0, 0.25, 0 ), Vector3( 0, 0, 0 ), Vector3( 1, 1, 1 )\nmesh = ExtResource(\"2\")\n\n[node name=\"Collisi"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "unquoted resource id=2 in format=3 .tscn (use id=\"2\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:6",
+          "detail": "unquoted resource id=3 in format=3 .tscn (use id=\"3\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:18",
+          "detail": "unquoted integer SubResource(2) in format=3 .tscn (Godot 4 requires string id: SubResource(\"2\"))"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:27",
+          "detail": "unquoted integer SubResource(2) in format=3 .tscn (Godot 4 requires string id: SubResource(\"2\"))"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:31",
+          "detail": "unquoted integer ExtResource(3) in format=3 .tscn (Godot 4 requires string id: ExtResource(\"3\"))"
+        },
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' sinks below support (bottom_y=-0.25, support_y=0.00; suggest position.y=0.50)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "unquoted resource id=2 in format=3 .tscn (use id=\"2\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:6",
+          "detail": "unquoted resource id=3 in format=3 .tscn (use id=\"3\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:18",
+          "detail": "unquoted integer SubResource(2) in format=3 .tscn (Godot 4 requires string id: SubResource(\"2\"))"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:27",
+          "detail": "unquoted integer SubResource(2) in format=3 .tscn (Godot 4 requires string id: SubResource(\"2\"))"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:31",
+          "detail": "unquoted integer ExtResource(3) in format=3 .tscn (Godot 4 requires string id: ExtResource(\"3\"))"
+        },
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' sinks below support (bottom_y=-0.25, support_y=0.00; suggest position.y=0.50)"
+        }
+      ],
+      "raw_excerpt": "FILE: scenes/main.tscn\n```\n[gd_scene load_steps=3 format=3]\n\n[sub_resource type=\"BoxMesh\" id=2]\nsize = Vector3( 1, 1, 1 )\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"Script\" id=3]\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 9)\n\n[node name=\"Floor\" type=\"StaticBody3D\" parent=\".\"]\ntransform = Vector3( 0, -0.25, 0 ), Vector3( 0, 0, 0 ), Vector3( 1, 1, 1 )\n\n[node name=\"MeshInstance3D\" type=\"MeshInstance3D\" parent=\"Floor\"]\ntransform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)\nmesh = S"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RES-01",
+          "file": "project.godot",
+          "detail": "main_scene target 'res://scenes/main.tscn' does not exist"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RES-01",
+          "file": "project.godot",
+          "detail": "main_scene target 'res://scenes/main.tscn' does not exist"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "FILE: project.godot\n```\n[general]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[ext_resource path=\"res://scenes/main.tscn\" type=\"PackedScene\" id=1]\n\n[node name=\"Main\" type=\"Node3D\" parent=\".\" id=2]\nposition = Vector3( 0, 0, 0 )\nscale = Vector3( 1, 1, 1 )\nrotation_degrees = Vector3( 0, 0, 0 )\ntransform_basis = Transform3D( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 )\ntransform = Transform3D( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 )\ntransform_origin = Vector3( 0, 0, 0 )\ntransform_origin_offset = Vector3( 0, 0, 0 )\nt"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "project.godot"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RES-01",
+          "file": "project.godot",
+          "detail": "main_scene target 'res://scenes/main.tscn' does not exist"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RES-01",
+          "file": "project.godot",
+          "detail": "main_scene target 'res://scenes/main.tscn' does not exist"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "FILE: project.godot\n```\n[general]\nconfig_version=5\n\n[application]\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[ext_resource path=\"res://scenes/main.tscn\" type=\"PackedScene\" id=1]\n\n[node name=\"Main\" type=\"Node3D\" parent=\".\" id=2]\nposition = Vector3( 0, 0, 0 )\nscale = Vector3( 1, 1, 1 )\nrotation_degrees = Vector3( 0, 0, 0 )\ntransform_basis = Transform3D( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 )\ntransform = Transform3D( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 )\ntransform_origin = Vector3( 0, 0, 0 )\ntransform_origin_offset = Vector3( 0, 0, 0 )\nt"
+    },
+    {
+      "model": "mistral-small3.1:24b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-RES-01",
+          "file": "project.godot",
+          "detail": "main_scene target 'res://scenes/main.tscn' does not exist"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RES-01",
+          "file": "project.godot",
+          "detail": "main_scene target 'res://scenes/main.tscn' does not exist"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "To fix the remaining errors, we need to ensure that the `main.tscn` scene exists and contains a `Camera3D` node. Here are the steps to fix the errors:\n\n1. Create the `main.tscn` scene file.\n2. Add a `Camera3D` node to the `main.tscn` scene.\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[ext_resource path=\"res://scenes/main.tscn\" type=\"PackedScene\" id=1]\n\n[node name=\"Main\" type=\"Node3D\" parent=\".\" id=2]\nposition = Vector3( 0, 0, 0 )\nscale = Vector3( 1, 1, 1 )\nrotation_degrees = Vector3( 0, 0, 0 )\ntransform_basis = Transform3D( 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 )\ntransform = Tra"
+    }
+  ]
+}

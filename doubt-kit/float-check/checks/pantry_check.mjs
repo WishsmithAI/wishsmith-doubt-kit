@@ -74,6 +74,15 @@ export function inspectGlbFile(filePath) {
   const unsupportedGodotExtensions = extensionsRequired.filter(
     (e) => e === 'KHR_draco_mesh_compression' || e === 'KHR_mesh_quantization',
   );
+  const godotWebpCompatIssues = [];
+  const hasImages = Array.isArray(gltf.images) && gltf.images.length > 0;
+  if (Array.isArray(gltf.textures) && gltf.textures.length > 0) {
+    if (!hasImages) {
+      godotWebpCompatIssues.push('orphan_textures_without_images');
+    } else if (gltf.textures.some((t) => t && t.source === undefined && t.extensions?.EXT_texture_webp?.source !== undefined)) {
+      godotWebpCompatIssues.push('ext_texture_webp_missing_source');
+    }
+  }
 
   return {
     ok: true,
@@ -86,6 +95,7 @@ export function inspectGlbFile(filePath) {
     extensionsRequired,
     extensionsUsed,
     unsupportedGodotExtensions,
+    godotWebpCompatIssues,
   };
 }
 
@@ -186,6 +196,16 @@ export function runPantryAudit(pantryDir, opts = {}) {
         code: 'FC-ASSET-01',
         file: relPath,
         detail: `asset '${id}' requires glTF extension(s) unsupported by Godot 4.4: ${info.unsupportedGodotExtensions.join(', ')} (use uncompressed mesh + WebP textures instead of Draco/quantization)`,
+      });
+    }
+
+    if (info.godotWebpCompatIssues && info.godotWebpCompatIssues.length > 0) {
+      findings.push({
+        severity: 'error',
+        code: 'FC-GLB-WEBP-01',
+        file: relPath,
+        detail: `asset '${id}' has Godot 4.4 GLTFDocument EXT_texture_webp incompatibility (${info.godotWebpCompatIssues.join(', ')}); copy extensions.EXT_texture_webp.source to textures[].source or strip orphan textures[] (auto-fixable via wishsmith heal / FIX-GLB-01)`,
+        autoFixable: true,
       });
     }
 

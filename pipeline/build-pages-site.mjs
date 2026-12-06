@@ -216,7 +216,7 @@ export function buildPagesSite(outDir) {
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-pantry">
         <span class="pill">CC0 + MIT PBR 3D Assets</span>
         <h3>wishsmith-pantry</h3>
-        <span class="play">523+ Zero-Draco GLBs &amp; MCP &rarr;</span>
+        <span class="play">583+ Zero-Draco GLBs &amp; MCP &rarr;</span>
       </a>
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-arcade">
         <span class="pill">20 Genre Kits &middot; 100 Games</span>
@@ -226,12 +226,12 @@ export function buildPagesSite(outDir) {
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-passport">
         <span class="pill">Live AI Co-Player &amp; Builder</span>
         <h3>wishsmith-passport</h3>
-        <span class="play">Voyager Skills &amp; RLVR Traces &rarr;</span>
+        <span class="play">50 Voyager Skills &amp; RLVR Traces &rarr;</span>
       </a>
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-gamecoder">
-        <span class="pill">Open Game-Coding Models</span>
+        <span class="pill">Open 7B &amp; 14B RLVR Models</span>
         <h3>wishsmith-gamecoder</h3>
-        <span class="play">RLVR Datasets &amp; Checkpoints &rarr;</span>
+        <span class="play">#1 WishBench-QA (90.5% &middot; 100% Godot 4) &rarr;</span>
       </a>
     </section>
 

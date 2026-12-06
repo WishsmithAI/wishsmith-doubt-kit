@@ -110,7 +110,15 @@ export function generateLeaderboardHtml(resultsDir = RESULTS_DIR, outFile = join
       const yp3 = y.data.ab_doubt_kit_lift?.with_wishsmith_pass_at_3 ?? y.data.track_a?.metrics?.pass_at_3 ?? 0;
       const xp3 = x.data.ab_doubt_kit_lift?.with_wishsmith_pass_at_3 ?? x.data.track_a?.metrics?.pass_at_3 ?? 0;
       if (yp3 !== xp3) return yp3 - xp3;
-      return (y.data.track_a?.metrics?.composite ?? 0) - (x.data.track_a?.metrics?.composite ?? 0);
+      const yp2 = y.data.ab_doubt_kit_lift?.with_diagnostics_pass_at_2 ?? yp3;
+      const xp2 = x.data.ab_doubt_kit_lift?.with_diagnostics_pass_at_2 ?? xp3;
+      if (yp2 !== xp2) return yp2 - xp2;
+      const yp1 = y.data.ab_doubt_kit_lift?.without_wishsmith_pass_at_1 ?? y.data.track_a?.metrics?.pass_at_1 ?? 0;
+      const xp1 = x.data.ab_doubt_kit_lift?.without_wishsmith_pass_at_1 ?? x.data.track_a?.metrics?.pass_at_1 ?? 0;
+      if (yp1 !== xp1) return yp1 - xp1;
+      const yComp = (y.data.track_a?.metrics?.composite ?? 0) + (y.data.track_b?.metrics?.composite ?? 0);
+      const xComp = (x.data.track_a?.metrics?.composite ?? 0) + (x.data.track_b?.metrics?.composite ?? 0);
+      return yComp - xComp;
     });
 
     const chartData = sortedExt.map(({ file, data }) => {
@@ -192,9 +200,10 @@ export function generateLeaderboardHtml(resultsDir = RESULTS_DIR, outFile = join
         const mistakesFile = data.evidence_links?.mistakes_log ? String(data.evidence_links.mistakes_log).split('/').pop() : null;
         const mistakesHref = mistakesFile ? ` &middot; <a href="../results/${escapeHtml(mistakesFile)}">mistakes</a>` : '';
         const healBadge = ab?.recovered_by_deterministic_heal ? ` <span class="badge-heal">${ab.recovered_by_deterministic_heal} auto-healed</span>` : '';
+        const rlvrBadge = String(data.model_id || '').includes('wishsmith-gamecoder') ? ` <span class="badge-heal" style="background:rgba(56,189,248,0.18);color:#7dd3fc">RLVR</span>` : '';
         return `
         <tr>
-          <td><strong>${escapeHtml(data.model_id)}</strong>${data.hardware ? `<div class="meta">${escapeHtml(data.hardware)}${data.avg_tokens_per_sec ? ` &middot; ${data.avg_tokens_per_sec} tok/s` : ''}</div>` : ''}</td>
+          <td><strong>${escapeHtml(data.model_id)}</strong>${rlvrBadge}${data.hardware ? `<div class="meta">${escapeHtml(data.hardware)}${data.avg_tokens_per_sec ? ` &middot; ${data.avg_tokens_per_sec} tok/s` : ''}</div>` : ''}</td>
           <td><code>${escapeHtml(data.agent_harness)}</code></td>
           <td>${p1}</td>
           <td>${p2Str}</td>

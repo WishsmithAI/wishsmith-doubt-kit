@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_1"]
+size = Vector2(20, 20)
+
+[sub_resource type="StaticBody3D" id="BadNode_1"]
+
+[node name="Main" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.25, 0)
+
+[node name="FloorMesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("PlaneMesh_1")
+
+[node name="FloorCol" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("PlaneMesh_1")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 4, 9)

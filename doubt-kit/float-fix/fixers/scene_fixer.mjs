@@ -109,6 +109,12 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
       projChanged = true;
       fixes.push({ code: 'FIX-TSCN-02', file: 'project.godot', detail: 'removed invalid [config] section header above config_version' });
     }
+    if (/^\s*\[general\]\s*\r?\n\s*config_version\s*[=:]\s*(\d+)/m.test(nextProj)) {
+      nextProj = nextProj.replace(/^\s*\[general\]\s*\r?\n\s*config_version\s*[=:]\s*(\d+)\s*\r?\n?/m, '');
+      nextProj = `config_version=5\n\n${nextProj.trimStart()}`;
+      projChanged = true;
+      fixes.push({ code: 'FIX-TSCN-03', file: 'project.godot', detail: 'hoisted config_version=5 out of [general] to top of project.godot' });
+    }
     if (/^\s*config_version\s*:\s*(\d+)/m.test(nextProj)) {
       nextProj = nextProj.replace(/^\s*config_version\s*:\s*(\d+)/gm, 'config_version=$1');
       projChanged = true;
@@ -153,6 +159,118 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
     let origText = readFileSync(fullPath, 'utf8');
     let preChanged = false;
     let hoistCounter = 1;
+
+    // 00B. FIX-TSCN-03: Repair TOML-style bare [node] blocks (devstral) & class-as-header [Camera3D name=...] (qwen3)
+    {
+      const rawPreBlocks = splitTscnBlocks(origText);
+      let pre03Changed = false;
+      let seenAnyNode03 = false;
+      let tomlRootId = null;
+      const tomlIdToName = new Map();
+      const NODE_CLASSES_03 = new Set([
+        'Node3D', 'Node2D', 'Node', 'Camera3D', 'Camera2D', 'StaticBody3D', 'CharacterBody3D',
+        'RigidBody3D', 'Area3D', 'MeshInstance3D', 'CollisionShape3D', 'DirectionalLight3D',
+        'WorldEnvironment', 'CanvasLayer', 'Control', 'Label', 'Sprite2D', 'CollisionShape2D',
+      ]);
+
+      for (const blk of rawPreBlocks) {
+        const hdr = (blk.header || '').trim();
+        if (hdr === '[node]') {
+          let nName = null;
+          let nType = null;
+          let nParent = null;
+          let nId = null;
+          const keepBody = [];
+          for (let li = 1; li < blk.lines.length; li++) {
+            const l = blk.lines[li];
+            const mName = l.match(/^\s*name\s*=\s*"?([^"\r\n]+?)"?\s*$/);
+            const mType = l.match(/^\s*type\s*=\s*"?([^"\r\n]+?)"?\s*$/);
+            const mParent = l.match(/^\s*parent\s*=\s*"?([^"\r\n]+?)"?\s*$/);
+            const mId = l.match(/^\s*id\s*=\s*"?([^"\r\n]+?)"?\s*$/);
+            if (mName) nName = mName[1].trim();
+            else if (mType) nType = mType[1].trim();
+            else if (mParent) nParent = mParent[1].trim();
+            else if (mId) nId = mId[1].trim();
+            else keepBody.push(l);
+          }
+          const finalName = nName || nId || nType || 'Node';
+          const finalType = nType || 'Node3D';
+          if (!seenAnyNode03 && !nParent) {
+            tomlRootId = nId || finalName;
+          }
+          if (nId) tomlIdToName.set(nId, finalName);
+          let resolvedParent = nParent;
+          if (resolvedParent && tomlRootId && resolvedParent === tomlRootId) {
+            resolvedParent = '.';
+          } else if (resolvedParent && tomlIdToName.has(resolvedParent)) {
+            resolvedParent = tomlIdToName.get(resolvedParent);
+          }
+          let newHdr = `[node name="${finalName}" type="${finalType}"`;
+          if (resolvedParent) newHdr += ` parent="${resolvedParent}"`;
+          else if (seenAnyNode03) newHdr += ' parent="."';
+          newHdr += ']';
+          seenAnyNode03 = true;
+          blk.header = newHdr;
+          blk.lines = [newHdr, ...keepBody];
+          pre03Changed = true;
+          fixes.push({ code: 'FIX-TSCN-03', file: rel, detail: `converted TOML-style bare [node] block -> ${newHdr}` });
+          continue;
+        }
+
+        const clsM = hdr.match(/^\[([A-Za-z0-9_]+)(\s+[^\]]*)?\]$/);
+        if (clsM && NODE_CLASSES_03.has(clsM[1])) {
+          const clsName = clsM[1];
+          let restAttrs = (clsM[2] || '').trim();
+          const hasName = /\bname\s*=/.test(restAttrs);
+          const hasParent = /\bparent\s*=/.test(restAttrs);
+          let newHdr = '[node';
+          if (!hasName) newHdr += ` name="${clsName}"`;
+          newHdr += ` type="${clsName}"`;
+          if (restAttrs) newHdr += ` ${restAttrs}`;
+          if (!hasParent && seenAnyNode03) newHdr += ' parent="."';
+          newHdr += ']';
+          seenAnyNode03 = true;
+          blk.header = newHdr;
+          blk.lines[0] = newHdr;
+          pre03Changed = true;
+          fixes.push({ code: 'FIX-TSCN-03', file: rel, detail: `converted class section header [${clsName} ...] -> ${newHdr}` });
+        } else if (hdr.startsWith('[node ')) {
+          seenAnyNode03 = true;
+        }
+
+        if ((blk.header || '').startsWith('[node ')) {
+          const beforeLen = blk.lines.length;
+          blk.lines = blk.lines.filter((l, idx) => idx === 0 || !/^\s*children\s*=/.test(l));
+          if (blk.lines.length !== beforeLen) {
+            pre03Changed = true;
+            fixes.push({ code: 'FIX-TSCN-03', file: rel, detail: `removed invalid 'children = ...' line inside ${blk.header}` });
+          }
+        }
+      }
+
+      if (pre03Changed) {
+        origText = rawPreBlocks.map((b) => b.lines.join('\n')).join('\n');
+        preChanged = true;
+      }
+
+      // Repair [node_name=...] typo, bare tuple position=(x,y,z), and missing [gd_scene format=3] header (FIX-TSCN-03)
+      if (/^\[node_name=/m.test(origText)) {
+        origText = origText.replace(/^\[node_name=/gm, '[node name=');
+        preChanged = true;
+        fixes.push({ code: 'FIX-TSCN-03', file: rel, detail: 'repaired malformed [node_name=...] header -> [node name=...]' });
+      }
+      if (/^(\s*(?:position|scale|rotation)\s*=\s*)\(([^)\r\n]+)\)\s*$/m.test(origText)) {
+        origText = origText.replace(/^(\s*(?:position|scale|rotation)\s*=\s*)\(([^)\r\n]+)\)\s*$/gm, '$1Vector3($2)');
+        preChanged = true;
+        fixes.push({ code: 'FIX-TSCN-03', file: rel, detail: 'repaired bare tuple transform property -> Vector3(...)' });
+      }
+      if (!/^\s*\[gd_scene\b/m.test(origText) && /^\s*\[(?:node|sub_resource|ext_resource)\b/m.test(origText)) {
+        origText = origText.replace(/^\s*format\s*=\s*\d+\s*\r?\n?/m, '');
+        origText = `[gd_scene format=3]\n\n${origText.trimStart()}`;
+        preChanged = true;
+        fixes.push({ code: 'FIX-TSCN-03', file: rel, detail: 'prepended missing [gd_scene format=3] scene header' });
+      }
+    }
 
     // 0. FIX-TSCN-01 & FIX-TSCN-02: Repair LLM .tscn header & structural hallucinations BEFORE parsing scene graph
     {
@@ -343,6 +461,24 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
         }
       }
 
+      // 0B.25 FIX-TSCN-03: Drop invalid Node-class [sub_resource type="StaticBody3D"|"CollisionShape3D"|...] blocks
+      const INVALID_SUB_NODE_TYPES = new Set([
+        'Node', 'Node2D', 'Node3D', 'StaticBody3D', 'StaticBody2D', 'CharacterBody3D', 'CharacterBody2D',
+        'RigidBody3D', 'RigidBody2D', 'Area3D', 'Area2D', 'MeshInstance3D', 'CollisionShape3D',
+        'CollisionShape2D', 'Camera3D', 'Camera2D', 'Control', 'CanvasLayer',
+      ]);
+      rawBlocks = rawBlocks.filter((b) => {
+        const h = b.header || '';
+        if (!h.startsWith('[sub_resource ')) return true;
+        const tm = h.match(/\btype="([^"]+)"/);
+        if (tm && INVALID_SUB_NODE_TYPES.has(tm[1])) {
+          blockChanged = true;
+          fixes.push({ code: 'FIX-TSCN-03', file: rel, detail: `dropped invalid Node-class [sub_resource type="${tm[1]}"] block` });
+          return false;
+        }
+        return true;
+      });
+
       // 0B.3 Index existing ext_resources and sub_resources, then hoist inline constructors & repair dangling/broken mesh/shape refs
       const validSubs = new Map();
       const extInfoMap = new Map();
@@ -447,20 +583,31 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
             const subM = rhs.match(/^SubResource\(\s*"([^"]+)"\s*\)$/);
             const extM = rhs.match(/^ExtResource\(\s*"([^"]+)"\s*\)$/);
             const isBrokenSub = subM && !validSubs.has(subM[1]);
+            const isWrongTypeSub = subM && validSubs.has(subM[1]) && !/Shape3D$/i.test(validSubs.get(subM[1]).type);
             const isBrokenExt = extM && (!extInfoMap.has(extM[1]) || !extInfoMap.get(extM[1]).existsOnDisk || extInfoMap.get(extM[1]).type === 'Script');
             const isStringLit = /^"[^"]*"$/.test(rhs);
 
-            if (inlineM || isBrokenSub || isBrokenExt || isStringLit) {
+            if (inlineM || isBrokenSub || isWrongTypeSub || isBrokenExt || isStringLit) {
               const shapeType = inlineM ? inlineM[1] : 'BoxShape3D';
-              const fallbackSize = siblingMeshSizeByParent.get(parentAttr) || (isFloorHint ? 'Vector3(24, 0.5, 24)' : 'Vector3(1, 1, 1)');
-              const props = inlineM ? parseInlineProps(shapeType, inlineM[2], isFloorHint) : [`size = ${fallbackSize}`];
+              let derivedSize = siblingMeshSizeByParent.get(parentAttr) || (isFloorHint ? 'Vector3(24, 0.5, 24)' : 'Vector3(1, 1, 1)');
+              if (isWrongTypeSub) {
+                const wrongBlk = validSubs.get(subM[1]).block;
+                const p2Line = wrongBlk.lines.find((l) => /^\s*size\s*=\s*Vector2\(([^)]+)\)/.test(l));
+                const p3Line = wrongBlk.lines.find((l) => /^\s*size\s*=\s*Vector3\(([^)]+)\)/.test(l));
+                if (p3Line) derivedSize = p3Line.replace(/^\s*size\s*=\s*/, '').trim();
+                else if (p2Line) {
+                  const p2m = p2Line.match(/Vector2\(\s*([+-]?[\d.]+)\s*,\s*([+-]?[\d.]+)\s*\)/);
+                  if (p2m) derivedSize = `Vector3(${p2m[1]}, 0.5, ${p2m[2]})`;
+                }
+              }
+              const props = inlineM ? parseInlineProps(shapeType, inlineM[2], isFloorHint) : [`size = ${derivedSize}`];
               const newId = `${shapeType}_wsfix_${hoistCounter++}`;
               const subBlk = { header: `[sub_resource type="${shapeType}" id="${newId}"]`, lines: [`[sub_resource type="${shapeType}" id="${newId}"]`, ...props, ''] };
               hoistedSubBlocks.push(subBlk);
               validSubs.set(newId, { type: shapeType, block: subBlk });
               b.lines[li] = `shape = SubResource("${newId}")`;
               blockChanged = true;
-              fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: `hoisted valid ${shapeType} (${newId}) for CollisionShape3D '${nodeName}' (replaced '${rhs.slice(0, 48)}')` });
+              fixes.push({ code: isWrongTypeSub ? 'FIX-TSCN-03' : 'FIX-TSCN-02', file: rel, detail: `hoisted valid ${shapeType} (${newId}) for CollisionShape3D '${nodeName}' (replaced '${rhs.slice(0, 48)}')` });
             }
           }
         }
@@ -873,6 +1020,45 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
         outText += appendedNodes.join('\n');
       }
       writeFileSync(fullPath, outText.replace(/\n*$/, '\n'), 'utf8');
+    }
+  }
+
+  // 7. FIX-CAM-01: If a 3D Godot project has ZERO Camera3D across all scenes & scripts, inject one into main_scene
+  if (files.length > 0) {
+    const allProjectFiles = walkFiles(absDir);
+    let hasAnyCam3D = false;
+    let hasAnyCam2D = false;
+    for (const f of allProjectFiles) {
+      if (f.endsWith('.tscn') || f.endsWith('.gd')) {
+        const txt = readFileSync(f, 'utf8');
+        if (/\bCamera3D\b/.test(txt)) hasAnyCam3D = true;
+        if (/\bCamera2D\b/.test(txt)) hasAnyCam2D = true;
+      }
+    }
+    if (!hasAnyCam3D && !hasAnyCam2D) {
+      let targetScenePath = null;
+      if (existsSync(projPath)) {
+        const pt = readFileSync(projPath, 'utf8');
+        const mm = pt.match(/run\/main_scene\s*=\s*"res:\/\/([^"]+)"/);
+        if (mm && existsSync(join(absDir, mm[1]))) targetScenePath = join(absDir, mm[1]);
+      }
+      if (!targetScenePath) targetScenePath = files[0];
+      if (targetScenePath && existsSync(targetScenePath)) {
+        const sceneTxt = readFileSync(targetScenePath, 'utf8');
+        const is3DScene = /\btype="(Node3D|StaticBody3D|CharacterBody3D|RigidBody3D|MeshInstance3D|Area3D)"/.test(sceneTxt);
+        if (is3DScene) {
+          const relMain = relative(absDir, targetScenePath).replace(/\\/g, '/');
+          fixes.push({
+            code: 'FIX-CAM-01',
+            file: relMain,
+            detail: 'injected missing Camera3D (AutoCamera3D at y=4.5, z=9.0 looking at origin) into 3D main scene',
+          });
+          if (apply) {
+            const camBlock = '\n[node name="AutoCamera3D" type="Camera3D" parent="."]\ntransform = Transform3D(1, 0, 0, 0, 0.906308, 0.422618, 0, -0.422618, 0.906308, 0, 4.5, 9)\n';
+            writeFileSync(targetScenePath, sceneTxt.replace(/\n*$/, '\n') + camBlock, 'utf8');
+          }
+        }
+      }
     }
   }
 

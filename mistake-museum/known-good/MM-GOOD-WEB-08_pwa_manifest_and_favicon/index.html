@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PWA Meadow Demo</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/favicon.ico" />
+  <style>
+    body { margin: 0; background: #1e293b; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    [data-hud] { position: fixed; top: 12px; left: 12px; color: #f8fafc; font: 700 16px sans-serif; }
+  </style>
+</head>
+<body>
+  <div data-hud="true">Score: 0</div>
+  <canvas id="c" width="800" height="450"></canvas>
+  <script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    let px = 400, py = 225;
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'd') px += 20;
+      if (e.key === 'ArrowLeft' || e.key === 'a') px -= 20;
+    });
+    function loop() {
+      ctx.fillStyle = '#0ea5e9';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(0, 320, c.width, 130);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(px - 24, py - 24, 48, 48);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

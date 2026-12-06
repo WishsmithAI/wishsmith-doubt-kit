@@ -2,11 +2,11 @@
 
 > Auto-generated from live regression cases in `mistake-museum/`. Open `CATALOG.html` in any browser for interactive offline search and filtering.
 
-- **Total Live Checks Cataloged:** **176**
-- **Known Failure Traps:** 117 (37 deterministic auto-fixable)
-- **Known-Good False-Positive Guards:** 28
-- **Live Auto-Fix & End-to-End Proofs:** 31
-- **Engines Covered:** Godot 4 (95) · HTML5 / WebGL (42) · Unity Offline (26) · GLB Pantry (8) · Recipe Schema (5)
+- **Total Live Checks Cataloged:** **188**
+- **Known Failure Traps:** 122 (42 deterministic auto-fixable)
+- **Known-Good False-Positive Guards:** 30
+- **Live Auto-Fix & End-to-End Proofs:** 36
+- **Engines Covered:** Godot 4 (105) · HTML5 / WebGL (43) · Unity Offline (26) · GLB Pantry (9) · Recipe Schema (5)
 
 ## Known Failure Traps
 
@@ -86,6 +86,11 @@
 | `MM-072_tscn_dangling_mesh_and_shape_refs` | Godot 4 | `FC-PHYS-01` | static | Yes | 14B/22B/32B LLM-harvested bug: mesh references missing ext_resource box.tres / Script and shape references dangling SubResource (FC-PHYS-01) |
 | `MM-073_project_godot_yaml_syntax` | Godot 4 | `FC-PROJ-01` | static | Yes | 8B/16B LLM-harvested bug: YAML-style config_version: 5 and [config] header in project.godot (FC-PROJ-01) |
 | `MM-074_draco_glb_godot4_unsupported` | GLB Pantry | `FC-ASSET-01` | static | No | Godot 4.4 rejects GLB assets requiring KHR_draco_mesh_compression or KHR_mesh_quantization (FC-ASSET-01) |
+| `MM-075_tscn_toml_bare_node_blocks` | Godot 4 | `FC-PROJ-01` | static | Yes | 24B LLM-harvested bug: TOML-style bare [node] blocks and [general] config_version in project.godot (FC-PROJ-01) |
+| `MM-076_tscn_class_section_headers_and_children_prop` | Godot 4 | `FC-PROJ-01` | static | Yes | 14B LLM-harvested bug: Node class used as .tscn section header [Camera3D name=...] with children=[] (FC-PROJ-01) |
+| `MM-077_tscn_node_subresource_and_mesh_as_shape` | Godot 4 | `FC-PROJ-01` | static | Yes | 30B/32B LLM-harvested bug: Node class as [sub_resource] and PlaneMesh assigned to CollisionShape3D.shape (FC-PROJ-01) |
+| `MM-078_missing_camera3d_in_scene` | Godot 4 | `FC-CAM-01` | static | Yes | 14B/24B LLM-harvested bug: 3D Godot 4 scene missing any Camera3D (FC-CAM-01) |
+| `MM-079_glb_ext_texture_webp_missing_source` | GLB Pantry | `FC-GLB-WEBP-01` | static | Yes | Blender 4.2+/5.2+ EXT_texture_webp GLB omits textures[].source causing Godot 4.4 GLTFDocument ERR_PARSE_ERROR (FC-GLB-WEBP-01) |
 | `MM-AST-001_godot_corrupt_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains corrupt PNG texture triggering FC-TEX-01 |
 | `MM-AST-002_godot_oversized_8k_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains oversized 8192x8192 PNG texture triggering FC-TEX-01 |
 | `MM-AST-003_godot_corrupt_wav` | Godot 4 | `FC-AUDIO-01` | static | No | Godot 4 project contains corrupt WAV audio triggering FC-AUDIO-01 |
@@ -148,6 +153,7 @@
 | `MM-GOOD-12_godot45_tscn_format_4` | Godot 4 | static | Godot 4.5+ project declaring config/features=4.5 with format=4 .tscn scene passes cleanly |
 | `MM-GOOD-13_inherited_glb_and_vscode_jsonc` | Godot 4 | static | Zero-FP guard: inherited .glb/.tscn scene using same-named child path + .vscode JSONC comments (154-repo OSS calibration) |
 | `MM-GOOD-14_godot_sprite_strip_png` | Godot 4 | static | Zero-FP guard: wide low-megapixel horizontal Godot animation sprite strip 6720x128 (0.86 MP) passes FC-TEX-01 (154-repo OSS calibration) |
+| `MM-GOOD-15_godot_tool_addon_and_passive_area3d` | Godot 4 | static | Valid Godot 4 @tool editor addon with OS.execute and passive Area3D (monitoring=false, collision_mask=0) |
 | `MM-GOOD-GLB-01_auto_detected_pantry` | GLB Pantry | static | Universal GLB asset pack with grounded CC0 sculpture passes pantry gate with 0 findings |
 | `MM-GOOD-UNI-01_clean_unity_3d_scene` | Unity (Offline) | static | Clean Unity 3D scene with valid .meta GUID, Camera above ground, convex Rigidbody, and modern C# passes with 0 findings |
 | `MM-GOOD-UNI-02_kinematic_nonconvex_mesh` | Unity (Offline) | static | Unity kinematic Rigidbody (m_IsKinematic: 1) with non-convex MeshCollider is valid and produces 0 false positives |
@@ -162,6 +168,7 @@
 | `MM-GOOD-WEB-05_multipage_entry_and_sprite_strip` | HTML5 / WebGL | browser | Multi-page index.html hub linking to play.html + 2441x130 horizontal 2D sprite strip PNG |
 | `MM-GOOD-WEB-06_vendored_min_js_warn_only` | HTML5 / WebGL | static | Non-kid-safe HTML5 game with vendor/helper.min.js using new Function passes with warn only |
 | `MM-GOOD-WEB-07_alt_html_protocol_relative_drawer` | HTML5 / WebGL | browser | HTML5 game with non-index root game.html, protocol-relative external CSS, offscreen slide-in menu drawer, and DOM Play button passes live Chrome CDP |
+| `MM-GOOD-WEB-08_pwa_manifest_and_favicon` | Godot 4 | static | Valid HTML5 Canvas game with optional /manifest.json and /favicon.ico PWA links (warn-only) |
 
 ## Live Auto-Fix & End-to-End Proofs (`run_museum.mjs`)
 
@@ -185,6 +192,10 @@
 | `MM-071_AUTOFIX_UNQUOTED_SUBRESOURCE_REF` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-071_AUTOFIX_UNQUOTED_SUBRESOURCE_REF) |
 | `MM-072_AUTOFIX_DANGLING_MESH_SHAPE` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-072_AUTOFIX_DANGLING_MESH_SHAPE) |
 | `MM-073_AUTOFIX_PROJECT_GODOT_YAML` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-073_AUTOFIX_PROJECT_GODOT_YAML) |
+| `MM-075_AUTOFIX_TOML_NODE_BLOCKS` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-075_AUTOFIX_TOML_NODE_BLOCKS) |
+| `MM-076_AUTOFIX_CLASS_HEADERS` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-076_AUTOFIX_CLASS_HEADERS) |
+| `MM-077_AUTOFIX_NODE_SUBRES_AND_MESH_SHAPE` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-077_AUTOFIX_NODE_SUBRES_AND_MESH_SHAPE) |
+| `MM-078_AUTOFIX_MISSING_CAMERA3D` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-078_AUTOFIX_MISSING_CAMERA3D) |
 | `MM-UNI-002_AUTOFIX_SCALE` | Unity (Offline) | static | Live deterministic auto-fix & post-check proof (MM-UNI-002_AUTOFIX_SCALE) |
 | `MM-UNI-006_AUTOFIX_CONVEX` | Unity (Offline) | static | Live deterministic auto-fix & post-check proof (MM-UNI-006_AUTOFIX_CONVEX) |
 | `MM-UNI-005_AUTOFIX_MISSING_CAM` | Unity (Offline) | static | Live deterministic auto-fix & post-check proof (MM-UNI-005_AUTOFIX_MISSING_CAM) |
@@ -193,6 +204,7 @@
 | `MM-WEB-013_AUTOFIX_HUD_CLIP` | HTML5 / WebGL | runtime | Live deterministic auto-fix & post-check proof (MM-WEB-013_AUTOFIX_HUD_CLIP) |
 | `MM-WEB-014_AUTOFIX_CANVAS_SIZE` | HTML5 / WebGL | runtime | Live deterministic auto-fix & post-check proof (MM-WEB-014_AUTOFIX_CANVAS_SIZE) |
 | `MM-WEB-023_AUTOFIX_CANVAS_RAF` | HTML5 / WebGL | runtime | Live deterministic auto-fix & post-check proof (MM-WEB-023_AUTOFIX_CANVAS_RAF) |
+| `MM-079_AUTOFIX_GLB_WEBP` | HTML5 / WebGL | static | Live deterministic auto-fix & post-check proof (MM-079_AUTOFIX_GLB_WEBP) |
 | `MM-AST-006_OVERSIZED_WAV_E2E` | HTML5 / WebGL | runtime | Ephemeral >5 MB uncompressed WAV detection proof (MM-AST-006_OVERSIZED_WAV_E2E) |
 | `HEAL_GODOT_BROKEN_E2E` | Godot 4 | runtime | One-command wishsmith heal closed-loop verification (HEAL_GODOT_BROKEN_E2E) |
 | `HEAL_UNITY_BROKEN_E2E` | Unity (Offline) | runtime | One-command wishsmith heal closed-loop verification (HEAL_UNITY_BROKEN_E2E) |
