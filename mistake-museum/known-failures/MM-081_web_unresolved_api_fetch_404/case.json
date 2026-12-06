@@ -1,0 +1,8 @@
+{
+  "id": "MM-081_web_unresolved_api_fetch_404",
+  "title": "HTML5 static game firing unguarded fetch('/api/*') causing HTTP 404 caught live via CDP (FC-RES-01)",
+  "kind": "web",
+  "expectedCode": "FC-RES-01",
+  "autoFixable": false,
+  "requiresBrowser": true
+}

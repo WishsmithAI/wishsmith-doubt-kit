@@ -103,14 +103,14 @@ export function verifyStandaloneRelease(opts = {}) {
     detail: `assets=${pantry.stats.assetsChecked} tris=${pantry.stats.totalTriangles} findings=${pantry.findings.length}`,
   });
 
-  // 4. MCP self-test (10 tools)
+  // 4. MCP self-test (12 tools)
   const mcpRes = spawnSync(process.execPath, [join(ROOT_DIR, 'bin', 'wishsmith-mcp.mjs'), '--self-test'], {
     encoding: 'utf8',
     timeout: 20000,
   });
   checks.push({
     id: 'mcp_selftest',
-    ok: mcpRes.status === 0 && /MCP_SELFTEST ok tools=10/.test(mcpRes.stdout || ''),
+    ok: mcpRes.status === 0 && /MCP_SELFTEST ok tools=12/.test(mcpRes.stdout || ''),
     detail: (mcpRes.stdout || mcpRes.stderr || '').trim().split(/\r?\n/).pop() || '',
   });
 
@@ -282,6 +282,29 @@ export function verifyStandaloneRelease(opts = {}) {
     ok: legalExists && links.ok,
     detail: `legal_doc=${legalExists} readme_links=${links.checked} broken=${links.broken.length}`,
     broken: links.broken,
+  });
+
+  // 15. VLM Visual Playtest Judge zero-dep self-test (`wishsmith judge --self-test`)
+  const judgeRes = spawnSync(process.execPath, [join(ROOT_DIR, 'bin', 'wishsmith.mjs'), 'judge', '--self-test'], {
+    encoding: 'utf8',
+    timeout: 15000,
+  });
+  checks.push({
+    id: 'vlm_visual_judge',
+    ok: judgeRes.status === 0 && /VLM_JUDGE_SELFTEST ok/.test(judgeRes.stdout || ''),
+    detail: (judgeRes.stdout || judgeRes.stderr || '').trim().split(/\r?\n/).pop() || '',
+  });
+
+  // 16. Unified 3D Wishsmith Studio E2E (server + DoubtKitGuard + live web check)
+  const studioRes = spawnSync(process.execPath, [join(ROOT_DIR, 'bin', 'wishsmith.mjs'), 'studio', '--self-test'], {
+    encoding: 'utf8',
+    timeout: 15000,
+  });
+  const studioWebChk = runFloatCheck(join(ROOT_DIR, 'studio'), { engine: 'web_game', tier: godotPath ? 'full' : 'fast' });
+  checks.push({
+    id: 'wishsmith_studio_e2e',
+    ok: studioRes.status === 0 && /STUDIO_SELFTEST ok/.test(studioRes.stdout || '') && studioWebChk.ok,
+    detail: `${(studioRes.stdout || '').trim().split(/\r?\n/).pop() || 'fail'} web_check=${studioWebChk.ok}`,
   });
 
   const ok = checks.every((c) => c.ok);

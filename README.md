@@ -1,6 +1,6 @@
-# Wishsmith AI — Multi-Engine Doubt Kit, Self-Healing QA & Dual-Target Game Pipeline (`v0.8.0`)
+# Wishsmith AI — Multi-Engine Doubt Kit, 3D Wishsmith Studio, VLM Visual Judge & Self-Healing QA (`v0.9.0`)
 
-**Wishsmith AI** (`wishsmithai.ai` · `WishsmithAI/wishsmith-doubt-kit` · [Live Showcase & 19-Model GPU Leaderboard](https://wishsmithai.github.io/wishsmith-doubt-kit/)) is a 100% offline, zero-fee, zero-login, zero-npm-dependency open-source **Multi-Engine Game QA & Auto-Repair Suite**, **10-tool stdio MCP server**, **one-command `wishsmith init-agent` repo bootstrapper**, **188-check Mistake Museum**, **Offline HTML Diagnostic Studio**, **212-Seed Multi-Engine OSS Hunter**, and **Dual-Target Recipe Compiler** (`Godot 4.4.1 3D` + instant zero-install offline `HTML5 Canvas`).
+**Wishsmith AI** (`wishsmithai.ai` · `WishsmithAI/wishsmith-doubt-kit` · [Launch Live 3D Wishsmith Studio](https://wishsmithai.github.io/wishsmith-doubt-kit/studio/index.html) · [19-Model GPU Leaderboard](https://wishsmithai.github.io/wishsmith-doubt-kit/)) is a 100% offline, zero-fee, zero-login, zero-npm-dependency open-source **Multi-Engine Game QA & Auto-Repair Suite**, **Interactive 3D Wishsmith Studio** (6 instant 3D worlds + live AI Co-Player + automatic pre-edit world backups), **VLM Visual Playtest Judge**, **12-tool stdio MCP server**, **190-check Mistake Museum**, **WishBench-3D v4 (`57` total held-out tasks)**, and **Dual-Target Recipe Compiler** (`Godot 4.4.1 3D` + instant zero-install offline `HTML5 Canvas`).
 
 External coding agents (**Claude Code**, **Codex**, **Cursor**, **Grok Bot**, **Antigravity**) and human indie creators can drop Wishsmith into ANY game repo with `wishsmith init-agent <repo>` and run one command — `wishsmith heal <project-dir>` or `wishsmith check <project-dir>` — against **ANY** supported game project:
 - **Godot 4.x** (static XZ grounding, Godot 4.4 `uid://` & Godot 4.5+ version-aware `format=4`, deep `.tscn` & `project.godot` hallucination detection + **`FIX-TSCN-01`/`02`/`03`** & **`FIX-CAM-01`** auto-repair, visual-only floor `FIX-FLOOR-01` collider injection, `var velocity`/`move_and_slide`/`BUTTON_LEFT`/`FileAccess.new()` detection + auto-repair, inherited `.glb` scene awareness, collision bitmask/passive `Area3D`/Jolt/shader/COPPA checks, 5-ray physics raycast, real keyboard/gamepad bot, `$0` pixel sanity, multi-surface `snap_delta_y` auto-repair)
@@ -43,15 +43,19 @@ Evaluated live on **Google Colab NVIDIA L4 GPUs (`24 GB VRAM`)** across **19 ope
 
 | Repository | Role | Highlights |
 |---|---|---|
-| [`WishsmithAI/wishsmith-doubt-kit`](https://github.com/WishsmithAI/wishsmith-doubt-kit) *(this repo)* | Multi-Engine QA, Auto-Healer, MCP & WishBench | `188`-check Mistake Museum, `FIX-TSCN-03` + `FIX-GLB-01`, `19`-model GPU leaderboard, 10-tool MCP |
+| [`WishsmithAI/wishsmith-doubt-kit`](https://github.com/WishsmithAI/wishsmith-doubt-kit) *(this repo)* | Multi-Engine QA, 3D Studio, VLM Judge, MCP & WishBench | `190`-check Mistake Museum, 3D Wishsmith Studio + AI Co-Player, `12`-tool MCP, `19`-model GPU leaderboard |
 | [`WishsmithAI/wishsmith-pantry`](https://github.com/WishsmithAI/wishsmith-pantry) | Open 3D CC0 + MIT PBR Game Asset Catalog | `583+` verified zero-Draco `.glb` models (incl. `100+` forged MIT PBR assets) + 4-tool MCP |
 | [`WishsmithAI/wishsmith-arcade`](https://github.com/WishsmithAI/wishsmith-arcade) | Multi-Genre Dual-Target Recipe Library | `20` Genre Kits, `100` playable Web + Godot 4 games (`200/200` live QA PASS) |
 | [`WishsmithAI/wishsmith-passport`](https://github.com/WishsmithAI/wishsmith-passport) | Live AI Co-Player & Builder Agent Protocol | `50` Voyager skills, tamper-proof snapshots, 3-engine WS sync & RLVR traces |
 | [`WishsmithAI/wishsmith-gamecoder`](https://github.com/WishsmithAI/wishsmith-gamecoder) | Open 7B & 14B RLVR Game-Coding Models | **LIVE `v0.2.0`**: #1 `14B` (`100%` Godot 4, `90.5%` `+Diag`), `7B` (`66.7%` Blind), `1,088` SFT / `352` DPO |
 
-## Visual Tour (Offline HTML Diagnostic Studio, Mistake Museum & Instant HTML5 Builds)
+## Visual Tour (3D Wishsmith Studio, Live AI Co-Building & Godot 4.4.1 Proof)
 
-| One-Command Self-Heal (`BLOCK 65 → PASS 100`) | 188-Check Searchable Mistake Museum | Instant `--target web` HTML5 Game |
+| Live 3D Wishsmith Studio (AI Mansion + Auto-Backup) | Kart Race vs Live AI Rival (Sunset 3D) | Real Godot 4.4.1 AI-Built 81-Block Mansion |
+|---|---|---|
+| ![Wishsmith Studio Live AI Mansion Co-Build](./docs/images/studio_ai_mansion_coplay.png) | ![Wishsmith Studio Kart Race vs AI Rival](./docs/images/studio_kart_race_ai_rival.png) | ![Godot 4.4.1 AI-Built Mansion](./docs/images/godot4_ai_built_mansion.png) |
+
+| One-Command Self-Heal (`BLOCK 65 → PASS 100`) | 190-Check Searchable Mistake Museum | Instant `--target web` HTML5 Game |
 |---|---|---|
 | ![Wishsmith Heal Offline Diagnostic Studio](./docs/images/heal_diagnostic_studio.png) | ![Wishsmith Mistake Museum Encyclopedia](./docs/images/mistake_museum_catalog.png) | ![Lantern Keep Courtyard Compiled HTML5](./docs/images/instant_html5_lantern_keep.png) |
 
@@ -142,7 +146,8 @@ See [docs/AGENT_ONBOARDING.md](./docs/AGENT_ONBOARDING.md) for external agent MC
 
 | Document | Purpose |
 |---|---|
-| [Mistake Museum Encyclopedia (`CATALOG.md`)](./mistake-museum/CATALOG.md) | Live 188-check multi-engine bug catalog (open [`CATALOG.html`](./mistake-museum/CATALOG.html) offline for interactive search) |
+| [Mistake Museum Encyclopedia (`CATALOG.md`)](./mistake-museum/CATALOG.md) | Live 190-check multi-engine bug catalog (open [`CATALOG.html`](./mistake-museum/CATALOG.html) offline for interactive search) |
+| [Paper 09: Unified 3D Wishsmith Studio, VLM Visual Judge, `WishBench-3D v4`, Forge v2 & Co-Player Bridge](./docs/research/PAPER_09_WISHSMITH_STUDIO_VLM_JUDGE_WISHBENCH_V4_AND_COPLAY_BRIDGE.md) | 60-second 3D Studio + live AI Co-Player (`4/4` Chrome CDP journeys), zero-dep VLM Judge (`wishsmith judge`), `WishBench-3D v4` (`57` held-out tasks), SHA-256 backup/rollback Godot 4.4.1 bridge, Forge v2 rigged animated GLBs & Cloud Run kit |
 | [Paper 08: Wishsmith-GameCoder 7B/14B RLVR, 19-Model Sweep, `FIX-TSCN-03` & 300-Repo Calibration](./docs/research/PAPER_08_WISHSMITH_GAMECODER_RLVR_FIX_TSCN_03_AND_300_REPO_CALIBRATION.md) | Live 19-model (`3B`–`32B`) GPU study (`56.1% → 78.2%`, `+22.1%`), `wishsmith-gamecoder:14b` `#1` (`90.5%` / `8/8` Godot 4 / `100/100` Track B), `v3-heldout` unseen generalization (`75.0%`), `FC-GLB-WEBP-01` + `FIX-GLB-01`, & `300`-repo audit |
 | [Paper 07: 13-Model Frontier Ablation, `FIX-TSCN-02` & 154-Repo Audit](./docs/research/PAPER_07_FRONTIER_13_MODEL_FIX_TSCN_02_AND_154_REPO_AUDIT.md) | Live 13-model L4 GPU study (`56.0% → 78.0%`, `+22.0%`; `FIX-TSCN-02` breaks `0/14` Godot 4 `.tscn` wall → `32B` `100/100` Track B; `154`-repo calibration) |
 | [Paper 06: 7-Model (`7B`–`32B`) 3-Way Ablation Study](./docs/research/PAPER_06_WISHBENCH_V2_SEVEN_MODEL_32B_ABLATION.md) | Initial 7-model 3-way ablation (`50.3%` Blind → `61.2%` `+Diag` → `71.4%` `+Heal`) |

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>MM-081 Unguarded API Fetch 404</title>
+  <style>body{margin:0;background:#0f172a;overflow:hidden}canvas{display:block;width:100vw;height:100vh}[data-hud]{position:fixed;left:16px;top:16px;color:#fff;font-family:system-ui;background:rgba(0,0,0,0.6);padding:8px 12px;border-radius:8px}</style>
+</head>
+<body>
+  <div data-hud="true">Score: 0</div>
+  <canvas id="c" width="960" height="540"></canvas>
+  <script>
+    const c = document.getElementById('c');
+    const ctx = c.getContext('2d');
+    let x = 200;
+    fetch('/api/nonexistent-status').catch(() => {});
+    window.addEventListener('keydown', () => { x += 10; });
+    function loop() {
+      ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 0, 960, 540);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 360, 960, 180);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(x, 300, 48, 60);
+      window.requestAnimationFrame(loop);
+    }
+    window.requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

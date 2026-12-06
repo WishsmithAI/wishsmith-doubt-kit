@@ -7,7 +7,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
 function usage() {
-  console.log(`wishsmith (Wishsmith AI Multi-Engine Doubt Kit CLI v0.8.0)
+  console.log(`wishsmith (Wishsmith AI Multi-Engine Doubt Kit CLI v0.9.0)
 Zero-fee, offline-first QA, auto-repair, HTML5/Godot compilation, and self-healing for Godot 4, HTML5/WebGL, Unity (offline static), and GLB assets.
 
 Commands:
@@ -18,6 +18,8 @@ Commands:
   fix <project-dir> [--engine auto|godot4|unity|web] [--apply|--dry-run] [--json]
   heal <project-dir> [--engine auto|godot4|web|unity] [--tier fast|full|visual] [--dry-run] [--report <html>|--no-report] [--godot <path>] [--browser <path>] [--json]
   report <project-dir> [--out <report.html>] [--engine auto|godot4|web|unity|glb] [--tier fast|full|visual] [--godot <path>] [--browser <path>] [--json]
+  judge <screenshot.png> [more.png...] [--model qwen2.5vl:7b] [--provider ollama|openai] [--asset-prompt "<text>"] [--self-test] [--json]
+  studio [--port 4173] [--ollama http://127.0.0.1:11434] [--model wishsmith-gamecoder:14b]  (launch unified 3D Wishsmith Studio + AI Co-Player)
   gate <project-dir> [--recipe <file>] [--museum <dir>] [--baseline <file>] [--godot <path>] [--json]
   museum-test [--godot <path>] [--visual] [--json]
   museum-catalog [--json]
@@ -70,6 +72,12 @@ switch (cmd) {
     break;
   case 'report':
     forward('doubt-kit/reporter/html_report.mjs', rest);
+    break;
+  case 'judge':
+    forward('doubt-kit/visual-judge/vlm_judge.mjs', rest);
+    break;
+  case 'studio':
+    forward('studio/server.mjs', rest);
     break;
   case 'gate':
     forward('doubt-kit/gatekeeper/cli.mjs', rest);

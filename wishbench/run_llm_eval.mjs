@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 import { runFloatCheck } from '../doubt-kit/float-check/cli.mjs';
 import { runFloatFix } from '../doubt-kit/float-fix/cli.mjs';
 import { computeTrackAScore, computeTrackBScore, generateLeaderboardHtml } from './run_wishbench.mjs';
+import { V4_3D_TASKS } from './v4_tasks.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = resolve(__dirname, '..');
@@ -786,9 +787,15 @@ export async function runLlmBenchmark(opts = {}) {
   };
 
   const suiteMode = opts.suite || 'v2';
-  const activeTrackA = suiteMode === 'v3-heldout' ? [] : TRACK_A_TASKS;
-  const activeTrackB = suiteMode === 'v3-heldout' ? V3_HELDOUT_TASKS : TRACK_B_TASKS;
-  const suiteVersionStr = suiteMode === 'v3-heldout' ? 'wishbench-v3-heldout-12tasks' : 'wishbench-v2-21tasks';
+  const activeTrackA = suiteMode === 'v3-heldout' || suiteMode === 'v4' ? [] : TRACK_A_TASKS;
+  const activeTrackB =
+    suiteMode === 'v3-heldout' ? V3_HELDOUT_TASKS : suiteMode === 'v4' ? V4_3D_TASKS : TRACK_B_TASKS;
+  const suiteVersionStr =
+    suiteMode === 'v3-heldout'
+      ? 'wishbench-v3-heldout-12tasks'
+      : suiteMode === 'v4'
+        ? 'wishbench-3d-v4-24tasks'
+        : 'wishbench-v2-21tasks';
 
   console.log(`\n=== WishBench-QA (${suiteVersionStr}) Real LLM Eval: ${displayModel} (provider=${provider}, concurrency=${concurrency}, noThink=${noThink}, ablationHeal=${ablationHeal}, tasks=${activeTrackA.length + activeTrackB.length}) ===`);
 
@@ -1036,7 +1043,7 @@ export async function runLlmBenchmark(opts = {}) {
     JSON.stringify(
       {
         schema: 'wishsmith.llm_mistakes/1',
-        suite_version: 'wishbench-v2-21tasks',
+        suite_version: suiteVersionStr,
         model_id: manifest.model_id,
         timestamp: manifest.timestamp,
         total_failed_turns: discoveredMistakes.length,

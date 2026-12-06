@@ -35,6 +35,13 @@ export function buildPagesSite(outDir) {
   mkdirSync(join(absOut, 'demos'), { recursive: true });
   mkdirSync(join(absOut, 'games'), { recursive: true });
   mkdirSync(join(absOut, 'wishbench'), { recursive: true });
+  mkdirSync(join(absOut, 'studio'), { recursive: true });
+
+  // 0. Unified 3D Wishsmith Studio (6 Instant 3D Worlds + Live AI Co-Player + Auto-Backup Snapshots!)
+  const studioHtmlSrc = join(ROOT_DIR, 'studio', 'index.html');
+  if (existsSync(studioHtmlSrc)) {
+    cpSync(studioHtmlSrc, join(absOut, 'studio', 'index.html'));
+  }
 
   // 1. Fresh Mistake Museum Catalog
   const cat = generateMuseumCatalog(join(ROOT_DIR, 'mistake-museum'));
@@ -175,17 +182,25 @@ export function buildPagesSite(outDir) {
       <div class="tag">Wishsmith AI &middot; v${esc(pkg.version)} &middot; Zero-Fee &middot; Zero-Dep &middot; Offline-First</div>
       <h1>Multi-Engine Game QA, Self-Healing &amp; Mistake Museum</h1>
       <p class="sub">
-        Deterministic static + live runtime verification, auto-repair, <strong>10-tool stdio MCP</strong>, and one-command <code>wishsmith init-agent</code> for <strong>Godot 4</strong>,
+        Deterministic static + live runtime verification, auto-repair, <strong>VLM Visual Playtest Judge</strong>, <strong>12-tool stdio MCP</strong>,
+        and our <strong>3D Wishsmith Studio</strong> with live AI Co-Player &amp; auto-backup snapshots for <strong>Godot 4</strong>,
         <strong>HTML5 / WebGL / Three.js</strong> (live Chrome CDP), <strong>Unity</strong> (100% offline YAML/C#), and <strong>glTF 2.0 / GLB</strong> assets.
       </p>
       <div class="cta-row">
-        <a class="btn primary" href="./museum/CATALOG.html">Explore ${cat.total}-Check Mistake Museum &rarr;</a>
+        <a class="btn primary" href="./studio/index.html">Launch 3D Wishsmith Studio &rarr;</a>
+        <a class="btn" href="./wishbench/site/index.html">View ${extManifests.length}-Model WishBench Leaderboard</a>
+        <a class="btn" href="./museum/CATALOG.html">Explore ${cat.total}-Check Mistake Museum</a>
         <a class="btn" href="./demos/heal-report.html">Inspect Live Self-Heal Report</a>
-        <a class="btn" href="./wishbench/site/index.html">View WishBench-QA Leaderboard</a>
       </div>
     </header>
 
     <section class="grid-3">
+      <a class="card" href="./studio/index.html">
+        <span class="pill">NEW: Interactive 3D Studio + AI Co-Player</span>
+        <h2>Wishsmith Studio (60s Magic)</h2>
+        <p>Type a wish or play 6 instant 3D worlds (Mini-Golf, Sky Platformer, Kart Race vs AI Rival, Mansion Builder, Animal Sanctuary, Party Arena) with live AI building &amp; automatic pre-edit backup snapshots.</p>
+        <span class="link">Launch Live 3D Studio Now &rarr;</span>
+      </a>
       <a class="card" href="./museum/CATALOG.html">
         <span class="pill">${cat.total} Live Automated Checks</span>
         <h2>The Mistake Museum</h2>

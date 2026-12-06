@@ -1,0 +1,5 @@
+config_version=5
+
+[application]
+config/name="MM-080 Unsafe AnimationPlayer"
+run/main_scene="res://scenes/main.tscn"

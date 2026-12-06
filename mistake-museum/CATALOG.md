@@ -2,11 +2,11 @@
 
 > Auto-generated from live regression cases in `mistake-museum/`. Open `CATALOG.html` in any browser for interactive offline search and filtering.
 
-- **Total Live Checks Cataloged:** **188**
-- **Known Failure Traps:** 122 (42 deterministic auto-fixable)
+- **Total Live Checks Cataloged:** **190**
+- **Known Failure Traps:** 124 (42 deterministic auto-fixable)
 - **Known-Good False-Positive Guards:** 30
 - **Live Auto-Fix & End-to-End Proofs:** 36
-- **Engines Covered:** Godot 4 (105) · HTML5 / WebGL (43) · Unity Offline (26) · GLB Pantry (9) · Recipe Schema (5)
+- **Engines Covered:** Godot 4 (106) · HTML5 / WebGL (44) · Unity Offline (26) · GLB Pantry (9) · Recipe Schema (5)
 
 ## Known Failure Traps
 
@@ -91,6 +91,8 @@
 | `MM-077_tscn_node_subresource_and_mesh_as_shape` | Godot 4 | `FC-PROJ-01` | static | Yes | 30B/32B LLM-harvested bug: Node class as [sub_resource] and PlaneMesh assigned to CollisionShape3D.shape (FC-PROJ-01) |
 | `MM-078_missing_camera3d_in_scene` | Godot 4 | `FC-CAM-01` | static | Yes | 14B/24B LLM-harvested bug: 3D Godot 4 scene missing any Camera3D (FC-CAM-01) |
 | `MM-079_glb_ext_texture_webp_missing_source` | GLB Pantry | `FC-GLB-WEBP-01` | static | Yes | Blender 4.2+/5.2+ EXT_texture_webp GLB omits textures[].source causing Godot 4.4 GLTFDocument ERR_PARSE_ERROR (FC-GLB-WEBP-01) |
+| `MM-080_godot4_unsafe_animation_play_null` | Godot 4 | `FC-RT-ERR` | godot-rt | No | Godot 4 runtime crash calling AnimationPlayer.play on missing node (FC-RT-ERR) |
+| `MM-081_web_unresolved_api_fetch_404` | HTML5 / WebGL | `FC-RES-01` | browser | No | HTML5 static game firing unguarded fetch('/api/*') causing HTTP 404 caught live via CDP (FC-RES-01) |
 | `MM-AST-001_godot_corrupt_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains corrupt PNG texture triggering FC-TEX-01 |
 | `MM-AST-002_godot_oversized_8k_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains oversized 8192x8192 PNG texture triggering FC-TEX-01 |
 | `MM-AST-003_godot_corrupt_wav` | Godot 4 | `FC-AUDIO-01` | static | No | Godot 4 project contains corrupt WAV audio triggering FC-AUDIO-01 |

@@ -17,15 +17,17 @@ import { runFloatFix } from '../doubt-kit/float-fix/cli.mjs';
 import { runGatekeeper } from '../doubt-kit/gatekeeper/evaluator.mjs';
 import { computeScores } from '../doubt-kit/gatekeeper/scoring.mjs';
 import { runHealLoop } from '../doubt-kit/heal/cli.mjs';
+import { judgeVisualPlaytest } from '../doubt-kit/visual-judge/vlm_judge.mjs';
 import { recordFailure } from '../mistake-museum/run_museum.mjs';
 import { compileRecipe } from '../recipes/compiler/compile_recipe.mjs';
 import { compileWebRecipe } from '../recipes/compiler/compile_web.mjs';
 import { validateRecipe, validateRecipeFile } from '../recipes/schema/validator.mjs';
+import { validateDoubtKitGuard } from '../studio/server.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 const MAX_REPLY_BYTES = 24 * 1024;
-const SERVER_INFO = { name: 'wishsmith-doubt-kit', version: '0.6.0' };
+const SERVER_INFO = { name: 'wishsmith-doubt-kit', version: '0.9.0' };
 const PROTOCOL_VERSION = '2024-11-05';
 
 const TOOLS = [
@@ -179,6 +181,52 @@ const TOOLS = [
       required: ['code'],
     },
   },
+  {
+    name: 'judge_visual_playtest',
+    description:
+      'Grade a gameplay screenshot or 4-angle 3D asset turntable PNG via pure-Node pixel-composition telemetry (luminance, contrast, HUD band clarity, edge detail, black/flat detection) and optional Ollama/OpenAI VLM critic (e.g. qwen2.5vl:7b, gemma3:12b).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        screenshot_path: { type: 'string', description: 'Path to PNG screenshot or 4-angle asset render grid.' },
+        model: { type: 'string', description: 'Optional VLM model ID (omit for deterministic zero-dep pixel telemetry).' },
+        provider: { type: 'string', enum: ['ollama', 'openai'], default: 'ollama' },
+        base_url: { type: 'string', description: 'Optional VLM endpoint URL.' },
+        game_goal: { type: 'string', description: 'Optional intended gameplay goal for VLM grading.' },
+        asset_prompt: { type: 'string', description: 'Optional 3D asset prompt to run 4-angle Forge quality gate.' },
+      },
+      required: ['screenshot_path'],
+    },
+  },
+  {
+    name: 'validate_coplay_actions',
+    description:
+      'Validate live AI Co-Player world-building voxel/prop edits against DoubtKitGuard (R1 plot bounds, R7 player personal space, R8 spawn-pad protection, and y>=0 grounding) before modifying a live game world.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        ops: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              x: { type: 'number' },
+              y: { type: 'number' },
+              z: { type: 'number' },
+              kind: { type: 'string' },
+            },
+          },
+          description: 'List of candidate block/prop placements.',
+        },
+        player_pos: {
+          type: 'object',
+          properties: { x: { type: 'number' }, z: { type: 'number' } },
+          description: 'Current human player coordinates to enforce R7 personal space.',
+        },
+      },
+      required: ['ops'],
+    },
+  },
 ];
 
 const ERROR_PLAYBOOK = {
@@ -203,6 +251,7 @@ const ERROR_PLAYBOOK = {
   'FC-AUDIO-01': { auto_heal: false, summary: 'Corrupt WAV RIFF/WAVE header or oversized audio asset.', fix: 'Re-export as standard PCM WAV or compressed OGG/MP3.' },
   'FC-PRIV-01': { auto_heal: true, summary: 'Third-party analytics/telemetry detected in a wishsmith-kid-safe project.', fix: 'Remove tracking scripts / HTTPRequest / UnityAnalytics calls, or run heal_game_project.' },
   'FC-RES-01': { auto_heal: false, summary: 'Missing local scene, script, image, video, or fetch asset causing 404 or load failure.', fix: 'Create/bundle the missing asset on disk or draw procedurally on Canvas instead of loading nonexistent PNGs.' },
+  'FC-GLB-WEBP-01': { auto_heal: true, summary: 'Blender 4.2+/5.2+ GLB EXT_texture_webp omits top-level textures[].source required by Godot 4.4.1 GLTFDocument.', fix: 'Copy extensions.EXT_texture_webp.source onto textures[].source, or run heal_game_project (FIX-GLB-01).' },
 };
 
 function capPayload(obj) {
@@ -272,7 +321,7 @@ progressive_web_app/enabled=false
 `;
 }
 
-function handleToolCall(name, args = {}) {
+async function handleToolCall(name, args = {}) {
   switch (name) {
     case 'check_game_project':
     case 'check_godot_project': {
@@ -507,6 +556,22 @@ function handleToolCall(name, args = {}) {
       };
     }
 
+    case 'judge_visual_playtest': {
+      const screenshotPath = resolve(String(args.screenshot_path || ''));
+      const res = await judgeVisualPlaytest(screenshotPath, {
+        model: args.model || undefined,
+        provider: args.provider || 'ollama',
+        baseUrl: args.base_url || undefined,
+        gameGoal: args.game_goal || undefined,
+        assetPrompt: args.asset_prompt || undefined,
+      });
+      return res;
+    }
+
+    case 'validate_coplay_actions': {
+      return validateDoubtKitGuard(args.ops || [], args.player_pos || { x: 0, z: 0 });
+    }
+
     default:
       throw new Error(`Unknown MCP tool: ${name}`);
   }
@@ -516,7 +581,7 @@ function sendJson(obj) {
   process.stdout.write(`${JSON.stringify(obj)}\n`);
 }
 
-function handleMessage(msg) {
+async function handleMessage(msg) {
   if (!msg || typeof msg !== 'object') return;
   const { id, method, params } = msg;
 
@@ -550,7 +615,7 @@ function handleMessage(msg) {
     if (method === 'tools/call') {
       const toolName = params?.name;
       const toolArgs = params?.arguments || {};
-      const payload = handleToolCall(toolName, toolArgs);
+      const payload = await handleToolCall(toolName, toolArgs);
       const text = capPayload(payload);
       sendJson({
         jsonrpc: '2.0',
@@ -618,7 +683,22 @@ async function runSelfTest() {
 
     const list = await call('tools/list');
     const toolNames = (list?.result?.tools || []).map((t) => t.name);
-    if (toolNames.length !== 10) throw new Error(`expected 10 tools, got ${toolNames.length}`);
+    if (toolNames.length !== 12) throw new Error(`expected 12 tools, got ${toolNames.length}`);
+
+    const guardResp = await call('tools/call', {
+      name: 'validate_coplay_actions',
+      arguments: {
+        ops: [
+          { x: 5, y: 0, z: 1, kind: 'stone' },
+          { x: 0, y: 0, z: 0, kind: 'stone' },
+        ],
+        player_pos: { x: -2, z: 0 },
+      },
+    });
+    const guardData = JSON.parse(guardResp.result.content[0].text);
+    if (!guardData.ok || guardData.safe.length !== 1 || guardData.rejected.length !== 1) {
+      throw new Error(`validate_coplay_actions failed: ${JSON.stringify(guardData)}`);
+    }
 
     const expResp = await call('tools/call', {
       name: 'explain_error_code',

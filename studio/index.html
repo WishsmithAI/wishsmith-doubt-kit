@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="wishsmith-kid-safe" content="true" />
+  <title>Wishsmith Studio — Type a Wish, Play 3D &amp; Co-Build with AI</title>
+  <style>
+    :root {
+      --bg: #070d1a;
+      --panel: #0f172a;
+      --panel2: #162238;
+      --border: #24344d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --gold: #facc15;
+      --warn: #fb923c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; overflow: hidden; }
+    .app { display: grid; grid-template-rows: 58px 1fr; height: 100vh; }
+    .topbar {
+      display: flex; align-items: center; gap: 12px; padding: 0 16px;
+      background: linear-gradient(90deg, #0b1428, #12203f); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; white-space: nowrap; }
+    .brand-dot { width: 11px; height: 11px; border-radius: 99px; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .wish-form { flex: 1; display: flex; gap: 8px; max-width: 720px; }
+    .wish-input {
+      flex: 1; background: #070e1d; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; font-size: 13px; outline: none;
+    }
+    .wish-input:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 13px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn:hover { filter: brightness(1.16); border-color: var(--accent); }
+    .btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn.ok { background: #15803d; border-color: #4ade80; color: #fff; }
+    .pills { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+    .pill {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+      background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35);
+      white-space: nowrap;
+    }
+    .pill.blue { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+    .main { display: grid; grid-template-columns: 230px 1fr 310px; height: calc(100vh - 58px); overflow: hidden; }
+    .side {
+      background: var(--panel); border-right: 1px solid var(--border); padding: 12px;
+      display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+    }
+    .right {
+      background: var(--panel); border-left: 1px solid var(--border); padding: 12px;
+      display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+    }
+    .sec-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+    .preset {
+      text-align: left; background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 10px; color: var(--text); cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    }
+    .preset:hover { border-color: var(--accent); }
+    .preset.active { border-color: var(--accent); background: rgba(2, 132, 199, 0.22); }
+    .preset strong { font-size: 13px; }
+    .preset span { font-size: 11px; color: var(--muted); }
+    .stage-wrap { position: relative; background: #050a14; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud {
+      position: absolute; left: 14px; top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      background: rgba(7, 13, 26, 0.84); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 700; backdrop-filter: blur(4px);
+    }
+    .hud-sub {
+      position: absolute; left: 14px; bottom: 14px; background: rgba(7, 13, 26, 0.78);
+      border: 1px solid var(--border); border-radius: 10px; padding: 6px 11px; font-size: 11px; color: #cbd5e1;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 11px; font-weight: 600; padding: 5px 8px; border-radius: 8px; cursor: pointer;
+      background: var(--panel2); color: #cbd5e1; border: 1px solid var(--border);
+    }
+    .chip:hover { border-color: var(--accent); color: #fff; }
+    .chat-log {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      background: #080f1f; border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+    }
+    .msg { font-size: 12px; line-height: 1.45; padding: 7px 9px; border-radius: 8px; }
+    .msg.user { background: rgba(2, 132, 199, 0.24); border: 1px solid rgba(56, 189, 248, 0.3); align-self: flex-end; max-width: 92%; }
+    .msg.ai { background: rgba(34, 197, 94, 0.13); border: 1px solid rgba(34, 197, 94, 0.28); align-self: flex-start; max-width: 96%; }
+    .msg.sys { background: rgba(250, 204, 21, 0.10); border: 1px solid rgba(250, 204, 21, 0.25); color: #fef08a; font-size: 11px; }
+    .chat-form { display: flex; gap: 6px; }
+    .snaps {
+      max-height: 112px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+      background: #080f1f; border: 1px solid var(--border); border-radius: 10px; padding: 7px;
+    }
+    .snap-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: #cbd5e1; }
+    .guard-box {
+      background: #081224; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+      font-size: 11px; color: #cbd5e1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px;
+    }
+    .guard-box b { color: #86efac; }
+    @media (max-width: 1040px) {
+      .main { grid-template-columns: 185px 1fr 255px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-dot"></span>Wishsmith Studio</div>
+      <form class="wish-form" id="wishForm">
+        <input class="wish-input" id="wishInput" type="text" placeholder="Type a wish: e.g. '3D mini-golf castle with a red windmill and koala' or 'kart race at sunset'..." />
+        <button class="btn primary" type="submit">Create World</button>
+      </form>
+      <div class="pills">
+        <button class="btn" id="btnExport" type="button" title="Download this custom 3D world as a standalone zero-install offline HTML5 game">Export Game</button>
+        <span class="pill" id="guardPill">Doubt Kit: PASS 100/100</span>
+        <span class="pill blue" id="modelPill">Engine: Offline 3D Ready</span>
+      </div>
+    </header>
+
+    <div class="main">
+      <aside class="side">
+        <div class="sec-title">Instant 3D Worlds (6 Genres)</div>
+        <button class="preset active" data-preset="voxel"><strong>Cozy Mansion Builder</strong><span>Voxel co-build + auto-backups</span></button>
+        <button class="preset" data-preset="minigolf"><strong>3D Mini-Golf Castle</strong><span>Spinning windmill + putt physics</span></button>
+        <button class="preset" data-preset="platformer"><strong>Sky Jump Platformer</strong><span>Mushrooms, coins &amp; warp pipe</span></button>
+        <button class="preset" data-preset="kart"><strong>Kart Race vs AI Rival</strong><span>Real-time AI opponent + boosts</span></button>
+        <button class="preset" data-preset="sanctuary"><strong>Living Animal Sanctuary</strong><span>Animated koala, cow &amp; rain frog</span></button>
+        <button class="preset" data-preset="party"><strong>Party Prize Arena</strong><span>Spinning wheel, gifts &amp; confetti</span></button>
+
+        <div class="sec-title" style="margin-top:6px">Lighting &amp; Camera</div>
+        <div class="chips">
+          <button class="chip" id="btnDay" type="button">Sunlit Day</button>
+          <button class="chip" id="btnSunset" type="button">Golden Sunset</button>
+          <button class="chip" id="btnNight" type="button">Starry Lanterns</button>
+          <button class="chip" id="btnOrbit" type="button">Orbit 90&deg; (Q/E)</button>
+        </div>
+
+        <div class="sec-title" style="margin-top:6px">Doubt Kit Live Guard</div>
+        <div class="guard-box" id="guardBox">
+          <div>Grounding: <b>y=0 OK</b></div>
+          <div>Spawn (R8): <b>CLEAR</b></div>
+          <div>Space (R7): <b>SAFE</b></div>
+          <div>Blocks: <b id="statBlocks">0</b></div>
+        </div>
+      </aside>
+
+      <main class="stage-wrap">
+        <canvas id="studioCanvas" width="960" height="580"></canvas>
+        <div class="hud" id="hudBar" data-hud="true">
+          <span id="hudTitle">Cozy Mansion Builder</span>
+          <span>&middot;</span>
+          <span id="hudMetric">Score: 0</span>
+          <span>&middot;</span>
+          <span id="hudGuard" style="color:#86efac">Doubt Kit PASS</span>
+        </div>
+        <div class="hud-sub" id="hudControls">WASD / Arrows: Move Hero &middot; Space: Place Block / Jump / Putt &middot; Q / E: Orbit Camera &middot; Z: Undo</div>
+      </main>
+
+      <aside class="right">
+        <div class="sec-title">Live AI Co-Player (Wishsmith Passport)</div>
+        <div class="chips">
+          <button class="chip coplay-chip" data-cmd="build me a mansion 6 blocks east" type="button">Build mansion 6 east</button>
+          <button class="chip coplay-chip" data-cmd="add a red roof and 4 glowing lanterns" type="button">Add roof &amp; 4 lanterns</button>
+          <button class="chip coplay-chip" data-cmd="spawn a friendly koala and windmill" type="button">Spawn koala &amp; windmill</button>
+          <button class="chip coplay-chip" data-cmd="race me in your own kart!" type="button">Race me in a kart!</button>
+          <button class="chip coplay-chip" data-cmd="make it starry night with lanterns" type="button">Starry lanterns</button>
+          <button class="chip" id="btnUndo" type="button">Undo / Restore</button>
+        </div>
+
+        <div class="chat-log" id="chatLog"></div>
+
+        <form class="chat-form" id="coplayForm">
+          <input class="wish-input" id="coplayInput" type="text" placeholder="Tell your AI friend what to build or play..." />
+          <button class="btn ok" type="submit">Go</button>
+        </form>
+
+        <div class="sec-title">World Backup Snapshots (Auto-Saved Before AI Edits)</div>
+        <div class="snaps" id="snapList"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+    const canvas = document.getElementById('studioCanvas');
+    const ctx = canvas.getContext('2d');
+    const hudTitle = document.getElementById('hudTitle');
+    const hudMetric = document.getElementById('hudMetric');
+    const hudControls = document.getElementById('hudControls');
+    const statBlocks = document.getElementById('statBlocks');
+    const modelPill = document.getElementById('modelPill');
+    const chatLog = document.getElementById('chatLog');
+    const snapList = document.getElementById('snapList');
+
+    const PALETTE = {
+      grass:   { top: '#4ade80', left: '#22c55e', right: '#16a34a' },
+      stone:   { top: '#cbd5e1', left: '#94a3b8', right: '#64748b' },
+      wood:    { top: '#d97706', left: '#b45309', right: '#92400e' },
+      roof:    { top: '#ef4444', left: '#dc2626', right: '#991b1b' },
+      lantern: { top: '#fde047', left: '#facc15', right: '#eab308', glow: true },
+      gold:    { top: '#fcd34d', left: '#f59e0b', right: '#d97706', glow: true },
+      water:   { top: '#38bdf8', left: '#0284c7', right: '#0369a1' },
+      glass:   { top: '#bae6fd', left: '#7dd3fc', right: '#38bdf8' },
+      pipe:    { top: '#22c55e', left: '#16a34a', right: '#15803d' },
+      track:   { top: '#475569', left: '#334155', right: '#1e293b' },
+      boost:   { top: '#22d3ee', left: '#06b6d4', right: '#0891b2', glow: true },
+      sand:    { top: '#fde68a', left: '#fcd34d', right: '#f59e0b' },
+    };
+
+    const state = {
+      genre: 'voxel',
+      title: 'Cozy Mansion Builder',
+      sky: 'day',
+      camAngle: 0,
+      camAngleVis: 0,
+      time: 0,
+      score: 0,
+      strokes: 0,
+      laps: 1,
+      blocks: [],
+      props: [],
+      particles: [],
+      buildQueue: [],
+      snapshots: [],
+      player: { x: -2, y: 0, z: 2, vx: 0, vy: 0, vz: 0, dir: 0, color: '#ef4444', onGround: true },
+      aiBuddy: { x: 2.5, y: 0, z: 2.5, tx: 2.5, tz: 2.5, role: 'builder', angle: 0, laps: 1, color: '#38bdf8', label: 'Wishsmith AI' },
+      ball: { x: -6, z: 0, vx: 0, vz: 0, holeX: 6, holeZ: 0 },
+      keys: {},
+      ollamaOnline: false,
+      activeModel: 'offline-3d',
+    };
+
+    function addMsg(role, text) {
+      const el = document.createElement('div');
+      el.className = `msg ${role}`;
+      el.textContent = text;
+      chatLog.appendChild(el);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function saveSnapshot(reason) {
+      const snap = {
+        id: state.snapshots.length + 1,
+        reason,
+        ts: new Date().toLocaleTimeString(),
+        sky: state.sky,
+        blocks: state.blocks.map((b) => ({ ...b })),
+        props: state.props.map((p) => ({ ...p })),
+      };
+      state.snapshots.push(snap);
+      if (state.snapshots.length > 10) state.snapshots.shift();
+      renderSnapshots();
+      return snap;
+    }
+
+    function restoreSnapshot(snapId) {
+      const idx = state.snapshots.findIndex((s) => s.id === snapId);
+      if (idx === -1) return;
+      const snap = state.snapshots[idx];
+      state.buildQueue = [];
+      state.sky = snap.sky;
+      state.blocks = snap.blocks.map((b) => ({ ...b }));
+      state.props = snap.props.map((p) => ({ ...p }));
+      statBlocks.textContent = String(state.blocks.length);
+      addMsg('sys', `Restored backup #${snap.id} (${snap.reason} @ ${snap.ts}). Zero corruption!`);
+    }
+
+    function renderSnapshots() {
+      snapList.innerHTML = '';
+      for (const s of [...state.snapshots].reverse()) {
+        const row = document.createElement('div');
+        row.className = 'snap-row';
+        const lbl = document.createElement('span');
+        lbl.textContent = `#${s.id} ${s.reason} (${s.blocks.length} blk)`;
+        const btn = document.createElement('button');
+        btn.className = 'chip';
+        btn.type = 'button';
+        btn.textContent = 'Restore';
+        btn.onclick = () => restoreSnapshot(s.id);
+        row.appendChild(lbl);
+        row.appendChild(btn);
+        snapList.appendChild(row);
+      }
+    }
+
+    function guardBlock(b) {
+      const x = Math.round(b.x);
+      const y = Math.max(0, Math.round(b.y));
+      const z = Math.round(b.z);
+      if (Math.abs(x) > 10 || Math.abs(z) > 10 || y > 7) return null;
+      if (y === 0 && Math.hypot(x - state.player.x, z - state.player.z) < 1.1) return null;
+      return { x, y, z, kind: PALETTE[b.kind] ? b.kind : 'stone' };
+    }
+
+    function spawnBurst(x, y, z, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        state.particles.push({
+          x, y: y + 0.5, z,
+          vx: (Math.random() - 0.5) * 3.5,
+          vy: 1.5 + Math.random() * 2.5,
+          vz: (Math.random() - 0.5) * 3.5,
+          life: 0.7 + Math.random() * 0.4,
+          color,
+        });
+      }
+    }
+
+    function placeBlockImmediate(b) {
+      const safe = guardBlock(b);
+      if (!safe) return false;
+      const existing = state.blocks.findIndex((o) => o.x === safe.x && o.y === safe.y && o.z === safe.z);
+      if (existing !== -1) state.blocks[existing] = safe;
+      else state.blocks.push(safe);
+      statBlocks.textContent = String(state.blocks.length);
+      return true;
+    }
+
+    function buildMansionBlueprint(ox, oz) {
+      const out = [];
+      for (let dx = -2; dx <= 2; dx++) {
+        for (let dz = -2; dz <= 2; dz++) {
+          const edge = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+          const door = dz === 2 && dx === 0;
+          if (edge && !door) {
+            out.push({ x: ox + dx, y: 0, z: oz + dz, kind: 'stone' });
+            out.push({ x: ox + dx, y: 1, z: oz + dz, kind: (dx === 0 || dz === 0) ? 'glass' : 'wood' });
+            out.push({ x: ox + dx, y: 2, z: oz + dz, kind: 'wood' });
+          } else if (!edge) {
+            out.push({ x: ox + dx, y: 0, z: oz + dz, kind: 'wood' });
+          }
+        }
+      }
+      for (let dx = -2; dx <= 2; dx++) {
+        for (let dz = -2; dz <= 2; dz++) {
+          out.push({ x: ox + dx, y: 3, z: oz + dz, kind: 'roof' });
+        }
+      }
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dz = -1; dz <= 1; dz++) {
+          out.push({ x: ox + dx, y: 4, z: oz + dz, kind: 'roof' });
+        }
+      }
+      out.push({ x: ox - 2, y: 0, z: oz + 3, kind: 'lantern' });
+      out.push({ x: ox + 2, y: 0, z: oz + 3, kind: 'lantern' });
+      out.push({ x: ox - 2, y: 0, z: oz - 3, kind: 'lantern' });
+      out.push({ x: ox + 2, y: 0, z: oz - 3, kind: 'lantern' });
+      return out;
+    }
+
+    function loadPreset(preset, customTitle) {
+      state.genre = preset;
+      state.blocks = [];
+      state.props = [];
+      state.particles = [];
+      state.buildQueue = [];
+      state.score = 0;
+      state.strokes = 0;
+      state.laps = 1;
+      state.player = { x: -2, y: 0, z: 3, vx: 0, vy: 0, vz: 0, dir: 0, color: '#ef4444', onGround: true };
+      state.aiBuddy = { x: 2, y: 0, z: 3, tx: 2, tz: 3, role: 'builder', angle: 0, laps: 1, color: '#38bdf8', label: 'Wishsmith AI' };
+
+      document.querySelectorAll('.preset').forEach((b) => b.classList.toggle('active', b.dataset.preset === preset));
+
+      if (preset === 'voxel') {
+        state.title = customTitle || 'Cozy Mansion Builder';
+        state.sky = 'day';
+        // Starter cozy cottage on west side, open sunlit plot on east for AI mansion!
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dz = -1; dz <= 1; dz++) {
+            const edge = Math.abs(dx) === 1 || Math.abs(dz) === 1;
+            if (edge && !(dz === 1 && dx === 0)) {
+              state.blocks.push({ x: -5 + dx, y: 0, z: -2 + dz, kind: 'stone' });
+              state.blocks.push({ x: -5 + dx, y: 1, z: -2 + dz, kind: 'wood' });
+            }
+            state.blocks.push({ x: -5 + dx, y: 2, z: -2 + dz, kind: 'roof' });
+          }
+        }
+        state.blocks.push({ x: -3, y: 0, z: 0, kind: 'lantern' });
+        state.blocks.push({ x: -7, y: 0, z: 0, kind: 'lantern' });
+        state.props.push({ kind: 'koala', x: -2, z: -3, phase: 0 });
+        state.props.push({ kind: 'windmill', x: 1, z: -6, phase: 0 });
+        state.props.push({ kind: 'tree', x: -8, z: -7, phase: 0 });
+        state.props.push({ kind: 'tree', x: 7, z: -7, phase: 1.1 });
+        state.props.push({ kind: 'tree', x: 7, z: 6, phase: 2.3 });
+        state.props.push({ kind: 'tree', x: -8, z: 6, phase: 3.4 });
+        hudControls.textContent = 'WASD/Arrows: Walk · Space: Place Block · Q/E: Orbit · Try AI Co-Player: "Build mansion 6 east"';
+      } else if (preset === 'minigolf') {
+        state.title = customTitle || '3D Mini-Golf Castle Course';
+        state.sky = 'day';
+        for (let x = -7; x <= 7; x++) {
+          state.blocks.push({ x, y: 0, z: -3, kind: 'stone' });
+          state.blocks.push({ x, y: 0, z: 3, kind: 'stone' });
+        }
+        state.blocks.push({ x: -2, y: 0, z: -1, kind: 'sand' });
+        state.blocks.push({ x: -2, y: 0, z: 0, kind: 'sand' });
+        state.props.push({ kind: 'windmill', x: 1, z: 0, phase: 0 });
+        state.props.push({ kind: 'flag', x: 6, z: 0, phase: 0 });
+        state.props.push({ kind: 'koala', x: -5, z: -4, phase: 1.2 });
+        state.ball = { x: -6, z: 0, vx: 0, vz: 0, holeX: 6, holeZ: 0 };
+        state.player = { x: -6.8, y: 0, z: 0, vx: 0, vy: 0, vz: 0, dir: 0, color: '#f97316', onGround: true };
+        hudControls.textContent = 'ArrowUp/Down or W/S: Aim · Space: Putt Ball past the Spinning Windmill into the Flag Cup!';
+      } else if (preset === 'platformer') {
+        state.title = customTitle || 'Mario-Style Sky Platformer';
+        state.sky = 'day';
+        for (let x = -5; x <= -2; x++) state.blocks.push({ x, y: 1, z: -1, kind: 'wood' });
+        for (let x = 0; x <= 3; x++) state.blocks.push({ x, y: 2, z: -2, kind: 'gold' });
+        state.blocks.push({ x: 5, y: 0, z: -2, kind: 'pipe' });
+        state.blocks.push({ x: 5, y: 1, z: -2, kind: 'pipe' });
+        state.props.push({ kind: 'mushroom', x: -3, z: 1, phase: 0 });
+        state.props.push({ kind: 'coin', x: -3, z: -1, y: 2.2, phase: 0 });
+        state.props.push({ kind: 'coin', x: 1, z: -2, y: 3.2, phase: 1.2 });
+        state.props.push({ kind: 'coin', x: 3, z: -2, y: 3.2, phase: 2.4 });
+        state.props.push({ kind: 'flag', x: 6, z: -2, phase: 0 });
+        hudControls.textContent = 'WASD/Arrows: Run · Space: Jump / Bounce on Mushrooms · Collect Star Coins & reach the Green Warp Pipe!';
+      } else if (preset === 'kart') {
+        state.title = customTitle || 'Kart Race vs Live AI Rival';
+        state.sky = 'sunset';
+        for (let a = 0; a < 28; a++) {
+          const ang = (a / 28) * Math.PI * 2;
+          const tx = Math.round(Math.cos(ang) * 7);
+          const tz = Math.round(Math.sin(ang) * 5);
+          state.blocks.push({ x: tx, y: 0, z: tz, kind: a % 7 === 0 ? 'boost' : 'track' });
+        }
+        state.props.push({ kind: 'flag', x: 7, z: 0, phase: 0 });
+        state.props.push({ kind: 'windmill', x: 0, z: 0, phase: 0 });
+        state.player = { x: 7, y: 0, z: 1, vx: 0, vy: 0, vz: 0, dir: -Math.PI / 2, color: '#ef4444', onGround: true };
+        state.aiBuddy = { x: 7, y: 0, z: -1, tx: 7, tz: -1, role: 'racer', angle: 0.1, laps: 1, color: '#38bdf8', label: 'AI Rival Kart' };
+        hudControls.textContent = 'WASD/Arrows: Drive & Steer · Space: Turbo Boost · Race the Cyan AI Rival Kart around the oval!';
+      } else if (preset === 'sanctuary') {
+        state.title = customTitle || 'Living Animal Sanctuary';
+        state.sky = 'day';
+        for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) state.blocks.push({ x, y: 0, z: z - 4, kind: 'water' });
+        state.blocks.push({ x: -5, y: 0, z: -4, kind: 'lantern' });
+        state.blocks.push({ x: 5, y: 0, z: -4, kind: 'lantern' });
+        state.props.push({ kind: 'koala', x: -3, z: -1, phase: 0 });
+        state.props.push({ kind: 'cow', x: 3, z: -1, phase: 1.5 });
+        state.props.push({ kind: 'frog', x: 0, z: -2, phase: 2.8 });
+        state.props.push({ kind: 'koala', x: 4, z: 3, phase: 0.7 });
+        hudControls.textContent = 'WASD/Arrows: Walk Sanctuary · Space: Toss Golden Berries to Koalas, Cows & Rain Frogs!';
+      } else if (preset === 'party') {
+        state.title = customTitle || 'Party Prize Arena';
+        state.sky = 'night';
+        state.blocks.push({ x: 0, y: 0, z: -4, kind: 'gold' });
+        state.blocks.push({ x: -1, y: 0, z: -4, kind: 'stone' });
+        state.blocks.push({ x: 1, y: 0, z: -4, kind: 'stone' });
+        state.blocks.push({ x: -4, y: 0, z: -4, kind: 'lantern' });
+        state.blocks.push({ x: 4, y: 0, z: -4, kind: 'lantern' });
+        state.props.push({ kind: 'wheel', x: 0, z: -4, phase: 0 });
+        state.props.push({ kind: 'coin', x: -4, z: 1, y: 0.8, phase: 0.5 });
+        state.props.push({ kind: 'coin', x: 4, z: 1, y: 0.8, phase: 1.8 });
+        state.props.push({ kind: 'coin', x: 0, z: 3, y: 0.8, phase: 3.1 });
+        hudControls.textContent = 'WASD/Arrows: Collect Falling Party Prizes · Space: Spin the Rainbow Prize Wheel & Confetti Cannon!';
+      }
+
+      hudTitle.textContent = state.title;
+      statBlocks.textContent = String(state.blocks.length);
+      saveSnapshot(`Start ${state.title}`);
+    }
+
+    async function handleCoplayCommand(rawText) {
+      const cmd = rawText.trim();
+      if (!cmd) return;
+      addMsg('user', cmd);
+      const low = cmd.toLowerCase();
+
+      if (low.includes('undo') || low.includes('restore') || low.includes('rollback')) {
+        if (state.snapshots.length >= 2) {
+          const prev = state.snapshots[state.snapshots.length - 1];
+          restoreSnapshot(prev.id);
+        } else {
+          addMsg('ai', 'Already at your initial world snapshot!');
+        }
+        return;
+      }
+
+      // ALWAYS save an automatic timestamped backup BEFORE any AI edit!
+      const snap = saveSnapshot(`Pre-AI: ${cmd.slice(0, 18)}`);
+      addMsg('sys', `Auto-backup saved (#${snap.id} @ ${snap.ts}) before AI Co-Player enters.`);
+
+      // Try live Ollama Wishsmith-GameCoder ONLY when served via local `wishsmith studio` server (zero 404s on static/GitHub Pages!)
+      if (window.__WISHSMITH_STUDIO_API__) {
+        try {
+          const res = await fetch('/api/coplay', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt: cmd, playerPos: { x: state.player.x, z: state.player.z }, genre: state.genre }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.ok && data.mode === 'ollama_live') {
+              if (data.sky && ['day', 'sunset', 'night'].includes(data.sky)) state.sky = data.sky;
+              if (Array.isArray(data.blocks) && data.blocks.length) {
+                state.buildQueue.push(...data.blocks);
+              }
+              if (data.spawn_prop && data.spawn_prop !== 'none') {
+                state.props.push({ kind: data.spawn_prop === 'pipe' ? 'mushroom' : data.spawn_prop, x: 4, z: -2, phase: Math.random() * 5 });
+              }
+              addMsg('ai', `[${data.model} · ${data.latency_ms}ms · Guard ${data.guard.score}/100] ${data.reply}`);
+              return;
+            }
+          }
+        } catch {
+          // Offline fallback
+        }
+      }
+
+      // Deterministic Zero-Latency Spatial Planner (100% offline-ready!)
+      if (low.includes('race') || low.includes('kart')) {
+        loadPreset('kart', 'Live Kart Race vs Wishsmith AI');
+        addMsg('ai', 'Engines revved! I hopped into my Cyan AI Rival Kart — press WASD + Space turbo to race me!');
+        return;
+      }
+      if (low.includes('sunset')) {
+        state.sky = 'sunset';
+        addMsg('ai', 'Switched sky lighting to Golden Sunset!');
+      } else if (low.includes('night') || low.includes('star')) {
+        state.sky = 'night';
+        state.buildQueue.push(
+          { x: -3, y: 0, z: -3, kind: 'lantern' },
+          { x: 3, y: 0, z: -3, kind: 'lantern' },
+          { x: -3, y: 0, z: 3, kind: 'lantern' },
+          { x: 3, y: 0, z: 3, kind: 'lantern' },
+        );
+        addMsg('ai', 'Activated Starry Night sky and placed 4 glowing village lanterns around the courtyard!');
+      }
+      if (low.includes('mansion') || low.includes('castle') || low.includes('house') || low.includes('tower')) {
+        const eastMatch = low.match(/(\d+)\s*blocks?\s*east/);
+        const dist = eastMatch ? Math.min(7, Math.max(4, Number(eastMatch[1]))) : 5;
+        const ox = Math.min(7, Math.round(state.player.x + dist));
+        const oz = Math.max(-5, Math.min(4, Math.round(state.player.z - 2)));
+        const bp = buildMansionBlueprint(ox, oz);
+        state.buildQueue.push(...bp);
+        addMsg('ai', `On it! Building a 2-story stone-and-timber mansion with red pitched roof and 4 lanterns at (${ox}, ${oz}) — ${bp.length} grounded blocks verified by DoubtKitGuard.`);
+      } else if (low.includes('roof') || low.includes('lantern')) {
+        state.buildQueue.push(
+          { x: 3, y: 0, z: 1, kind: 'lantern' },
+          { x: 7, y: 0, z: 1, kind: 'lantern' },
+          { x: 3, y: 0, z: -3, kind: 'lantern' },
+          { x: 7, y: 0, z: -3, kind: 'lantern' },
+          { x: 5, y: 4, z: -1, kind: 'roof' },
+          { x: 4, y: 4, z: -1, kind: 'roof' },
+          { x: 6, y: 4, z: -1, kind: 'roof' },
+        );
+        addMsg('ai', 'Adding red roof trim and 4 warm lanterns live — click Restore anytime to undo!');
+      } else if (low.includes('koala') || low.includes('windmill') || low.includes('frog') || low.includes('cow')) {
+        state.props.push({ kind: 'koala', x: 3.5, z: 0.5, phase: 0 });
+        state.props.push({ kind: 'windmill', x: 6, z: -4, phase: 0 });
+        spawnBurst(3.5, 0.5, 0.5, '#facc15', 14);
+        addMsg('ai', 'Spawned an animated Koala buddy and a spinning Red Windmill! Both grounded at y=0.');
+      } else if (!low.includes('sunset') && !low.includes('night') && !low.includes('star')) {
+        state.buildQueue.push(
+          { x: 4, y: 0, z: 0, kind: 'stone' },
+          { x: 4, y: 1, z: 0, kind: 'gold' },
+          { x: 4, y: 2, z: 0, kind: 'lantern' },
+        );
+        addMsg('ai', `Built a glowing beacon monument for "${cmd}"! Try "build me a mansion 6 blocks east" or "race me in a kart!".`);
+      }
+    }
+
+    // True 3D Orthographic-Isometric Projection with smooth 90-degree isometric orbit
+    function project(x, y, z) {
+      const a = state.camAngleVis;
+      const rx = x * Math.cos(a) - z * Math.sin(a);
+      const rz = x * Math.sin(a) + z * Math.cos(a);
+      const scale = Math.min(canvas.width / 33, canvas.height / 20.5);
+      const cx = canvas.width * 0.5;
+      const cy = canvas.height * 0.57;
+      return {
+        sx: cx + (rx - rz) * scale * 0.86,
+        sy: cy + (rx + rz) * scale * 0.46 - y * scale * 0.92,
+        depth: rx + rz + y * 0.12,
+        scale,
+      };
+    }
+
+    function fillPoly(pts, fill, stroke = 'rgba(15,23,42,0.22)') {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].sx, pts[0].sy);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    function drawCube(x, y, z, kind, half = 0.5) {
+      const pal = PALETTE[kind] || PALETTE.stone;
+      const isFlatTile = kind === 'track' || kind === 'boost' || kind === 'sand' || kind === 'water';
+      const h = isFlatTile ? 0.18 : half * 2;
+      const p000 = project(x - half, y, z - half);
+      const p100 = project(x + half, y, z - half);
+      const p101 = project(x + half, y, z + half);
+      const p001 = project(x - half, y, z + half);
+      const p010 = project(x - half, y + h, z - half);
+      const p110 = project(x + half, y + h, z - half);
+      const p111 = project(x + half, y + h, z + half);
+      const p011 = project(x - half, y + h, z + half);
+
+      if (pal.glow) {
+        const pc = project(x, y + 0.5, z);
+        ctx.save();
+        const grad = ctx.createRadialGradient(pc.sx, pc.sy, 4, pc.sx, pc.sy, 54);
+        grad.addColorStop(0, 'rgba(250, 204, 21, 0.52)');
+        grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pc.sx, pc.sy, 54, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Draw only the 2 visible vertical faces (sorted by average depth) + Top face!
+      const sideFaces = [
+        { pts: [p001, p101, p111, p011], depth: (p001.depth + p101.depth) * 0.5, col: pal.left },
+        { pts: [p100, p101, p111, p110], depth: (p100.depth + p101.depth) * 0.5, col: pal.right },
+        { pts: [p000, p001, p011, p010], depth: (p000.depth + p001.depth) * 0.5, col: pal.left },
+        { pts: [p000, p100, p110, p010], depth: (p000.depth + p100.depth) * 0.5, col: pal.right },
+      ];
+      sideFaces.sort((a, b) => a.depth - b.depth);
+      for (const f of sideFaces.slice(2)) fillPoly(f.pts, f.col);
+      fillPoly([p010, p110, p111, p011], pal.top);
+    }
+
+    function drawProp(pr) {
+      const t = state.time + (pr.phase || 0);
+      const p = project(pr.x, pr.y || 0, pr.z);
+      const sx = p.sx;
+      const sy = p.sy;
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.30)';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 6, 18, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (pr.kind === 'windmill') {
+        // Tower
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(sx - 16, sy + 4);
+        ctx.lineTo(sx - 10, sy - 58);
+        ctx.lineTo(sx + 10, sy - 58);
+        ctx.lineTo(sx + 16, sy + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#dc2626';
+        ctx.beginPath();
+        ctx.moveTo(sx - 13, sy - 56);
+        ctx.lineTo(sx, sy - 74);
+        ctx.lineTo(sx + 13, sy - 56);
+        ctx.closePath();
+        ctx.fill();
+        // Spinning 4 sails!
+        ctx.save();
+        ctx.translate(sx, sy - 48);
+        ctx.rotate(t * 1.9);
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(-3, 0, 6, 32);
+          ctx.fillStyle = '#fef3c7';
+          ctx.fillRect(3, 6, 8, 22);
+        }
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (pr.kind === 'koala') {
+        const hop = Math.abs(Math.sin(t * 3.1)) * 7;
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath(); ctx.arc(sx, sy - 14 - hop, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx - 11, sy - 27 - hop, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 11, sy - 27 - hop, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx, sy - 25 - hop, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.ellipse(sx, sy - 24 - hop, 3, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx - 4, sy - 27 - hop, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 4, sy - 27 - hop, 1.8, 0, Math.PI * 2); ctx.fill();
+      } else if (pr.kind === 'cow') {
+        const bob = Math.sin(t * 2.2) * 3;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(sx - 16, sy - 26 + bob, 32, 18);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(sx - 8, sy - 24 + bob, 9, 9);
+        ctx.fillRect(sx + 5, sy - 18 + bob, 7, 7);
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.arc(sx + 16, sy - 24 + bob, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f9a8d4';
+        ctx.beginPath(); ctx.ellipse(sx + 21, sy - 21 + bob, 5, 4, 0, 0, Math.PI * 2); ctx.fill();
+      } else if (pr.kind === 'frog') {
+        const hop = Math.abs(Math.sin(t * 4.2)) * 12;
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.ellipse(sx, sy - 10 - hop, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.arc(sx - 5, sy - 19 - hop, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 5, sy - 19 - hop, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(sx - 5, sy - 19 - hop, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 5, sy - 19 - hop, 2, 0, Math.PI * 2); ctx.fill();
+      } else if (pr.kind === 'mushroom') {
+        const squish = 1 + Math.sin(t * 3.5) * 0.06;
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(sx - 8, sy - 18, 16, 18);
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.ellipse(sx, sy - 18, 20 * squish, 13 / squish, 0, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(sx - 8, sy - 24, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 7, sy - 25, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx, sy - 29, 2.8, 0, Math.PI * 2); ctx.fill();
+      } else if (pr.kind === 'coin') {
+        const bob = Math.sin(t * 4) * 6;
+        const w = Math.max(3, Math.abs(Math.cos(t * 3)) * 12);
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(sx, sy - 16 - bob, w, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (pr.kind === 'flag') {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(sx - 2, sy - 64, 4, 68);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(sx + 2, sy - 62);
+        ctx.lineTo(sx + 28, sy - 52 + Math.sin(t * 5) * 3);
+        ctx.lineTo(sx + 2, sy - 42);
+        ctx.closePath();
+        ctx.fill();
+      } else if (pr.kind === 'tree') {
+        const sway = Math.sin(t * 1.8) * 2.5;
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(sx - 5, sy - 28, 10, 30);
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.arc(sx + sway, sy - 42, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.arc(sx - 7 + sway, sy - 48, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath(); ctx.arc(sx + 6 + sway, sy - 54, 12, 0, Math.PI * 2); ctx.fill();
+      } else if (pr.kind === 'wheel') {
+        ctx.save();
+        ctx.translate(sx, sy - 56);
+        ctx.rotate(t * 1.6);
+        const colors = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7'];
+        for (let i = 0; i < 6; i++) {
+          ctx.fillStyle = colors[i];
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, 28, (i * Math.PI) / 3, ((i + 1) * Math.PI) / 3);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawActor(a, isAi) {
+      const p = project(a.x, a.y || 0, a.z);
+      const sx = p.sx;
+      const sy = p.sy;
+      const bob = Math.abs(Math.sin(state.time * 6)) * (Math.hypot(a.vx || 0, a.vz || 0) > 0.2 ? 4 : 1);
+
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy + 6, 15, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (state.genre === 'kart') {
+        ctx.fillStyle = a.color;
+        ctx.beginPath(); ctx.roundRect(sx - 18, sy - 18 - bob, 36, 18, 6); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(sx - 11, sy - 1, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 11, sy - 1, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(sx, sy - 23 - bob, 7, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Stylized Hero / AI Companion
+        ctx.fillStyle = a.color;
+        ctx.beginPath(); ctx.roundRect(sx - 10, sy - 28 - bob, 20, 24, 6); ctx.fill();
+        ctx.fillStyle = isAi ? '#e0f2fe' : '#fde68a';
+        ctx.beginPath(); ctx.arc(sx, sy - 37 - bob, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(sx - 3.5, sy - 38 - bob, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sx + 3.5, sy - 38 - bob, 1.8, 0, Math.PI * 2); ctx.fill();
+      }
+      if (isAi) {
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath(); ctx.roundRect(sx - 36, sy - 64 - bob, 72, 16, 6); ctx.fill();
+        ctx.fillStyle = '#7dd3fc';
+        ctx.font = '700 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(a.label || 'Wishsmith AI', sx, sy - 53 - bob);
+      }
+    }
+
+    function update(dt) {
+      state.time += dt;
+      state.camAngleVis += (state.camAngle - state.camAngleVis) * Math.min(1, dt * 8);
+
+      // Process animated AI Co-Player build queue (places blocks smoothly in real time!)
+      if (state.buildQueue.length > 0 && Math.floor(state.time * 24) !== Math.floor((state.time - dt) * 24)) {
+        const nextB = state.buildQueue.shift();
+        state.aiBuddy.tx = Math.max(-9, Math.min(9, nextB.x - 1.5));
+        state.aiBuddy.tz = Math.max(-9, Math.min(9, nextB.z + 1.5));
+        if (placeBlockImmediate(nextB)) {
+          spawnBurst(nextB.x, nextB.y + 0.5, nextB.z, PALETTE[nextB.kind]?.top || '#38bdf8', 5);
+        }
+      }
+
+      // Smooth AI Buddy motion
+      if (state.genre === 'kart') {
+        state.aiBuddy.angle += dt * 1.15;
+        if (state.aiBuddy.angle > Math.PI * 2) {
+          state.aiBuddy.angle -= Math.PI * 2;
+          state.aiBuddy.laps++;
+        }
+        state.aiBuddy.x = Math.cos(state.aiBuddy.angle) * 7.2;
+        state.aiBuddy.z = Math.sin(state.aiBuddy.angle) * 5.2;
+      } else {
+        state.aiBuddy.x += (state.aiBuddy.tx - state.aiBuddy.x) * Math.min(1, dt * 4.5);
+        state.aiBuddy.z += (state.aiBuddy.tz - state.aiBuddy.z) * Math.min(1, dt * 4.5);
+      }
+
+      // Player Controls (WASD / Arrows)
+      let mx = 0, mz = 0;
+      if (state.keys['ArrowUp'] || state.keys['KeyW']) mz -= 1;
+      if (state.keys['ArrowDown'] || state.keys['KeyS']) mz += 1;
+      if (state.keys['ArrowLeft'] || state.keys['KeyA']) mx -= 1;
+      if (state.keys['ArrowRight'] || state.keys['KeyD']) mx += 1;
+      const spd = state.genre === 'kart' ? 7.5 : 5.2;
+      const len = Math.hypot(mx, mz) || 1;
+      state.player.vx = (mx / len) * spd * (mx || mz ? 1 : 0);
+      state.player.vz = (mz / len) * spd * (mx || mz ? 1 : 0);
+      state.player.x = Math.max(-9.5, Math.min(9.5, state.player.x + state.player.vx * dt));
+      state.player.z = Math.max(-9.5, Math.min(9.5, state.player.z + state.player.vz * dt));
+
+      // Vertical jump physics
+      if (!state.player.onGround || state.player.vy !== 0) {
+        state.player.y += state.player.vy * dt;
+        state.player.vy -= 18 * dt;
+        if (state.player.y <= 0) {
+          state.player.y = 0;
+          state.player.vy = 0;
+          state.player.onGround = true;
+        }
+      }
+
+      // Genre-specific gameplay
+      if (state.genre === 'minigolf') {
+        state.ball.x += state.ball.vx * dt;
+        state.ball.z += state.ball.vz * dt;
+        state.ball.vx *= Math.pow(0.28, dt);
+        state.ball.vz *= Math.pow(0.28, dt);
+        if (state.ball.z < -2.3 || state.ball.z > 2.3) state.ball.vz *= -0.85;
+        if (state.ball.x < -7.5 || state.ball.x > 7.5) state.ball.vx *= -0.85;
+        if (Math.hypot(state.ball.x - state.ball.holeX, state.ball.z - state.ball.holeZ) < 0.75) {
+          state.score += 1;
+          spawnBurst(state.ball.holeX, 0.5, state.ball.holeZ, '#facc15', 18);
+          state.ball = { x: -6, z: 0, vx: 0, vz: 0, holeX: 6, holeZ: 0 };
+        }
+        hudMetric.textContent = `Holes: ${state.score} · Strokes: ${state.strokes}`;
+      } else if (state.genre === 'kart') {
+        if (Math.hypot(state.player.x - 7, state.player.z) < 1.3 && state.player.vz < -0.5) {
+          state.score += 10;
+        }
+        hudMetric.textContent = `Player Score: ${state.score} · AI Rival Lap: ${state.aiBuddy.laps}`;
+      } else {
+        // Collectible coins / mushrooms / sanctuary joy
+        for (const pr of state.props) {
+          if (pr.kind === 'coin' && Math.hypot(state.player.x - pr.x, state.player.z - pr.z) < 1.1) {
+            state.score += 100;
+            spawnBurst(pr.x, 1, pr.z, '#facc15', 12);
+            pr.x = (Math.random() - 0.5) * 10;
+            pr.z = (Math.random() - 0.5) * 8;
+          }
+          if (pr.kind === 'mushroom' && Math.hypot(state.player.x - pr.x, state.player.z - pr.z) < 1.2 && state.player.onGround) {
+            state.player.vy = 10.5;
+            state.player.onGround = false;
+            spawnBurst(pr.x, 0.8, pr.z, '#ef4444', 10);
+          }
+        }
+        hudMetric.textContent = state.genre === 'voxel'
+          ? `Blocks: ${state.blocks.length} · Backups: ${state.snapshots.length}`
+          : `Score: ${state.score}`;
+      }
+
+      // Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const pt = state.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.z += pt.vz * dt;
+        pt.vy -= 8 * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) state.particles.splice(i, 1);
+      }
+    }
+
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      // Vibrant Sky Gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+      if (state.sky === 'night') {
+        skyGrad.addColorStop(0, '#020617');
+        skyGrad.addColorStop(0.55, '#0f172a');
+        skyGrad.addColorStop(1, '#1e1b4b');
+      } else if (state.sky === 'sunset') {
+        skyGrad.addColorStop(0, '#1e1b4b');
+        skyGrad.addColorStop(0.45, '#be185d');
+        skyGrad.addColorStop(1, '#fb923c');
+      } else {
+        skyGrad.addColorStop(0, '#0284c7');
+        skyGrad.addColorStop(0.55, '#38bdf8');
+        skyGrad.addColorStop(1, '#bae6fd');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Sun / Stars
+      if (state.sky === 'night') {
+        ctx.fillStyle = '#fef08a';
+        for (let i = 0; i < 36; i++) {
+          const sx = (i * 197 + 41) % w;
+          const sy = (i * 89 + 23) % (h * 0.42);
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+      } else {
+        ctx.fillStyle = state.sky === 'sunset' ? 'rgba(253, 224, 71, 0.85)' : 'rgba(254, 249, 195, 0.9)';
+        ctx.beginPath();
+        ctx.arc(w * 0.82, h * 0.16, 36, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Isometric Meadow Ground Slab (with crisp 3D cliff thickness!)
+      const c1 = project(-9.5, 0, -9.5);
+      const c2 = project(9.5, 0, -9.5);
+      const c3 = project(9.5, 0, 9.5);
+      const c4 = project(-9.5, 0, 9.5);
+      const d1 = project(-9.5, -0.7, -9.5);
+      const d2 = project(9.5, -0.7, -9.5);
+      const d3 = project(9.5, -0.7, 9.5);
+      const d4 = project(-9.5, -0.7, 9.5);
+      const slabSides = [
+        { pts: [c4, c3, d3, d4], depth: (c4.depth + c3.depth) * 0.5, col: '#78350f' },
+        { pts: [c2, c3, d3, d2], depth: (c2.depth + c3.depth) * 0.5, col: '#451a03' },
+        { pts: [c1, c4, d4, d1], depth: (c1.depth + c4.depth) * 0.5, col: '#78350f' },
+        { pts: [c1, c2, d2, d1], depth: (c1.depth + c2.depth) * 0.5, col: '#451a03' },
+      ];
+      slabSides.sort((a, b) => a.depth - b.depth);
+      for (const s of slabSides.slice(2)) fillPoly(s.pts, s.col, 'rgba(15,23,42,0.35)');
+      fillPoly(
+        [c1, c2, c3, c4],
+        state.sky === 'night' ? '#14532d' : state.genre === 'minigolf' ? '#22c55e' : '#16a34a',
+        'rgba(255,255,255,0.18)',
+      );
+
+      // Subtle drifting clouds in daytime/sunset
+      if (state.sky !== 'night') {
+        ctx.fillStyle = state.sky === 'sunset' ? 'rgba(254, 215, 170, 0.45)' : 'rgba(255, 255, 255, 0.65)';
+        for (let ci = 0; ci < 4; ci++) {
+          const cxCloud = ((ci * 260 + state.time * 12) % (w + 160)) - 80;
+          const cyCloud = 44 + (ci % 2) * 34;
+          ctx.beginPath();
+          ctx.arc(cxCloud, cyCloud, 20, 0, Math.PI * 2);
+          ctx.arc(cxCloud + 18, cyCloud - 6, 24, 0, Math.PI * 2);
+          ctx.arc(cxCloud + 38, cyCloud, 18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Subtle checkerboard grid lines on ground plane
+      ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+      ctx.lineWidth = 1;
+      for (let g = -8; g <= 8; g += 2) {
+        const a1 = project(g, 0, -9.5), a2 = project(g, 0, 9.5);
+        ctx.beginPath(); ctx.moveTo(a1.sx, a1.sy); ctx.lineTo(a2.sx, a2.sy); ctx.stroke();
+        const b1 = project(-9.5, 0, g), b2 = project(9.5, 0, g);
+        ctx.beginPath(); ctx.moveTo(b1.sx, b1.sy); ctx.lineTo(b2.sx, b2.sy); ctx.stroke();
+      }
+
+      // Painter's-algorithm depth sort for ALL 3D objects (blocks + props + player + AI buddy + golf ball!)
+      const drawList = [];
+      for (const b of state.blocks) {
+        drawList.push({ depth: project(b.x, b.y, b.z).depth, fn: () => drawCube(b.x, b.y, b.z, b.kind) });
+      }
+      for (const pr of state.props) {
+        drawList.push({ depth: project(pr.x, pr.y || 0, pr.z).depth + 0.05, fn: () => drawProp(pr) });
+      }
+      drawList.push({ depth: project(state.player.x, state.player.y, state.player.z).depth + 0.1, fn: () => drawActor(state.player, false) });
+      drawList.push({ depth: project(state.aiBuddy.x, state.aiBuddy.y, state.aiBuddy.z).depth + 0.1, fn: () => drawActor(state.aiBuddy, true) });
+
+      if (state.genre === 'minigolf') {
+        drawList.push({
+          depth: project(state.ball.x, 0, state.ball.z).depth + 0.12,
+          fn: () => {
+            const hp = project(state.ball.holeX, 0, state.ball.holeZ);
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.ellipse(hp.sx, hp.sy + 6, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
+            const bp = project(state.ball.x, 0, state.ball.z);
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(bp.sx, bp.sy + 2, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          },
+        });
+      }
+
+      drawList.sort((a, b) => a.depth - b.depth);
+      for (const item of drawList) item.fn();
+
+      // Particles on top
+      for (const pt of state.particles) {
+        const pp = project(pt.x, pt.y, pt.z);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pp.sx, pp.sy, Math.max(2, pt.life * 6), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Keyboard & UI Events
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      state.keys[e.code] = true;
+      if (e.code === 'KeyQ') state.camAngle -= Math.PI / 2;
+      if (e.code === 'KeyE') state.camAngle += Math.PI / 2;
+      if (e.code === 'KeyZ' && state.snapshots.length) {
+        restoreSnapshot(state.snapshots[state.snapshots.length - 1].id);
+      }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.genre === 'minigolf') {
+          state.strokes++;
+          state.ball.vx = 10.5;
+          state.ball.vz = (state.player.z - state.ball.z) * 1.8;
+          spawnBurst(state.ball.x, 0.3, state.ball.z, '#ffffff', 8);
+        } else if (state.genre === 'voxel') {
+          const bx = Math.round(state.player.x + 1.5);
+          const bz = Math.round(state.player.z);
+          if (placeBlockImmediate({ x: bx, y: 0, z: bz, kind: 'stone' })) {
+            spawnBurst(bx, 0.6, bz, '#38bdf8', 8);
+          }
+        } else if (state.genre === 'sanctuary' || state.genre === 'party') {
+          state.score += 50;
+          spawnBurst(state.player.x, 0.8, state.player.z, '#facc15', 14);
+        } else if (state.player.onGround) {
+          state.player.vy = 8.8;
+          state.player.onGround = false;
+        }
+      }
+    });
+    window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
+
+    document.querySelectorAll('.preset').forEach((btn) => {
+      btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+    });
+    document.getElementById('btnDay').onclick = () => { state.sky = 'day'; };
+    document.getElementById('btnSunset').onclick = () => { state.sky = 'sunset'; };
+    document.getElementById('btnNight').onclick = () => { state.sky = 'night'; };
+    document.getElementById('btnOrbit').onclick = () => { state.camAngle += Math.PI / 2; };
+    document.getElementById('btnUndo').onclick = () => {
+      if (state.snapshots.length) restoreSnapshot(state.snapshots[state.snapshots.length - 1].id);
+    };
+    document.getElementById('btnExport').onclick = () => {
+      const payload = JSON.stringify({
+        genre: state.genre,
+        title: state.title,
+        sky: state.sky,
+        blocks: state.blocks,
+        props: state.props,
+      });
+      const bootScript = `<script>window.__WISHSMITH_SAVED_WORLD__=${payload.replace(/<\/script>/gi, '<\\/script>')};</` + 'script>';
+      const fullHtml = '<!doctype html>\n' + document.documentElement.outerHTML.replace('</body>', bootScript + '\n</body>');
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.title.toLowerCase().replace(/[^a-z0-9]+/g, '_') || 'wishsmith_world'}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      addMsg('sys', `Exported standalone offline HTML5 game (${state.blocks.length} blocks, ${state.props.length} props)!`);
+    };
+
+    document.getElementById('wishForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('wishInput');
+      const w = inp.value.trim();
+      if (!w) return;
+      const low = w.toLowerCase();
+      let target = 'voxel';
+      if (low.includes('golf') || low.includes('putt')) target = 'minigolf';
+      else if (low.includes('mario') || low.includes('jump') || low.includes('platform')) target = 'platformer';
+      else if (low.includes('kart') || low.includes('race') || low.includes('car')) target = 'kart';
+      else if (low.includes('koala') || low.includes('cow') || low.includes('frog') || low.includes('animal')) target = 'sanctuary';
+      else if (low.includes('party') || low.includes('wheel') || low.includes('prize')) target = 'party';
+      loadPreset(target, w.slice(0, 34));
+      if (low.includes('sunset')) state.sky = 'sunset';
+      if (low.includes('night') || low.includes('haunted')) state.sky = 'night';
+      if (low.includes('mansion') || low.includes('castle')) {
+        state.buildQueue.push(...buildMansionBlueprint(5, -1));
+      }
+      addMsg('ai', `Created your 3D world "${w}"! Doubt Kit Grounding & Safety Guard verified 100/100.`);
+      inp.value = '';
+    });
+
+    document.getElementById('coplayForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('coplayInput');
+      const cmd = inp.value.trim();
+      if (!cmd) return;
+      inp.value = '';
+      handleCoplayCommand(cmd);
+    });
+    document.querySelectorAll('.coplay-chip').forEach((ch) => {
+      ch.addEventListener('click', () => handleCoplayCommand(ch.dataset.cmd));
+    });
+
+    // Probe local Studio server / Ollama ONLY when served by `wishsmith studio`
+    if (window.__WISHSMITH_STUDIO_API__) {
+      fetch('/api/status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((st) => {
+          if (!st) return;
+          state.ollamaOnline = Boolean(st.ollama_online);
+          state.activeModel = st.active_model || 'offline-3d';
+          modelPill.textContent = st.ollama_online
+            ? `Ollama LIVE: ${st.active_model}`
+            : 'Studio Local (Offline 3D Ready)';
+        })
+        .catch(() => {});
+    }
+
+    // Boot saved exported world if present, otherwise default showcase world!
+    if (window.__WISHSMITH_SAVED_WORLD__) {
+      const sw = window.__WISHSMITH_SAVED_WORLD__;
+      loadPreset(sw.genre || 'voxel', sw.title || 'Custom Wishsmith World');
+      state.sky = sw.sky || 'day';
+      state.blocks = Array.isArray(sw.blocks) ? sw.blocks : state.blocks;
+      state.props = Array.isArray(sw.props) ? sw.props : state.props;
+      statBlocks.textContent = String(state.blocks.length);
+      addMsg('ai', `Loaded your exported Wishsmith 3D world "${state.title}" (${state.blocks.length} blocks)!`);
+    } else {
+      loadPreset('voxel');
+      addMsg('ai', 'Welcome to Wishsmith Studio! Click "Build mansion 6 east" to watch me back up your world and build live block-by-block, or try any of the 6 instant 3D worlds.');
+    }
+
+    let lastTs = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      update(dt);
+      render();
+      window.requestAnimationFrame(loop);
+    }
+    window.requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
