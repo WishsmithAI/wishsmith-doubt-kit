@@ -53,11 +53,11 @@ Every model was evaluated under identical offline verifiers (real **Godot 4.4.1-
 ## 2. How `FIX-TSCN-02` Shattered the `0/14` Godot 4 `.tscn` Creation Wall
 
 In `v0.6.0`, every open-source LLM failed `CREATE-GD-01` (3D platformer) and `CREATE-GD-02` (Area3D coin trigger) due to recurring Godot 4 `.tscn` & `project.godot` serialization defects that text-only error prompts rarely resolved in a single retry:
-1. **YAML-style `project.godot` (`MM-070`):** Models emitted `config_version: 5` or `[config]` instead of Godot 4 INI `config_version=5` / `[application]`.
-2. **Invented `[gd_scene_root]` & inline `[node]` header properties (`MM-071`):** e.g., `[node name="Floor" type="StaticBody3D" position=(0,0,0)]` instead of separate body lines (`transform = Transform3D(...)`).
-3. **Broken `SubResource` syntax & Godot 3 `Pool*Array` (`MM-072`):** `SubResource{1}`, unquoted integer `SubResource( 1 )`, or `PoolVector3Array(...)` instead of `SubResource("1")` and `PackedVector3Array(...)`.
-4. **Out-of-order `[sub_resource]`/`[ext_resource]` blocks & Godot 3 `BoxShape3D.extents` (`MM-073`):** Sub-resources declared after `[node]` sections or `extents = Vector3(...)` instead of Godot 4 `size = Vector3(...)` (`2×`).
-5. **Inline `BoxMesh(...)` / `BoxShape3D(...)` constructors & dangling `SubResource` / missing `[ext_resource]` references (`MM-074`):** Models wrote `mesh = BoxMesh(size=Vector3(10,1,10))` inline or referenced mismatched sub-resource IDs, crashing Godot's scene loader before scripts could run.
+1. **Godot 3 `BoxShape3D.extents` (`MM-070`):** Models emitted Godot 3 `extents = Vector3(...)` instead of Godot 4 `size = Vector3(...)` (`2×`).
+2. **Unquoted integer `SubResource( 1 )` & brace syntax (`MM-068`, `MM-071`):** Models wrote `SubResource( 1 )` or `SubResource{1}`, or declared `[sub_resource]`/`[ext_resource]` blocks after `[node]` sections.
+3. **Dangling/mismatched `mesh`/`shape` refs & inline constructors (`MM-065`, `MM-072`):** Models wrote inline `BoxMesh(size=Vector3(10,1,10))` constructors, referenced nonexistent sub-resource IDs, or left unreferenced broken `[ext_resource]` lines crashing Godot's scene loader.
+4. **YAML-style `project.godot` (`MM-073`):** Models emitted `config_version: 5` or `[config]` instead of Godot 4 INI `config_version=5` / `[application]`.
+5. **Invented `[gd_scene_root]`, inline `[node]` header properties & Godot 3 `Pool*Array` (`MM-069`):** e.g., `[node name="Floor" type="StaticBody3D" position=(0,0,0)]` or `PoolVector3Array(...)` instead of separate `transform`/`PackedVector3Array(...)` lines. (Plus `MM-074` guards `pantry-check` against Draco-compressed `.glb` assets unsupported in stock Godot 4.4.)
 
 `FIX-TSCN-02` (`doubt-kit/float-fix/fixers/scene_fixer.mjs`) deterministically heals all nine patterns, recomputes `load_steps`, and is proven end-to-end by **7 live Godot 4.4.1 `AUTOFIX` tests** inside the Mistake Museum.
 
