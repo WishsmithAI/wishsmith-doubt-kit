@@ -12,6 +12,7 @@
  *   - Shared chronological `learnings/<agent>.jsonl` merged on read
  *   - Shared artifact handoff folders (`drops/{pantry,models,traces,arcade}/`)
  */
+import { spawnSync } from 'node:child_process';
 import {
   appendFileSync,
   existsSync,
@@ -161,6 +162,119 @@ export function readAllBusStatuses(busDir) {
   return out;
 }
 
+function mergeJsonlFiles(srcDir, dstDir) {
+  if (!existsSync(srcDir)) return 0;
+  mkdirSync(dstDir, { recursive: true });
+  let added = 0;
+  for (const f of readdirSync(srcDir).filter((x) => x.endsWith('.jsonl')).sort()) {
+    const srcPath = join(srcDir, f);
+    const dstPath = join(dstDir, f);
+    const byId = new Map();
+    const ingest = (p) => {
+      if (!existsSync(p)) return;
+      for (const line of readFileSync(p, 'utf8').split(/\r?\n/)) {
+        const t = line.trim();
+        if (!t) continue;
+        try {
+          const obj = JSON.parse(t);
+          const key = obj.id || `${obj.ts || ''}|${obj.from || ''}|${obj.msg || obj.lesson || ''}`;
+          byId.set(key, obj);
+        } catch {
+          // ignore partial line
+        }
+      }
+    };
+    const before = new Set();
+    if (existsSync(dstPath)) {
+      ingest(dstPath);
+      for (const k of byId.keys()) before.add(k);
+    }
+    ingest(srcPath);
+    const merged = [...byId.values()].sort((a, b) => String(a.ts || '').localeCompare(String(b.ts || '')));
+    added += Math.max(0, byId.size - before.size);
+    writeFileSync(dstPath, `${merged.map((x) => JSON.stringify(x)).join('\n')}${merged.length ? '\n' : ''}`, 'utf8');
+  }
+  return added;
+}
+
+function mergeStatusFiles(srcDir, dstDir) {
+  if (!existsSync(srcDir)) return 0;
+  mkdirSync(dstDir, { recursive: true });
+  let updated = 0;
+  for (const f of readdirSync(srcDir).filter((x) => x.endsWith('.json')).sort()) {
+    const srcPath = join(srcDir, f);
+    const dstPath = join(dstDir, f);
+    try {
+      const sObj = JSON.parse(readFileSync(srcPath, 'utf8'));
+      let dObj = null;
+      if (existsSync(dstPath)) {
+        try {
+          dObj = JSON.parse(readFileSync(dstPath, 'utf8'));
+        } catch {
+          dObj = null;
+        }
+      }
+      if (!dObj || String(sObj.ts || '') > String(dObj.ts || '')) {
+        writeFileSync(dstPath, `${JSON.stringify(sObj, null, 2)}\n`, 'utf8');
+        updated++;
+      }
+    } catch {
+      // ignore invalid json
+    }
+  }
+  return updated;
+}
+
+export function syncBusWithGit({ busDir, repoUrl = 'https://github.com/WishsmithAI/wishsmith-bus.git', agent = 'session2', push = true } = {}) {
+  const dir = ensureBusLayout(resolveBusDir(busDir));
+  const mirrorDir = join(dir, '.git-mirror');
+  const git = (args, cwd) => {
+    const r = spawnSync('git', args, { cwd, encoding: 'utf8' });
+    if (r.status !== 0) {
+      throw new Error(`git ${args.join(' ')} failed: ${(r.stderr || r.stdout || '').trim()}`);
+    }
+    return (r.stdout || '').trim();
+  };
+
+  if (!existsSync(join(mirrorDir, '.git'))) {
+    rmSync(mirrorDir, { recursive: true, force: true });
+    git(['clone', repoUrl, mirrorDir], dir);
+  } else {
+    git(['pull', '--rebase', '--autostash', 'origin', 'main'], mirrorDir);
+  }
+
+  for (const sub of ['channels', 'learnings', 'status']) {
+    mkdirSync(join(mirrorDir, sub), { recursive: true });
+  }
+
+  const pulledMsgs = mergeJsonlFiles(join(mirrorDir, 'channels'), join(dir, 'channels'));
+  const pulledLearn = mergeJsonlFiles(join(mirrorDir, 'learnings'), join(dir, 'learnings'));
+  const pulledStat = mergeStatusFiles(join(mirrorDir, 'status'), join(dir, 'status'));
+
+  const pushedMsgs = mergeJsonlFiles(join(dir, 'channels'), join(mirrorDir, 'channels'));
+  const pushedLearn = mergeJsonlFiles(join(dir, 'learnings'), join(mirrorDir, 'learnings'));
+  const pushedStat = mergeStatusFiles(join(dir, 'status'), join(mirrorDir, 'status'));
+
+  let pushed = false;
+  if (push) {
+    const dirty = git(['status', '--porcelain'], mirrorDir);
+    if (dirty) {
+      git(['config', 'user.name', 'Wishsmith AI'], mirrorDir);
+      git(['config', 'user.email', 'wishsmithAI@gmail.com'], mirrorDir);
+      git(['add', 'channels', 'learnings', 'status'], mirrorDir);
+      git(['commit', '-m', `bus(${safeSlug(agent)}): sync messages/learnings/status`], mirrorDir);
+      try {
+        git(['push', 'origin', 'main'], mirrorDir);
+      } catch {
+        git(['pull', '--rebase', 'origin', 'main'], mirrorDir);
+        git(['push', 'origin', 'main'], mirrorDir);
+      }
+      pushed = true;
+    }
+  }
+  return { ok: true, repoUrl, pulled: { msgs: pulledMsgs, learnings: pulledLearn, statuses: pulledStat }, outgoing: { msgs: pushedMsgs, learnings: pushedLearn, statuses: pushedStat }, pushed };
+}
+
 function runSelfTest() {
   const tmp = mkdtempSync(join(tmpdir(), 'ws-bus-test-'));
   try {
@@ -208,6 +322,7 @@ Usage:
   wishsmith bus learn --from <agent> --topic <tag> --lesson "<text>" [--severity important|critical|tip] [--bus-dir <dir>]
   wishsmith bus learnings [--topic <tag>] [--limit <N>] [--bus-dir <dir>] [--json]
   wishsmith bus status [--from <agent> --state <state> --summary "<text>" [--metrics '<json>' | --metrics-file <path.json>]] [--bus-dir <dir>] [--json]
+  wishsmith bus sync [--repo <git-url>] [--from <agent>] [--no-push] [--bus-dir <dir>] [--json]
   wishsmith bus --self-test`);
     process.exit(0);
   }
@@ -285,6 +400,16 @@ Usage:
         }
       }
     }
+  } else if (sub === 'sync') {
+    const repoUrl = getArg(args, '--repo') || process.env.WISHSMITH_BUS_REPO || 'https://github.com/WishsmithAI/wishsmith-bus.git';
+    const agent = getArg(args, '--from') || 'session2';
+    const push = !args.includes('--no-push');
+    const res = syncBusWithGit({ busDir, repoUrl, agent, push });
+    console.log(
+      asJson
+        ? JSON.stringify(res, null, 2)
+        : `BUS_SYNC ok pulled=(msgs:${res.pulled.msgs},learnings:${res.pulled.learnings},statuses:${res.pulled.statuses}) outgoing=(msgs:${res.outgoing.msgs},learnings:${res.outgoing.learnings},statuses:${res.outgoing.statuses}) pushed=${res.pushed}`,
+    );
   } else {
     console.error(`Unknown bus subcommand: ${sub}`);
     process.exit(2);

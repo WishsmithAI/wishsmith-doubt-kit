@@ -1,0 +1,332 @@
+{
+  "schema": "wishsmith.voice_bank/1",
+  "spdx": "Apache-2.0",
+  "generator": "hexgrad/Kokoro-82M (Apache-2.0) + hexgrad/misaki lexicon G2P (Apache-2.0, zero espeak-ng GPL)",
+  "codec": "opus (32 kbps mono 24 kHz)",
+  "clips": [
+    {
+      "id": "builder_backup",
+      "voice": "af_heart",
+      "tag": "build",
+      "text": "Saving a safe world backup before I place a single block!",
+      "file": "opus/builder_backup.ogg",
+      "duration_s": 3.9,
+      "bytes": 14519
+    },
+    {
+      "id": "builder_start",
+      "voice": "af_heart",
+      "tag": "build",
+      "text": "On it! Laying down a solid foundation right now.",
+      "file": "opus/builder_start.ogg",
+      "duration_s": 3.35,
+      "bytes": 12269
+    },
+    {
+      "id": "builder_mansion",
+      "voice": "af_heart",
+      "tag": "build",
+      "text": "Your cozy mansion is up with a bright roof and doorway!",
+      "file": "opus/builder_mansion.ogg",
+      "duration_s": 3.55,
+      "bytes": 13170
+    },
+    {
+      "id": "builder_castle",
+      "voice": "af_heart",
+      "tag": "build",
+      "text": "Castle keep complete, complete with towers and courtyard!",
+      "file": "opus/builder_castle.ogg",
+      "duration_s": 3.67,
+      "bytes": 13583
+    },
+    {
+      "id": "builder_lighthouse",
+      "voice": "af_heart",
+      "tag": "build",
+      "text": "Coastal lighthouse built and shining over the harbor!",
+      "file": "opus/builder_lighthouse.ogg",
+      "duration_s": 3.23,
+      "bytes": 11840
+    },
+    {
+      "id": "builder_balcony",
+      "voice": "af_heart",
+      "tag": "build",
+      "text": "Adding a second story balcony with a sunny view!",
+      "file": "opus/builder_balcony.ogg",
+      "duration_s": 3.15,
+      "bytes": 11651
+    },
+    {
+      "id": "builder_garden",
+      "voice": "af_heart",
+      "tag": "build",
+      "text": "Planting glowing lanterns and flowers around the yard!",
+      "file": "opus/builder_garden.ogg",
+      "duration_s": 3.52,
+      "bytes": 13173
+    },
+    {
+      "id": "builder_edit_done",
+      "voice": "af_heart",
+      "tag": "build",
+      "text": "Live edit complete! Tell me if you want it taller or wider.",
+      "file": "opus/builder_edit_done.ogg",
+      "duration_s": 3.88,
+      "bytes": 14387
+    },
+    {
+      "id": "builder_undo",
+      "voice": "af_heart",
+      "tag": "safety",
+      "text": "Instant rollback complete! Your world is back to its exact backup.",
+      "file": "opus/builder_undo.ogg",
+      "duration_s": 4.45,
+      "bytes": 16590
+    },
+    {
+      "id": "builder_blocked",
+      "voice": "af_heart",
+      "tag": "safety",
+      "text": "Whoa, I stopped that edit so nothing breaks or floats!",
+      "file": "opus/builder_blocked.ogg",
+      "duration_s": 3.48,
+      "bytes": 12834
+    },
+    {
+      "id": "builder_critters",
+      "voice": "af_heart",
+      "tag": "sanctuary",
+      "text": "Bringing out the friendly koala and rain frog to say hello!",
+      "file": "opus/builder_critters.ogg",
+      "duration_s": 3.77,
+      "bytes": 14068
+    },
+    {
+      "id": "builder_village",
+      "voice": "af_heart",
+      "tag": "build",
+      "text": "Your whole neighborhood is grounded, lit, and ready to explore!",
+      "file": "opus/builder_village.ogg",
+      "duration_s": 3.98,
+      "bytes": 14869
+    },
+    {
+      "id": "race_ready",
+      "voice": "am_michael",
+      "tag": "race",
+      "text": "Engines revving! Let us see who takes turn one!",
+      "file": "opus/race_ready.ogg",
+      "duration_s": 3.55,
+      "bytes": 13261
+    },
+    {
+      "id": "race_go",
+      "voice": "am_michael",
+      "tag": "race",
+      "text": "Green light! Pedal to the metal!",
+      "file": "opus/race_go.ogg",
+      "duration_s": 2.62,
+      "bytes": 9526
+    },
+    {
+      "id": "race_boost",
+      "voice": "am_michael",
+      "tag": "race",
+      "text": "Boost pad nailed! Catch me if you can!",
+      "file": "opus/race_boost.ogg",
+      "duration_s": 3.25,
+      "bytes": 12014
+    },
+    {
+      "id": "race_drift",
+      "voice": "am_michael",
+      "tag": "race",
+      "text": "Clean drift around the hairpin! Nice driving!",
+      "file": "opus/race_drift.ogg",
+      "duration_s": 3.62,
+      "bytes": 13491
+    },
+    {
+      "id": "race_overtake",
+      "voice": "am_michael",
+      "tag": "race",
+      "text": "Passing on the outside! Watch your mirrors!",
+      "file": "opus/race_overtake.ogg",
+      "duration_s": 3.4,
+      "bytes": 12629
+    },
+    {
+      "id": "race_behind",
+      "voice": "am_michael",
+      "tag": "race",
+      "text": "Whoa, you are flying! I am drafting right behind you!",
+      "file": "opus/race_behind.ogg",
+      "duration_s": 3.95,
+      "bytes": 14709
+    },
+    {
+      "id": "race_final_lap",
+      "voice": "am_michael",
+      "tag": "race",
+      "text": "Final lap! Everything on the line!",
+      "file": "opus/race_final_lap.ogg",
+      "duration_s": 2.83,
+      "bytes": 10314
+    },
+    {
+      "id": "race_win_player",
+      "voice": "am_michael",
+      "tag": "race",
+      "text": "You beat me! Awesome racing, rematch anytime!",
+      "file": "opus/race_win_player.ogg",
+      "duration_s": 3.75,
+      "bytes": 13951
+    },
+    {
+      "id": "race_win_ai",
+      "voice": "am_michael",
+      "tag": "race",
+      "text": "Photo finish! I got that one by a bumper, ready for round two?",
+      "file": "opus/race_win_ai.ogg",
+      "duration_s": 4.6,
+      "bytes": 17377
+    },
+    {
+      "id": "race_bump",
+      "voice": "am_michael",
+      "tag": "race",
+      "text": "Rubbing is racing! Nice save off the barrier!",
+      "file": "opus/race_bump.ogg",
+      "duration_s": 3.6,
+      "bytes": 13402
+    },
+    {
+      "id": "golf_nice_putt",
+      "voice": "am_michael",
+      "tag": "golf",
+      "text": "Smooth putt right past the spinning windmill!",
+      "file": "opus/golf_nice_putt.ogg",
+      "duration_s": 3.12,
+      "bytes": 11674
+    },
+    {
+      "id": "golf_hole_in_one",
+      "voice": "am_michael",
+      "tag": "golf",
+      "text": "Hole in one! What a legendary shot!",
+      "file": "opus/golf_hole_in_one.ogg",
+      "duration_s": 3.02,
+      "bytes": 11179
+    },
+    {
+      "id": "guide_welcome",
+      "voice": "af_bella",
+      "tag": "studio",
+      "text": "Welcome to Wishsmith Studio! Pick a world or make a wish!",
+      "file": "opus/guide_welcome.ogg",
+      "duration_s": 3.5,
+      "bytes": 12681
+    },
+    {
+      "id": "guide_wish_ready",
+      "voice": "af_bella",
+      "tag": "studio",
+      "text": "Your new three D world is built, checked, and ready to play!",
+      "file": "opus/guide_wish_ready.ogg",
+      "duration_s": 4.1,
+      "bytes": 14989
+    },
+    {
+      "id": "guide_qa_pass",
+      "voice": "af_bella",
+      "tag": "qa",
+      "text": "Doubt Kit checks passed with zero floating blocks and zero crashes!",
+      "file": "opus/guide_qa_pass.ogg",
+      "duration_s": 4.5,
+      "bytes": 16928
+    },
+    {
+      "id": "guide_qa_healed",
+      "voice": "af_bella",
+      "tag": "qa",
+      "text": "I spotted a bug and auto healed it automatically!",
+      "file": "opus/guide_qa_healed.ogg",
+      "duration_s": 3.58,
+      "bytes": 13023
+    },
+    {
+      "id": "guide_export",
+      "voice": "af_bella",
+      "tag": "studio",
+      "text": "Standalone web game exported! Share or play offline anytime!",
+      "file": "opus/guide_export.ogg",
+      "duration_s": 4.0,
+      "bytes": 14581
+    },
+    {
+      "id": "guide_party_start",
+      "voice": "af_bella",
+      "tag": "party",
+      "text": "Spin the prize wheel! Everybody grab a controller!",
+      "file": "opus/guide_party_start.ogg",
+      "duration_s": 3.77,
+      "bytes": 13681
+    },
+    {
+      "id": "guide_party_win",
+      "voice": "af_bella",
+      "tag": "party",
+      "text": "Trophy unlocked! What a joyful round!",
+      "file": "opus/guide_party_win.ogg",
+      "duration_s": 3.1,
+      "bytes": 11011
+    },
+    {
+      "id": "guide_coop_join",
+      "voice": "af_bella",
+      "tag": "coop",
+      "text": "Player two joined the party! Let us build and race together!",
+      "file": "opus/guide_coop_join.ogg",
+      "duration_s": 4.1,
+      "bytes": 15022
+    },
+    {
+      "id": "guide_celebrate",
+      "voice": "af_bella",
+      "tag": "coop",
+      "text": "Woohoo! High five, team!",
+      "file": "opus/guide_celebrate.ogg",
+      "duration_s": 1.77,
+      "bytes": 5998
+    },
+    {
+      "id": "guide_follow",
+      "voice": "af_bella",
+      "tag": "coop",
+      "text": "Right behind you! Lead the way!",
+      "file": "opus/guide_follow.ogg",
+      "duration_s": 2.62,
+      "bytes": 9110
+    },
+    {
+      "id": "guide_fetch",
+      "voice": "af_bella",
+      "tag": "coop",
+      "text": "I will grab the shiny stars while you guard the bridge!",
+      "file": "opus/guide_fetch.ogg",
+      "duration_s": 3.8,
+      "bytes": 13884
+    },
+    {
+      "id": "guide_glb_ok",
+      "voice": "af_bella",
+      "tag": "studio",
+      "text": "Three D model inspected and ready for Godot and the browser!",
+      "file": "opus/guide_glb_ok.ogg",
+      "duration_s": 4.0,
+      "bytes": 14704
+    }
+  ]
+}

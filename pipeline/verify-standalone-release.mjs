@@ -307,6 +307,25 @@ export function verifyStandaloneRelease(opts = {}) {
     detail: `${(studioRes.stdout || '').trim().split(/\r?\n/).pop() || 'fail'} web_check=${studioWebChk.ok}`,
   });
 
+  // 17. Clean-Room SPDX License Firewall + Dual-Physics Smart GLB Self-Test
+  const provRes = spawnSync(process.execPath, [join(ROOT_DIR, 'bin', 'wishsmith.mjs'), 'provenance', ROOT_DIR], {
+    encoding: 'utf8',
+    timeout: 15000,
+  });
+  const sglbRes = spawnSync(process.execPath, [join(ROOT_DIR, 'bin', 'wishsmith.mjs'), 'smart-glb', '--self-test'], {
+    encoding: 'utf8',
+    timeout: 15000,
+  });
+  checks.push({
+    id: 'license_firewall_and_smart_glb',
+    ok:
+      provRes.status === 0 &&
+      /PROVENANCE ok/.test(provRes.stdout || '') &&
+      sglbRes.status === 0 &&
+      /SMART_GLB_SELFTEST ok=true/.test(sglbRes.stdout || ''),
+    detail: `${(provRes.stdout || '').trim().split(/\r?\n/).pop() || 'fail'} | ${(sglbRes.stdout || '').trim().split(/\r?\n/).pop() || 'fail'}`,
+  });
+
   const ok = checks.every((c) => c.ok);
   return { ok, version: pkg.version, checks };
 }

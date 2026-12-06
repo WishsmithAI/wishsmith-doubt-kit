@@ -37,10 +37,14 @@ export function buildPagesSite(outDir) {
   mkdirSync(join(absOut, 'wishbench'), { recursive: true });
   mkdirSync(join(absOut, 'studio'), { recursive: true });
 
-  // 0. Unified 3D Wishsmith Studio (6 Instant 3D Worlds + Live AI Co-Player + Auto-Backup Snapshots!)
+  // 0. Unified 3D Wishsmith Studio (6 Instant 3D Worlds + Live AI Co-Player + Apache-2.0 Kokoro Voice Bank + Auto-Backup Snapshots!)
   const studioHtmlSrc = join(ROOT_DIR, 'studio', 'index.html');
   if (existsSync(studioHtmlSrc)) {
     cpSync(studioHtmlSrc, join(absOut, 'studio', 'index.html'));
+  }
+  const studioVoicesSrc = join(ROOT_DIR, 'studio', 'voices');
+  if (existsSync(studioVoicesSrc)) {
+    cpSync(studioVoicesSrc, join(absOut, 'studio', 'voices'), { recursive: true });
   }
 
   // 1. Fresh Mistake Museum Catalog
@@ -198,7 +202,7 @@ export function buildPagesSite(outDir) {
       <a class="card" href="./studio/index.html">
         <span class="pill">NEW: Interactive 3D Studio + AI Co-Player</span>
         <h2>Wishsmith Studio (60s Magic)</h2>
-        <p>Type a wish or play 6 instant 3D worlds with keyboard, mouse, or <strong>Xbox Gamepad</strong> (Mini-Golf, Sky Platformer, Kart Race vs AI Rival, Mansion/Castle/Lighthouse Builder, Animal Sanctuary, Party Arena), live AI building, automatic pre-edit backup snapshots, and a zero-dep <strong>browser .GLB Inspector</strong>.</p>
+        <p>Type a wish or play 6 instant 3D worlds with keyboard, mouse, or <strong>Xbox Gamepad</strong> (Mini-Golf, Sky Platformer, Kart Race vs AI Rival, Mansion/Castle/Lighthouse Builder, Animal Sanctuary, Party Arena), <strong>36 Apache-2.0 Kokoro+misaki Opus voices</strong> (zero eSpeak GPL), live AI building, auto-backup snapshots, and a zero-dep <strong>browser .GLB Inspector</strong>.</p>
         <span class="link">Launch Live 3D Studio Now &rarr;</span>
       </a>
       <a class="card" href="./museum/CATALOG.html">
@@ -229,24 +233,24 @@ export function buildPagesSite(outDir) {
     <h2 class="section-title">Wishsmith AI Open-Source Ecosystem</h2>
     <section class="games-grid">
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-pantry">
-        <span class="pill">CC0 + MIT PBR 3D Assets</span>
+        <span class="pill">CC0 + MIT Dual-Physics Smart GLBs</span>
         <h3>wishsmith-pantry</h3>
-        <span class="play">583+ Zero-Draco GLBs &amp; MCP &rarr;</span>
+        <span class="play">643/643 GLBs + 8 Range Packs &rarr;</span>
       </a>
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-arcade">
-        <span class="pill">20 Genre Kits &middot; 100 Games</span>
+        <span class="pill">20 Genre Kits &middot; 110 Games</span>
         <h3>wishsmith-arcade</h3>
-        <span class="play">Dual-Target Web + Godot 4 &rarr;</span>
+        <span class="play">220 Live-Verified Web + Godot 4 Builds &rarr;</span>
       </a>
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-passport">
-        <span class="pill">Live AI Co-Player &amp; Builder</span>
+        <span class="pill">Live AI Co-Player &amp; RFC 6902 Patch</span>
         <h3>wishsmith-passport</h3>
-        <span class="play">50 Voyager Skills &amp; RLVR Traces &rarr;</span>
+        <span class="play">50 Skills, 6 Toybox Verbs &amp; 36 Voices &rarr;</span>
       </a>
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-gamecoder">
-        <span class="pill">Open 3B / 7B / 14B RLVR Models</span>
+        <span class="pill">100% Apache-2.0 4B / 7B / 14B Models</span>
         <h3>wishsmith-gamecoder</h3>
-        <span class="play">#1 14B (100% Godot 4) &middot; 3B Edge Co-Player (93.3% / 100% Racing) &rarr;</span>
+        <span class="play">1-Click 4B-v0.4 GGUF + #1 14B (100% Godot 4) &rarr;</span>
       </a>
     </section>
 

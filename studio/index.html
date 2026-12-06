@@ -115,6 +115,7 @@
         <button class="btn primary" type="submit">Create World</button>
       </form>
       <div class="pills">
+        <button class="btn" id="btnVoice" type="button" title="Toggle Apache-2.0 Kokoro-82M + misaki CoPlayer voice barks (zero eSpeak GPL)">Voice: ON</button>
         <label class="btn" style="cursor:pointer" title="Inspect any .glb 3D model for triangles, Skeleton3D bones, glTF animations, and Godot 4.4.1 WebP compatibility">Inspect .GLB<input id="glbInput" type="file" accept=".glb" style="display:none" /></label>
         <button class="btn" id="btnExport" type="button" title="Download this custom 3D world as a standalone zero-install offline HTML5 game">Export Game</button>
         <span class="pill" id="guardPill">Doubt Kit: PASS 100/100</span>
@@ -260,6 +261,29 @@
       return snap;
     }
 
+    let voiceEnabled = true;
+    let activeVoiceAudio = null;
+    function playCoplayVoice(clipId) {
+      if (!voiceEnabled || !clipId) return;
+      try {
+        if (activeVoiceAudio) { activeVoiceAudio.pause(); activeVoiceAudio = null; }
+        const a = new Audio(`./voices/opus/${clipId}.ogg`);
+        a.volume = 0.85;
+        activeVoiceAudio = a;
+        a.play().catch(() => {});
+      } catch {
+        // Silent fallback when audio playback is blocked in headless browsers
+      }
+    }
+    const btnVoiceEl = document.getElementById('btnVoice');
+    if (btnVoiceEl) {
+      btnVoiceEl.addEventListener('click', () => {
+        voiceEnabled = !voiceEnabled;
+        btnVoiceEl.textContent = voiceEnabled ? 'Voice: ON' : 'Voice: OFF';
+        if (voiceEnabled) playCoplayVoice('guide_welcome');
+      });
+    }
+
     function restoreSnapshot(snapId) {
       const idx = state.snapshots.findIndex((s) => s.id === snapId);
       if (idx === -1) return;
@@ -270,6 +294,7 @@
       state.props = snap.props.map((p) => ({ ...p }));
       statBlocks.textContent = String(state.blocks.length);
       addMsg('sys', `Restored backup #${snap.id} (${snap.reason} @ ${snap.ts}). Zero corruption!`);
+      playCoplayVoice('builder_undo');
     }
 
     function renderSnapshots() {
@@ -418,6 +443,7 @@
         const kb = (arrayBuf.byteLength / 1024).toFixed(1);
         const verdict = (!hasDraco && !badWebp) ? 'GODOT 4.4.1 PASS' : (badWebp ? 'NEEDS FIX-GLB-01 (WebP source)' : 'BLOCKED (Draco/Quant)');
         addMsg('ai', `GLB Inspector [${fileName} · ${kb} KB]: ${verdict} · Meshes: ${meshes.length} · Bones: ${joints} · Animations (${anims.length}): ${anims.length ? anims.join(', ') : 'static'}`);
+        if (!hasDraco && !badWebp) playCoplayVoice('guide_glb_ok');
       } catch (err) {
         addMsg('sys', `GLB Inspector error on "${fileName}": ${err.message}`);
       }
@@ -603,10 +629,12 @@
         const bp = buildCastleBlueprint(4, -2, low.includes('moat') || low.includes('water'));
         state.buildQueue.push(...bp);
         addMsg('ai', `Raising a 4-tower Stone Castle Keep${low.includes('moat') ? ' with water moat' : ''} (${bp.length} grounded blocks verified by DoubtKitGuard)!`);
+        playCoplayVoice('builder_castle');
       } else if (low.includes('lighthouse') || low.includes('tower')) {
         const bp = buildLighthouseBlueprint(4, -4);
         state.buildQueue.push(...bp);
         addMsg('ai', `Building a glowing 6-story Coastal Lighthouse beacon (${bp.length} grounded blocks verified by DoubtKitGuard)!`);
+        playCoplayVoice('builder_lighthouse');
       } else if (low.includes('mansion') || low.includes('house')) {
         const eastMatch = low.match(/(\d+)\s*blocks?\s*east/);
         const dist = eastMatch ? Math.min(7, Math.max(4, Number(eastMatch[1]))) : 5;
@@ -615,6 +643,7 @@
         const bp = buildMansionBlueprint(ox, oz);
         state.buildQueue.push(...bp);
         addMsg('ai', `On it! Building a 2-story stone-and-timber mansion with red pitched roof and 4 lanterns at (${ox}, ${oz}) — ${bp.length} grounded blocks verified by DoubtKitGuard.`);
+        playCoplayVoice('builder_mansion');
       } else if (low.includes('roof') || low.includes('lantern')) {
         state.buildQueue.push(
           { x: 3, y: 0, z: 1, kind: 'lantern' },
@@ -626,11 +655,13 @@
           { x: 6, y: 4, z: -1, kind: 'roof' },
         );
         addMsg('ai', 'Adding red roof trim and 4 warm lanterns live — click Restore anytime to undo!');
+        playCoplayVoice('builder_garden');
       } else if (low.includes('koala') || low.includes('windmill') || low.includes('frog') || low.includes('cow')) {
         state.props.push({ kind: 'koala', x: 3.5, z: 0.5, phase: 0 });
         state.props.push({ kind: 'windmill', x: 6, z: -4, phase: 0 });
         spawnBurst(3.5, 0.5, 0.5, '#facc15', 14);
         addMsg('ai', 'Spawned an animated Koala buddy and a spinning Red Windmill! Both grounded at y=0.');
+        playCoplayVoice('builder_critters');
       } else if (!low.includes('sunset') && !low.includes('night') && !low.includes('star')) {
         state.buildQueue.push(
           { x: 4, y: 0, z: 0, kind: 'stone' },
@@ -638,6 +669,7 @@
           { x: 4, y: 2, z: 0, kind: 'lantern' },
         );
         addMsg('ai', `Built a glowing beacon monument for "${cmd}"! Try "build me a mansion 6 blocks east" or "race me in a kart!".`);
+        playCoplayVoice('builder_edit_done');
       }
     }
 

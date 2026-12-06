@@ -257,6 +257,37 @@ export function analyzePngTelemetry(pngPath) {
   };
 }
 
+export function computeFrameMotionDelta(pngPathA, pngPathB, threshold = 0.008) {
+  const a = decodePngRgba(readFileSync(resolve(pngPathA)));
+  const b = decodePngRgba(readFileSync(resolve(pngPathB)));
+  if (a.width !== b.width || a.height !== b.height) {
+    return { ok: false, motion_detected: false, changed_ratio: 0, mean_abs_diff: 0, error: 'frame dimensions mismatch' };
+  }
+  const totalPx = a.width * a.height;
+  const step = Math.max(1, Math.floor(totalPx / 25000));
+  let sampled = 0;
+  let changed = 0;
+  let diffSum = 0;
+  for (let p = 0; p < totalPx; p += step) {
+    const i = p * 4;
+    const d = (Math.abs(a.rgba[i] - b.rgba[i]) + Math.abs(a.rgba[i + 1] - b.rgba[i + 1]) + Math.abs(a.rgba[i + 2] - b.rgba[i + 2])) / 3;
+    diffSum += d;
+    if (d > 10) changed++;
+    sampled++;
+  }
+  const changedRatio = changed / Math.max(1, sampled);
+  const meanAbsDiff = diffSum / Math.max(1, sampled);
+  const motionDetected = changedRatio >= threshold;
+  return {
+    ok: motionDetected,
+    motion_detected: motionDetected,
+    changed_ratio: Number(changedRatio.toFixed(4)),
+    mean_abs_diff: Number(meanAbsDiff.toFixed(2)),
+    threshold,
+    sampled_pixels: sampled,
+  };
+}
+
 export function scoreHeuristicGameFrame(t) {
   const issues = [];
   const repairDirectives = [];
@@ -514,16 +545,32 @@ export async function runSelfTest() {
     const badPath = resolve(tmp, 'black.png');
     writeFileSync(badPath, encodePngRgba(w, h, bad));
 
+    // 3. Moved frame (shifted player sprite -> Stage-2 pixel motion gate proof)
+    const moved = new Uint8Array(good);
+    for (let y = 36; y < 78; y++) {
+      for (let x = 20; x < 46; x++) {
+        const i = (y * w + x) * 4;
+        moved[i] = 235; moved[i + 1] = 58 + (y % 60); moved[i + 2] = 46; moved[i + 3] = 255;
+      }
+    }
+    const movedPath = resolve(tmp, 'moved.png');
+    writeFileSync(movedPath, encodePngRgba(w, h, moved));
+
     const rGood = await judgeVisualPlaytest(goodPath);
     const rBad = await judgeVisualPlaytest(badPath);
+    const mStatic = computeFrameMotionDelta(goodPath, goodPath);
+    const mMoved = computeFrameMotionDelta(goodPath, movedPath);
     if (!rGood.pass || rGood.overall_score < 65) {
       throw new Error(`Expected good synthetic frame to PASS, got score=${rGood.overall_score}`);
     }
     if (rBad.pass || rBad.overall_score > 25) {
       throw new Error(`Expected black synthetic frame to FAIL, got pass=${rBad.pass} score=${rBad.overall_score}`);
     }
-    console.log(`VLM_JUDGE_SELFTEST ok good_score=${rGood.overall_score} bad_score=${rBad.overall_score} schema=${rGood.schema}`);
-    return { ok: true, good: rGood, bad: rBad };
+    if (mStatic.motion_detected || !mMoved.motion_detected) {
+      throw new Error(`Stage-2 motion gate failed: static=${mStatic.changed_ratio} moved=${mMoved.changed_ratio}`);
+    }
+    console.log(`VLM_JUDGE_SELFTEST ok good_score=${rGood.overall_score} bad_score=${rBad.overall_score} motion_delta=${mMoved.changed_ratio} schema=${rGood.schema}`);
+    return { ok: true, good: rGood, bad: rBad, motion: mMoved };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

@@ -144,6 +144,25 @@ export function createStudioServer(opts = {}) {
       return;
     }
 
+    if (req.method === 'GET' && urlPath.startsWith('/voices/')) {
+      const rel = urlPath.slice('/voices/'.length);
+      if (rel.includes('..') || !/^[a-zA-Z0-9_./-]+$/.test(rel)) {
+        res.writeHead(400);
+        res.end('Invalid path');
+        return;
+      }
+      const full = join(__dirname, 'voices', rel);
+      if (!existsSync(full)) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      const ctype = full.endsWith('.ogg') ? 'audio/ogg' : full.endsWith('.json') ? 'application/json; charset=utf-8' : 'application/octet-stream';
+      res.writeHead(200, { 'Content-Type': ctype, 'Cache-Control': 'public, max-age=3600' });
+      res.end(readFileSync(full));
+      return;
+    }
+
     if (req.method === 'GET' && urlPath === '/api/status') {
       const ollama = await probeOllama(ollamaUrl);
       const preferred =

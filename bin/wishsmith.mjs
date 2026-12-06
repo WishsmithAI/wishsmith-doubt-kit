@@ -7,7 +7,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
 
 function usage() {
-  console.log(`wishsmith (Wishsmith AI Multi-Engine Doubt Kit CLI v0.10.0)
+  console.log(`wishsmith (Wishsmith AI Multi-Engine Doubt Kit CLI v0.11.0)
 Zero-fee, offline-first QA, auto-repair, HTML5/Godot compilation, and self-healing for Godot 4, HTML5/WebGL, Unity (offline static), and GLB assets.
 
 Commands:
@@ -31,7 +31,9 @@ Commands:
   chaos-test [--godot <path>]
   release-verify [--godot <path>] [--json]
   handoff <submit|run-inbox|approve|reject|status|--self-test> [args...]
-  bus <post|read|learn|learnings|status|--self-test> [args...]  (cross-session JSONL blackboard)
+  bus <post|read|learn|learnings|status|sync|--self-test> [args...]  (cross-session + Git-synced JSONL blackboard)
+  provenance [repo-dir] [--write-provenance] [--self-test] [--json]  (SPDX clean-room license firewall + PROVENANCE.json)
+  smart-glb <file.glb|dir> [--category prop|animal|character] [--apply] [--self-test]  (dual KHR_physics + OMI_physics Smart GLB stamper)
   mcp [--self-test]  (starts zero-dep stdio JSON-RPC 2.0 MCP server — 12 tools)`);
 }
 
@@ -114,6 +116,12 @@ switch (cmd) {
     break;
   case 'bus':
     forward('bin/wishsmith-bus.mjs', rest);
+    break;
+  case 'provenance':
+    forward('doubt-kit/provenance/license_firewall.mjs', rest);
+    break;
+  case 'smart-glb':
+    forward('doubt-kit/float-fix/fixers/glb_fixer.mjs', rest);
     break;
   case 'mcp':
     forward('bin/wishsmith-mcp.mjs', rest);
