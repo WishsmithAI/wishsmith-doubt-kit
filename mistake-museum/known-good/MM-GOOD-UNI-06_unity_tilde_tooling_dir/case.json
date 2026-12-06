@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-UNI-06_unity_tilde_tooling_dir",
+  "title": "Zero-FP guard: Unity compiler-ignored tilde directories (DotNet~, Samples~) with offline Process.Start CLI tools pass FC-GD-02 (154-repo OSS calibration)",
+  "kind": "unity",
+  "requiresGodot": false
+}

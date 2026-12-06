@@ -69,6 +69,12 @@ export function inspectGlbFile(filePath) {
     }
   }
 
+  const extensionsRequired = Array.isArray(gltf.extensionsRequired) ? gltf.extensionsRequired : [];
+  const extensionsUsed = Array.isArray(gltf.extensionsUsed) ? gltf.extensionsUsed : [];
+  const unsupportedGodotExtensions = extensionsRequired.filter(
+    (e) => e === 'KHR_draco_mesh_compression' || e === 'KHR_mesh_quantization',
+  );
+
   return {
     ok: true,
     bytes: buf.length,
@@ -77,6 +83,9 @@ export function inspectGlbFile(filePath) {
     minY: Number.isFinite(minY) ? Number(minY.toFixed(4)) : 0,
     maxY: Number.isFinite(maxY) ? Number(maxY.toFixed(4)) : 0,
     externalImages,
+    extensionsRequired,
+    extensionsUsed,
+    unsupportedGodotExtensions,
   };
 }
 
@@ -88,12 +97,15 @@ export function runPantryAudit(pantryDir, opts = {}) {
   const absDir = resolve(pantryDir);
   const maxTris = opts.maxTris || MAX_PANTRY_TRIS;
   const findings = [];
-  const indexPath = join(absDir, 'index.json');
+  const indexPath = existsSync(join(absDir, 'index.json'))
+    ? join(absDir, 'index.json')
+    : join(absDir, 'catalog.json');
+  const manifestName = existsSync(join(absDir, 'index.json')) ? 'index.json' : 'catalog.json';
 
   if (!existsSync(indexPath)) {
     return {
       ok: false,
-      findings: [{ severity: 'error', code: 'FC-ASSET-01', file: 'index.json', detail: 'missing pantry index.json' }],
+      findings: [{ severity: 'error', code: 'FC-ASSET-01', file: 'index.json', detail: 'missing pantry index.json or catalog.json' }],
       stats: { assetsChecked: 0 },
     };
   }
@@ -104,25 +116,26 @@ export function runPantryAudit(pantryDir, opts = {}) {
   } catch (err) {
     return {
       ok: false,
-      findings: [{ severity: 'error', code: 'FC-ASSET-01', file: 'index.json', detail: `invalid index.json: ${err.message}` }],
+      findings: [{ severity: 'error', code: 'FC-ASSET-01', file: manifestName, detail: `invalid ${manifestName}: ${err.message}` }],
       stats: { assetsChecked: 0 },
     };
   }
 
   const assets = Array.isArray(manifest.assets) ? manifest.assets : [];
+  const allowedLicenses = new Set(['CC0-1.0', 'MIT']);
   let totalTris = 0;
 
   for (const item of assets) {
     const id = String(item.id || '(unnamed)');
-    const relPath = String(item.file || '');
+    const relPath = String(item.file || item.glb || '');
     const spdx = String(item.license || '');
 
-    if (spdx !== 'CC0-1.0') {
+    if (!allowedLicenses.has(spdx)) {
       findings.push({
         severity: 'error',
         code: 'FC-ASSET-01',
-        file: relPath || 'index.json',
-        detail: `asset '${id}' license '${spdx}' is not strict CC0-1.0`,
+        file: relPath || manifestName,
+        detail: `asset '${id}' license '${spdx}' is not an allowed permissive license (CC0-1.0 or MIT)`,
       });
     }
 
@@ -164,6 +177,15 @@ export function runPantryAudit(pantryDir, opts = {}) {
         code: 'FC-ASSET-01',
         file: relPath,
         detail: `asset '${id}' references unembedded external image URI(s): ${info.externalImages.join(', ')}`,
+      });
+    }
+
+    if (info.unsupportedGodotExtensions && info.unsupportedGodotExtensions.length > 0) {
+      findings.push({
+        severity: 'error',
+        code: 'FC-ASSET-01',
+        file: relPath,
+        detail: `asset '${id}' requires glTF extension(s) unsupported by Godot 4.4: ${info.unsupportedGodotExtensions.join(', ')} (use uncompressed mesh + WebP textures instead of Draco/quantization)`,
       });
     }
 

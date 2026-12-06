@@ -5,7 +5,17 @@ import { runAssetHygieneChecks } from '../../adapters/asset_hygiene.mjs';
 export function walkFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name.startsWith('.godot') || entry.name === '.wishsmith-cache' || entry.name === 'node_modules') continue;
+    if (
+      entry.name.startsWith('.godot') ||
+      entry.name === '.wishsmith-cache' ||
+      entry.name === 'node_modules' ||
+      entry.name === '.git' ||
+      entry.name === '.vscode' ||
+      entry.name === '.github' ||
+      entry.name === '.idea'
+    ) {
+      continue;
+    }
     const full = join(dir, entry.name);
     if (entry.isDirectory()) walkFiles(full, out);
     else out.push(full);
@@ -333,12 +343,15 @@ export function runStaticChecks(projectDir) {
       const subResources = new Map();
       const nodes = [];
       let rootName = '';
+      let rootIsInherited = false;
       const tscnFmtMatch = text.match(/^\[gd_scene[^\]]*\bformat=(\d+)/m);
       const tscnFmt = tscnFmtMatch ? Number(tscnFmtMatch[1]) : 3;
 
       // Harvested 22B/32B LLM .tscn syntax hallucinations (unquoted attrs, type="GDScript", inline constructors, out-of-order sub_resource)
       const tscnLines = text.split(/\r?\n/);
       let seenNodeSection = false;
+      let curSectionType = '';
+      let curSectionKind = '';
       tscnLines.forEach((rawLine, idx) => {
         const line = rawLine.trim();
         const ln = idx + 1;
@@ -348,7 +361,7 @@ export function runStaticChecks(projectDir) {
             'FC-PROJ-01',
             `${rel}:${ln}`,
             `hallucinated .tscn section '${line}' (Godot .tscn uses [gd_scene ...] followed by [node name="..." type="..."])`,
-            false,
+            true,
           );
         }
         if (/^\[node\s/.test(line) && /\b(?:position|transform|scale|rotation)\s*=/.test(line)) {
@@ -357,17 +370,23 @@ export function runStaticChecks(projectDir) {
             'FC-PROJ-01',
             `${rel}:${ln}`,
             `transform/position property placed inside [node ...] header brackets (properties belong on separate lines below [node ...])`,
-            false,
+            true,
           );
         }
+        if (/^\[(?:node|sub_resource|ext_resource|gd_scene|connection)\b/.test(line)) {
+          const km = line.match(/^\[([a-z_]+)/);
+          const tm = line.match(/\btype="([^"]+)"/);
+          curSectionKind = km ? km[1] : '';
+          curSectionType = tm ? tm[1] : '';
+        }
         if (/^\[node\s/.test(line)) seenNodeSection = true;
-        if (/^\[sub_resource\s/.test(line) && seenNodeSection) {
+        if (/^\[(?:sub_resource|ext_resource)\s/.test(line) && seenNodeSection) {
           add(
             'error',
             'FC-PROJ-01',
             `${rel}:${ln}`,
-            `[sub_resource] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)`,
-            false,
+            `[${curSectionKind || 'sub_resource'}] declared after [node] section in .tscn (all [ext_resource] and [sub_resource] blocks MUST precede [node] blocks)`,
+            true,
           );
         }
         if (/^\[(?:node|ext_resource|sub_resource)\s/.test(line)) {
@@ -413,6 +432,27 @@ export function runStaticChecks(projectDir) {
             );
           }
         } else if (!line.startsWith(';') && !line.startsWith('[')) {
+          if (curSectionKind === 'sub_resource' && curSectionType === 'BoxShape3D' && /^extents\s*=\s*Vector3\s*\(/.test(line)) {
+            add(
+              'error',
+              'FC-PROJ-01',
+              `${rel}:${ln}`,
+              `Godot 3 BoxShape3D property 'extents' was replaced by 'size' (= 2 * extents) in Godot 4`,
+              true,
+            );
+          }
+          if (tscnFmt >= 3) {
+            const unqRef = line.match(/\b(SubResource|ExtResource)\(\s*(\d+)\s*\)/);
+            if (unqRef) {
+              add(
+                'error',
+                'FC-PROJ-01',
+                `${rel}:${ln}`,
+                `unquoted integer ${unqRef[1]}(${unqRef[2]}) in format=${tscnFmt} .tscn (Godot 4 requires string id: ${unqRef[1]}("${unqRef[2]}"))`,
+                true,
+              );
+            }
+          }
           const inlineCtor = line.match(/=\s*(BoxMesh|PlaneMesh|SphereMesh|CylinderMesh|CapsuleMesh|BoxShape3D|CapsuleShape3D|SphereShape3D|CylinderShape3D|StandardMaterial3D)\s*\(/);
           if (inlineCtor) {
             add(
@@ -420,7 +460,7 @@ export function runStaticChecks(projectDir) {
               'FC-PROJ-01',
               `${rel}:${ln}`,
               `invalid inline resource constructor '${inlineCtor[1]}(...)' in .tscn (define a [sub_resource type="${inlineCtor[1]}" id="..."] and reference SubResource("..."))`,
-              false,
+              true,
             );
           }
           const poolArr = line.match(/\b(Pool(?:Vector3|Vector2|Int|Real|String|Color|Byte)Array)\b/);
@@ -430,7 +470,7 @@ export function runStaticChecks(projectDir) {
               'FC-PROJ-01',
               `${rel}:${ln}`,
               `Godot 3 type '${poolArr[1]}' removed in Godot 4 .tscn (use Packed*Array, e.g. PackedVector3Array)`,
-              false,
+              true,
             );
           }
           if (/\b(?:SubResource|ExtResource)\s*\{/.test(line)) {
@@ -439,7 +479,7 @@ export function runStaticChecks(projectDir) {
               'FC-PROJ-01',
               `${rel}:${ln}`,
               `invalid brace syntax in SubResource{...}/ExtResource{...} (Godot 4 requires parentheses: SubResource("id"))`,
-              false,
+              true,
             );
           }
           if (/(?:^|\s)\/\//.test(line.replace(/"[^"]*"/g, '""'))) {
@@ -475,14 +515,18 @@ export function runStaticChecks(projectDir) {
         } else if (sec.kind === 'sub_resource' && sec.attrs.id) {
           subResources.set(sec.attrs.id, sec);
         } else if (sec.kind === 'node') {
-          if (sec.attrs.parent === undefined) rootName = sec.attrs.name || 'Root';
+          if (sec.attrs.parent === undefined) {
+            rootName = sec.attrs.name || 'Root';
+            rootIsInherited = Boolean(sec.attrs.instance);
+          }
           const path = resolveNodePath(sec.attrs, rootName);
           nodes.push({ path, sec });
         }
       }
 
       // Catch LLM hallucination using root node name in parent="Main" instead of parent="."
-      if (rootName && !nodes.some((n) => n.sec.attrs.parent === '.' && n.sec.attrs.name === rootName)) {
+      // Exempt inherited scenes (root has instance=ExtResource(...), e.g. imported .glb rigs with same-named child hierarchy)
+      if (rootName && !rootIsInherited && !nodes.some((n) => n.sec.attrs.parent === '.' && n.sec.attrs.name === rootName)) {
         for (const n of nodes) {
           const p = n.sec.attrs.parent;
           if (p === rootName || (p && p.startsWith(`${rootName}/`))) {

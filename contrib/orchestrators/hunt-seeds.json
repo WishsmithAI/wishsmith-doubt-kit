@@ -1,72 +1,884 @@
 {
-  "schema": "wishsmith.hunt_seeds/3",
-  "description": "64 curated permissive-licensed real open-source games across Godot 4 (16), HTML5/Canvas/WebGL (28), and Unity (20) for parallel Mistake Museum hunting & zero-false-positive calibration.",
+  "schema": "wishsmith.hunt_seeds/4",
+  "description": "125 verified permissive-licensed real open-source games across Godot 4 (33), HTML5/Canvas/WebGL (54), and Unity (38) calibrated live on Colab (154 candidate repos scanned in 228.77s).",
   "repos": [
-    { "id": "godot_kenney_platformer", "engine": "godot4", "url": "https://github.com/KenneyNL/Starter-Kit-3D-Platformer.git", "license": "CC0-1.0", "note": "Kenney Godot 4 3D Platformer" },
-    { "id": "godot_kenney_city_builder", "engine": "godot4", "url": "https://github.com/KenneyNL/Starter-Kit-City-Builder.git", "license": "CC0-1.0", "note": "Kenney Godot 4 City Builder" },
-    { "id": "godot_kenney_fps", "engine": "godot4", "url": "https://github.com/KenneyNL/Starter-Kit-FPS.git", "license": "CC0-1.0", "note": "Kenney Godot 4 FPS" },
-    { "id": "godot_fps_starter", "engine": "godot4", "url": "https://github.com/Whimfoome/godot-FirstPersonStarter.git", "license": "MIT", "note": "FirstPersonStarter Godot 4 3D template" },
-    { "id": "godot_3d_pixelart", "engine": "godot4", "url": "https://github.com/leopeltola/Godot-3d-pixelart-demo.git", "license": "MIT", "note": "Godot 3D Pixel Art Demo" },
-    { "id": "godot_3d_planet", "engine": "godot4", "url": "https://github.com/remijean/godot-3d-planet-generator.git", "license": "MIT", "note": "Godot 3D Planet Generator" },
-    { "id": "godot_gamejam", "engine": "godot4", "url": "https://github.com/bitbrain/godot-gamejam.git", "license": "MIT", "note": "bitbrain Godot Game Jam starter" },
-    { "id": "godot_maaack_template", "engine": "godot4", "url": "https://github.com/Maaack/Godot-Game-Template.git", "license": "MIT", "note": "Maaack Godot 4 Game Template" },
-    { "id": "godot_brackeys_first_game", "engine": "godot4", "url": "https://github.com/Brackeys/first-game-in-godot.git", "license": "MIT", "note": "Brackeys First Game in Godot 4" },
-    { "id": "godot_demo_platformer", "engine": "godot4", "url": "https://github.com/godotengine/godot-demo-projects.git", "subdir": "3d/platformer", "license": "MIT", "note": "Official Godot 4 3D Platformer Demo" },
-    { "id": "godot_demo_truck_town", "engine": "godot4", "url": "https://github.com/godotengine/godot-demo-projects.git", "subdir": "3d/truck_town", "license": "MIT", "note": "Official Godot 4 3D Truck Town Demo" },
-    { "id": "godot_demo_kinematic", "engine": "godot4", "url": "https://github.com/godotengine/godot-demo-projects.git", "subdir": "3d/kinematic_character", "license": "MIT", "note": "Official Godot 4 3D Kinematic Character Demo" },
-    { "id": "godot_game_base_2d", "engine": "godot4", "url": "https://github.com/GuilhermeGSousa/game-base-2D.git", "license": "MIT", "note": "Godot 4 2D Game Base" },
-    { "id": "godot_multiplayer_starter", "engine": "godot4", "url": "https://github.com/CodingQuests/godot-multiplayer-starter.git", "license": "MIT", "note": "Godot 4 Co-op Multiplayer Starter" },
-    { "id": "godot_comedot", "engine": "godot4", "url": "https://github.com/InvadingOctopus/comedot.git", "license": "MIT", "note": "Comedot Godot 4 2D Game Template" },
-    { "id": "godot_breadbin", "engine": "godot4", "url": "https://github.com/CornflakeWoof/BreadbinEngine.git", "license": "MIT", "note": "Breadbin Godot 4 3D Action RPG" },
-
-    { "id": "web_hextris", "engine": "web_game", "url": "https://github.com/Hextris/hextris.git", "license": "GPL-3.0", "note": "Canvas 2D hexagonal arcade puzzle" },
-    { "id": "web_trex_runner", "engine": "web_game", "url": "https://github.com/wayou/t-rex-runner.git", "license": "BSD-3-Clause", "note": "Monochrome HTML5 Chrome Dino runner" },
-    { "id": "web_js_racer", "engine": "web_game", "url": "https://github.com/jakesgordon/javascript-racer.git", "license": "MIT", "note": "Pseudo-3D HTML5 OutRun racer" },
-    { "id": "web_js_pong", "engine": "web_game", "url": "https://github.com/jakesgordon/javascript-pong.git", "license": "MIT", "note": "Retro black-bg Canvas Pong" },
-    { "id": "web_js_breakout", "engine": "web_game", "url": "https://github.com/jakesgordon/javascript-breakout.git", "license": "MIT", "note": "HTML5 Canvas Breakout" },
-    { "id": "web_js_tetris", "engine": "web_game", "url": "https://github.com/jakesgordon/javascript-tetris.git", "license": "MIT", "note": "Multi-canvas HTML5 Tetris" },
-    { "id": "web_js_snakes", "engine": "web_game", "url": "https://github.com/jakesgordon/javascript-snakes.git", "license": "MIT", "note": "Centered Canvas Snake" },
-    { "id": "web_js_boulderdash", "engine": "web_game", "url": "https://github.com/jakesgordon/javascript-boulderdash.git", "license": "MIT", "note": "Retro Canvas Boulder Dash" },
-    { "id": "web_canvas_tetris", "engine": "web_game", "url": "https://github.com/dionyziz/canvas-tetris.git", "license": "MIT", "note": "Minimal 23KB HTML5 Canvas Tetris" },
-    { "id": "web_susam_invaders", "engine": "web_game", "url": "https://github.com/susam/invaders.git", "license": "MIT", "note": "Minimal HTML5 Space Invaders" },
-    { "id": "web_tetr_js", "engine": "web_game", "url": "https://github.com/simonlc/tetr.js.git", "license": "MIT", "note": "High-speed HTML5 Canvas Tetris (tetr.js)" },
-    { "id": "web_minesweeper", "engine": "web_game", "url": "https://github.com/Joeynoh/HTML5-Minesweeper.git", "license": "MIT", "note": "HTML5 Canvas Minesweeper" },
-    { "id": "web_match3", "engine": "web_game", "url": "https://github.com/rembound/Match-3-Game-HTML5.git", "license": "MIT", "note": "HTML5 Canvas Match-3 puzzle" },
-    { "id": "web_tower_game", "engine": "web_game", "url": "https://github.com/iamkun/tower_game.git", "license": "MIT", "note": "HTML5 Canvas Tower Bloxx clone" },
-    { "id": "web_mumuy_pacman", "engine": "web_game", "url": "https://github.com/mumuy/pacman.git", "license": "MIT", "note": "HTML5 Canvas Pac-Man (1.6k stars)" },
-    { "id": "web_html5_asteroids", "engine": "web_game", "url": "https://github.com/dmcinnes/HTML5-Asteroids.git", "license": "MIT", "note": "Pure JS HTML5 Asteroids" },
-    { "id": "web_star_battle", "engine": "web_game", "url": "https://github.com/gd4Ark/star-battle.git", "license": "MIT", "note": "ES6 HTML5 Spaceship Shooter" },
-    { "id": "web_binding_isaac", "engine": "web_game", "url": "https://github.com/liyupi/binding-of-isaac-webgame.git", "license": "MIT", "note": "Zero-dep HTML5 Roguelike Dungeon" },
-    { "id": "web_wordpluck", "engine": "web_game", "url": "https://github.com/knadh/wordpluck.git", "license": "MIT", "note": "Browser Canvas Typing Game" },
-    { "id": "web_bullethell", "engine": "web_game", "url": "https://github.com/selenebun/bullethell.git", "license": "MIT", "note": "HTML5 Canvas Bullet Hell" },
-    { "id": "web_snake_io", "engine": "web_game", "url": "https://github.com/bibhuticoder/snake.io.git", "license": "MIT", "note": "Plain JS Slither.io Clone" },
-    { "id": "web_flappy_bird", "engine": "web_game", "url": "https://github.com/r3nanp/flappy-bird.git", "license": "MIT", "note": "HTML5 Canvas Flappy Bird" },
-    { "id": "web_crazy_racing", "engine": "web_game", "url": "https://github.com/yuehaowang/crazy_racing.git", "license": "MIT", "note": "HTML5 Canvas Car Racing" },
-    { "id": "web_snake_2d", "engine": "web_game", "url": "https://github.com/JefersonLucas/snake-game-2D.git", "license": "MIT", "note": "HTML5 2D Snake Game" },
-    { "id": "web_breakout_dhanush", "engine": "web_game", "url": "https://github.com/DhanushNehru/breakout-game.git", "license": "MIT", "note": "HTML5 Breakout Game" },
-    { "id": "web_river_raid", "engine": "web_game", "url": "https://github.com/joaoneto/river-raid-2k.git", "license": "MIT", "note": "HTML5 River Raid Remake" },
-    { "id": "web_xonix_js", "engine": "web_game", "url": "https://github.com/michelebucelli/xonix-js.git", "license": "MIT", "note": "HTML5 Xonix Arcade Clone" },
-    { "id": "web_achtung_kurve", "engine": "web_game", "url": "https://github.com/eigilnikolajsen/achtung-die-kurve.git", "license": "MIT", "note": "HTML5 Achtung die Kurve" },
-
-    { "id": "unity_playground", "engine": "unity_static", "url": "https://github.com/Unity-Technologies/UnityPlayground.git", "license": "MIT", "note": "Official Unity Technologies Playground project" },
-    { "id": "unity_stylised_char", "engine": "unity_static", "url": "https://github.com/joebinns/stylised-character-controller.git", "license": "MIT", "note": "Unity 3D stylised character controller" },
-    { "id": "unity_seblague_boids", "engine": "unity_static", "url": "https://github.com/SebLague/Boids.git", "license": "MIT", "note": "Sebastian Lague Unity 3D Boids simulation" },
-    { "id": "unity_2d_hunter", "engine": "unity_static", "url": "https://github.com/ta-david-yu/2D-Platformer-Hunter.git", "license": "MIT", "note": "Unity 2D Platformer Hunter" },
-    { "id": "unity_pixel_adventure", "engine": "unity_static", "url": "https://github.com/parwam/Pixel-Adventure.git", "license": "MIT", "note": "Unity 2D Pixel Adventure" },
-    { "id": "unity_openaw3d", "engine": "unity_static", "url": "https://github.com/Torrunt/OpenAW3D.git", "license": "MIT", "note": "OpenAW3D Unity 3D strategy game" },
-    { "id": "unity_2d_platformer", "engine": "unity_static", "url": "https://github.com/striderzz/2D-Platformer-Unity.git", "license": "MIT", "note": "Unity 2D Platformer project" },
-    { "id": "unity_hezarfen", "engine": "unity_static", "url": "https://github.com/berkanuslu/hezarfen-unity.git", "license": "MIT", "note": "Hezarfen Unity game project" },
-    { "id": "unity_artifact", "engine": "unity_static", "url": "https://github.com/Svartskogen/Artifact.git", "license": "MIT", "note": "Unity 2D Resource Management Game" },
-    { "id": "unity_swamp_attack", "engine": "unity_static", "url": "https://github.com/Atennop1/SwampAttack.git", "license": "MIT", "note": "Unity 2D Swamp Attack Clone" },
-    { "id": "unity_space_rpg", "engine": "unity_static", "url": "https://github.com/Valks-Games/Space-RPG-Game.git", "license": "MIT", "note": "Unity 3D Space RPG Game" },
-    { "id": "unity_gocube", "engine": "unity_static", "url": "https://github.com/fluorine/GoCube-UnityGame.git", "license": "MIT", "note": "Unity 3D GoCube Runner" },
-    { "id": "unity_snake_3d", "engine": "unity_static", "url": "https://github.com/striderzz/Snake-Game-Unity-Project.git", "license": "MIT", "note": "Unity 3D Snake Game" },
-    { "id": "unity_basketball", "engine": "unity_static", "url": "https://github.com/arnav-kr/BasketBall.git", "license": "MIT", "note": "Unity 3D Basketball Game" },
-    { "id": "unity_infinity_rush", "engine": "unity_static", "url": "https://github.com/Svartskogen/Infinity-Rush.git", "license": "MIT", "note": "Unity 2D Infinite Jumper Shooter" },
-    { "id": "unity_zigzag", "engine": "unity_static", "url": "https://github.com/IntoTheDev/ZigZag.git", "license": "MIT", "note": "Unity 3D ZigZag Arcade" },
-    { "id": "unity_can_knockdown", "engine": "unity_static", "url": "https://github.com/swapnilrane24/Can-Knockdown.git", "license": "MIT", "note": "Unity 3D Can Knockdown" },
-    { "id": "unity_bitcoin_runner", "engine": "unity_static", "url": "https://github.com/berkanuslu/bitcoin-runner-unity.git", "license": "MIT", "note": "Unity 2D Bitcoin Runner" },
-    { "id": "unity_minesweeper", "engine": "unity_static", "url": "https://github.com/Atennop1/Minesweeper.git", "license": "MIT", "note": "Unity 2D Minesweeper" },
-    { "id": "unity_15_puzzle", "engine": "unity_static", "url": "https://github.com/airlanggasusanto/15-puzzle-unity.git", "license": "MIT", "note": "Unity UI Toolkit 15 Puzzle" }
+    {
+      "id": "godot_kenney_platformer",
+      "engine": "godot4",
+      "url": "https://github.com/KenneyNL/Starter-Kit-3D-Platformer.git",
+      "license": "CC0-1.0",
+      "note": "Kenney Godot 4 3D Platformer"
+    },
+    {
+      "id": "godot_kenney_city_builder",
+      "engine": "godot4",
+      "url": "https://github.com/KenneyNL/Starter-Kit-City-Builder.git",
+      "license": "CC0-1.0",
+      "note": "Kenney Godot 4 City Builder"
+    },
+    {
+      "id": "godot_kenney_fps",
+      "engine": "godot4",
+      "url": "https://github.com/KenneyNL/Starter-Kit-FPS.git",
+      "license": "CC0-1.0",
+      "note": "Kenney Godot 4 FPS"
+    },
+    {
+      "id": "godot_fps_starter",
+      "engine": "godot4",
+      "url": "https://github.com/Whimfoome/godot-FirstPersonStarter.git",
+      "license": "MIT",
+      "note": "FirstPersonStarter Godot 4 3D template"
+    },
+    {
+      "id": "godot_3d_pixelart",
+      "engine": "godot4",
+      "url": "https://github.com/leopeltola/Godot-3d-pixelart-demo.git",
+      "license": "MIT",
+      "note": "Godot 3D Pixel Art Demo"
+    },
+    {
+      "id": "godot_3d_planet",
+      "engine": "godot4",
+      "url": "https://github.com/remijean/godot-3d-planet-generator.git",
+      "license": "MIT",
+      "note": "Godot 3D Planet Generator"
+    },
+    {
+      "id": "godot_gamejam",
+      "engine": "godot4",
+      "url": "https://github.com/bitbrain/godot-gamejam.git",
+      "license": "MIT",
+      "note": "bitbrain Godot Game Jam starter"
+    },
+    {
+      "id": "godot_maaack_template",
+      "engine": "godot4",
+      "url": "https://github.com/Maaack/Godot-Game-Template.git",
+      "license": "MIT",
+      "note": "Maaack Godot 4 Game Template"
+    },
+    {
+      "id": "godot_brackeys_first_game",
+      "engine": "godot4",
+      "url": "https://github.com/Brackeys/first-game-in-godot.git",
+      "license": "MIT",
+      "note": "Brackeys First Game in Godot 4"
+    },
+    {
+      "id": "godot_demo_platformer",
+      "engine": "godot4",
+      "url": "https://github.com/godotengine/godot-demo-projects.git",
+      "subdir": "3d/platformer",
+      "license": "MIT",
+      "note": "Official Godot 4 3D Platformer Demo"
+    },
+    {
+      "id": "godot_demo_truck_town",
+      "engine": "godot4",
+      "url": "https://github.com/godotengine/godot-demo-projects.git",
+      "subdir": "3d/truck_town",
+      "license": "MIT",
+      "note": "Official Godot 4 3D Truck Town Demo"
+    },
+    {
+      "id": "godot_demo_kinematic",
+      "engine": "godot4",
+      "url": "https://github.com/godotengine/godot-demo-projects.git",
+      "subdir": "3d/kinematic_character",
+      "license": "MIT",
+      "note": "Official Godot 4 3D Kinematic Character Demo"
+    },
+    {
+      "id": "godot_game_base_2d",
+      "engine": "godot4",
+      "url": "https://github.com/GuilhermeGSousa/game-base-2D.git",
+      "license": "MIT",
+      "note": "Godot 4 2D Game Base"
+    },
+    {
+      "id": "godot_multiplayer_starter",
+      "engine": "godot4",
+      "url": "https://github.com/CodingQuests/godot-multiplayer-starter.git",
+      "license": "MIT",
+      "note": "Godot 4 Co-op Multiplayer Starter"
+    },
+    {
+      "id": "godot_comedot",
+      "engine": "godot4",
+      "url": "https://github.com/InvadingOctopus/comedot.git",
+      "license": "MIT",
+      "note": "Comedot Godot 4 2D Game Template"
+    },
+    {
+      "id": "godot_breadbin",
+      "engine": "godot4",
+      "url": "https://github.com/CornflakeWoof/BreadbinEngine.git",
+      "license": "MIT",
+      "note": "Breadbin Godot 4 3D Action RPG"
+    },
+    {
+      "id": "web_hextris",
+      "engine": "web_game",
+      "url": "https://github.com/Hextris/hextris.git",
+      "license": "GPL-3.0",
+      "note": "Canvas 2D hexagonal arcade puzzle"
+    },
+    {
+      "id": "web_trex_runner",
+      "engine": "web_game",
+      "url": "https://github.com/wayou/t-rex-runner.git",
+      "license": "BSD-3-Clause",
+      "note": "Monochrome HTML5 Chrome Dino runner"
+    },
+    {
+      "id": "web_js_racer",
+      "engine": "web_game",
+      "url": "https://github.com/jakesgordon/javascript-racer.git",
+      "license": "MIT",
+      "note": "Pseudo-3D HTML5 OutRun racer"
+    },
+    {
+      "id": "web_js_pong",
+      "engine": "web_game",
+      "url": "https://github.com/jakesgordon/javascript-pong.git",
+      "license": "MIT",
+      "note": "Retro black-bg Canvas Pong"
+    },
+    {
+      "id": "web_js_breakout",
+      "engine": "web_game",
+      "url": "https://github.com/jakesgordon/javascript-breakout.git",
+      "license": "MIT",
+      "note": "HTML5 Canvas Breakout"
+    },
+    {
+      "id": "web_js_tetris",
+      "engine": "web_game",
+      "url": "https://github.com/jakesgordon/javascript-tetris.git",
+      "license": "MIT",
+      "note": "Multi-canvas HTML5 Tetris"
+    },
+    {
+      "id": "web_js_snakes",
+      "engine": "web_game",
+      "url": "https://github.com/jakesgordon/javascript-snakes.git",
+      "license": "MIT",
+      "note": "Centered Canvas Snake"
+    },
+    {
+      "id": "web_js_boulderdash",
+      "engine": "web_game",
+      "url": "https://github.com/jakesgordon/javascript-boulderdash.git",
+      "license": "MIT",
+      "note": "Retro Canvas Boulder Dash"
+    },
+    {
+      "id": "web_canvas_tetris",
+      "engine": "web_game",
+      "url": "https://github.com/dionyziz/canvas-tetris.git",
+      "license": "MIT",
+      "note": "Minimal 23KB HTML5 Canvas Tetris"
+    },
+    {
+      "id": "web_susam_invaders",
+      "engine": "web_game",
+      "url": "https://github.com/susam/invaders.git",
+      "license": "MIT",
+      "note": "Minimal HTML5 Space Invaders"
+    },
+    {
+      "id": "web_tetr_js",
+      "engine": "web_game",
+      "url": "https://github.com/simonlc/tetr.js.git",
+      "license": "MIT",
+      "note": "High-speed HTML5 Canvas Tetris (tetr.js)"
+    },
+    {
+      "id": "web_minesweeper",
+      "engine": "web_game",
+      "url": "https://github.com/Joeynoh/HTML5-Minesweeper.git",
+      "license": "MIT",
+      "note": "HTML5 Canvas Minesweeper"
+    },
+    {
+      "id": "web_match3",
+      "engine": "web_game",
+      "url": "https://github.com/rembound/Match-3-Game-HTML5.git",
+      "license": "MIT",
+      "note": "HTML5 Canvas Match-3 puzzle"
+    },
+    {
+      "id": "web_tower_game",
+      "engine": "web_game",
+      "url": "https://github.com/iamkun/tower_game.git",
+      "license": "MIT",
+      "note": "HTML5 Canvas Tower Bloxx clone"
+    },
+    {
+      "id": "web_mumuy_pacman",
+      "engine": "web_game",
+      "url": "https://github.com/mumuy/pacman.git",
+      "license": "MIT",
+      "note": "HTML5 Canvas Pac-Man (1.6k stars)"
+    },
+    {
+      "id": "web_html5_asteroids",
+      "engine": "web_game",
+      "url": "https://github.com/dmcinnes/HTML5-Asteroids.git",
+      "license": "MIT",
+      "note": "Pure JS HTML5 Asteroids"
+    },
+    {
+      "id": "web_star_battle",
+      "engine": "web_game",
+      "url": "https://github.com/gd4Ark/star-battle.git",
+      "license": "MIT",
+      "note": "ES6 HTML5 Spaceship Shooter"
+    },
+    {
+      "id": "web_binding_isaac",
+      "engine": "web_game",
+      "url": "https://github.com/liyupi/binding-of-isaac-webgame.git",
+      "license": "MIT",
+      "note": "Zero-dep HTML5 Roguelike Dungeon"
+    },
+    {
+      "id": "web_wordpluck",
+      "engine": "web_game",
+      "url": "https://github.com/knadh/wordpluck.git",
+      "license": "MIT",
+      "note": "Browser Canvas Typing Game"
+    },
+    {
+      "id": "web_bullethell",
+      "engine": "web_game",
+      "url": "https://github.com/selenebun/bullethell.git",
+      "license": "MIT",
+      "note": "HTML5 Canvas Bullet Hell"
+    },
+    {
+      "id": "web_snake_io",
+      "engine": "web_game",
+      "url": "https://github.com/bibhuticoder/snake.io.git",
+      "license": "MIT",
+      "note": "Plain JS Slither.io Clone"
+    },
+    {
+      "id": "web_flappy_bird",
+      "engine": "web_game",
+      "url": "https://github.com/r3nanp/flappy-bird.git",
+      "license": "MIT",
+      "note": "HTML5 Canvas Flappy Bird"
+    },
+    {
+      "id": "web_crazy_racing",
+      "engine": "web_game",
+      "url": "https://github.com/yuehaowang/crazy_racing.git",
+      "license": "MIT",
+      "note": "HTML5 Canvas Car Racing"
+    },
+    {
+      "id": "web_snake_2d",
+      "engine": "web_game",
+      "url": "https://github.com/JefersonLucas/snake-game-2D.git",
+      "license": "MIT",
+      "note": "HTML5 2D Snake Game"
+    },
+    {
+      "id": "web_breakout_dhanush",
+      "engine": "web_game",
+      "url": "https://github.com/DhanushNehru/breakout-game.git",
+      "license": "MIT",
+      "note": "HTML5 Breakout Game"
+    },
+    {
+      "id": "web_river_raid",
+      "engine": "web_game",
+      "url": "https://github.com/joaoneto/river-raid-2k.git",
+      "license": "MIT",
+      "note": "HTML5 River Raid Remake"
+    },
+    {
+      "id": "web_xonix_js",
+      "engine": "web_game",
+      "url": "https://github.com/michelebucelli/xonix-js.git",
+      "license": "MIT",
+      "note": "HTML5 Xonix Arcade Clone"
+    },
+    {
+      "id": "web_achtung_kurve",
+      "engine": "web_game",
+      "url": "https://github.com/eigilnikolajsen/achtung-die-kurve.git",
+      "license": "MIT",
+      "note": "HTML5 Achtung die Kurve"
+    },
+    {
+      "id": "unity_playground",
+      "engine": "unity_static",
+      "url": "https://github.com/Unity-Technologies/UnityPlayground.git",
+      "license": "MIT",
+      "note": "Official Unity Technologies Playground project"
+    },
+    {
+      "id": "unity_stylised_char",
+      "engine": "unity_static",
+      "url": "https://github.com/joebinns/stylised-character-controller.git",
+      "license": "MIT",
+      "note": "Unity 3D stylised character controller"
+    },
+    {
+      "id": "unity_seblague_boids",
+      "engine": "unity_static",
+      "url": "https://github.com/SebLague/Boids.git",
+      "license": "MIT",
+      "note": "Sebastian Lague Unity 3D Boids simulation"
+    },
+    {
+      "id": "unity_2d_hunter",
+      "engine": "unity_static",
+      "url": "https://github.com/ta-david-yu/2D-Platformer-Hunter.git",
+      "license": "MIT",
+      "note": "Unity 2D Platformer Hunter"
+    },
+    {
+      "id": "unity_pixel_adventure",
+      "engine": "unity_static",
+      "url": "https://github.com/parwam/Pixel-Adventure.git",
+      "license": "MIT",
+      "note": "Unity 2D Pixel Adventure"
+    },
+    {
+      "id": "unity_openaw3d",
+      "engine": "unity_static",
+      "url": "https://github.com/Torrunt/OpenAW3D.git",
+      "license": "MIT",
+      "note": "OpenAW3D Unity 3D strategy game"
+    },
+    {
+      "id": "unity_2d_platformer",
+      "engine": "unity_static",
+      "url": "https://github.com/striderzz/2D-Platformer-Unity.git",
+      "license": "MIT",
+      "note": "Unity 2D Platformer project"
+    },
+    {
+      "id": "unity_hezarfen",
+      "engine": "unity_static",
+      "url": "https://github.com/berkanuslu/hezarfen-unity.git",
+      "license": "MIT",
+      "note": "Hezarfen Unity game project"
+    },
+    {
+      "id": "unity_artifact",
+      "engine": "unity_static",
+      "url": "https://github.com/Svartskogen/Artifact.git",
+      "license": "MIT",
+      "note": "Unity 2D Resource Management Game"
+    },
+    {
+      "id": "unity_swamp_attack",
+      "engine": "unity_static",
+      "url": "https://github.com/Atennop1/SwampAttack.git",
+      "license": "MIT",
+      "note": "Unity 2D Swamp Attack Clone"
+    },
+    {
+      "id": "unity_space_rpg",
+      "engine": "unity_static",
+      "url": "https://github.com/Valks-Games/Space-RPG-Game.git",
+      "license": "MIT",
+      "note": "Unity 3D Space RPG Game"
+    },
+    {
+      "id": "unity_gocube",
+      "engine": "unity_static",
+      "url": "https://github.com/fluorine/GoCube-UnityGame.git",
+      "license": "MIT",
+      "note": "Unity 3D GoCube Runner"
+    },
+    {
+      "id": "unity_snake_3d",
+      "engine": "unity_static",
+      "url": "https://github.com/striderzz/Snake-Game-Unity-Project.git",
+      "license": "MIT",
+      "note": "Unity 3D Snake Game"
+    },
+    {
+      "id": "unity_basketball",
+      "engine": "unity_static",
+      "url": "https://github.com/arnav-kr/BasketBall.git",
+      "license": "MIT",
+      "note": "Unity 3D Basketball Game"
+    },
+    {
+      "id": "unity_infinity_rush",
+      "engine": "unity_static",
+      "url": "https://github.com/Svartskogen/Infinity-Rush.git",
+      "license": "MIT",
+      "note": "Unity 2D Infinite Jumper Shooter"
+    },
+    {
+      "id": "unity_zigzag",
+      "engine": "unity_static",
+      "url": "https://github.com/IntoTheDev/ZigZag.git",
+      "license": "MIT",
+      "note": "Unity 3D ZigZag Arcade"
+    },
+    {
+      "id": "unity_can_knockdown",
+      "engine": "unity_static",
+      "url": "https://github.com/swapnilrane24/Can-Knockdown.git",
+      "license": "MIT",
+      "note": "Unity 3D Can Knockdown"
+    },
+    {
+      "id": "unity_bitcoin_runner",
+      "engine": "unity_static",
+      "url": "https://github.com/berkanuslu/bitcoin-runner-unity.git",
+      "license": "MIT",
+      "note": "Unity 2D Bitcoin Runner"
+    },
+    {
+      "id": "unity_minesweeper",
+      "engine": "unity_static",
+      "url": "https://github.com/Atennop1/Minesweeper.git",
+      "license": "MIT",
+      "note": "Unity 2D Minesweeper"
+    },
+    {
+      "id": "unity_15_puzzle",
+      "engine": "unity_static",
+      "url": "https://github.com/airlanggasusanto/15-puzzle-unity.git",
+      "license": "MIT",
+      "note": "Unity UI Toolkit 15 Puzzle"
+    },
+    {
+      "id": "godot_gdquest_demos_godot_open_rpg",
+      "engine": "godot4",
+      "url": "https://github.com/gdquest-demos/godot-open-rpg.git",
+      "license": "MIT",
+      "note": "Learn to create turn-based combat with this Open Source RPG demo ⚔"
+    },
+    {
+      "id": "godot_ksanadock_microverse",
+      "engine": "godot4",
+      "url": "https://github.com/KsanaDock/Microverse.git",
+      "license": "MIT",
+      "note": "A god-simulation sandbox game built on Godot 4 as a multi-agent AI social simulation syste"
+    },
+    {
+      "id": "godot_nezvers_godot_gametemplate",
+      "engine": "godot4",
+      "url": "https://github.com/nezvers/Godot-GameTemplate.git",
+      "license": "MIT",
+      "note": "Template for top-down shooter, with solutions for tough problems."
+    },
+    {
+      "id": "godot_lampe_games_godot_open_rts",
+      "engine": "godot4",
+      "url": "https://github.com/lampe-games/godot-open-rts.git",
+      "license": "MIT",
+      "note": "Open Source RTS game made in Godot 4"
+    },
+    {
+      "id": "godot_peter_kish_gloot",
+      "engine": "godot4",
+      "url": "https://github.com/peter-kish/gloot.git",
+      "license": "MIT",
+      "note": "A universal inventory system for the Godot game engine."
+    },
+    {
+      "id": "godot_crystal_bit_godot_game_template",
+      "engine": "godot4",
+      "url": "https://github.com/crystal-bit/godot-game-template.git",
+      "license": "MIT",
+      "note": "Generic template for Godot games"
+    },
+    {
+      "id": "godot_ramaureirac_godot_tactical_rpg",
+      "engine": "godot4",
+      "url": "https://github.com/ramaureirac/godot-tactical-rpg.git",
+      "license": "MIT",
+      "note": "A tactical role-playing game demo for the Godot Engine"
+    },
+    {
+      "id": "godot_gdquest_demos_godot_2d_builder",
+      "engine": "godot4",
+      "url": "https://github.com/gdquest-demos/godot-2d-builder.git",
+      "license": "MIT",
+      "note": "A simulation game demo made in Godot and inspired by Factorio."
+    },
+    {
+      "id": "godot_zijcht_godot_game_settings",
+      "engine": "godot4",
+      "url": "https://github.com/zijcht/godot-game-settings.git",
+      "license": "MIT",
+      "note": "Create and manage game settings in the Godot Engine."
+    },
+    {
+      "id": "godot_geegaz_multiple_windows_tutorial",
+      "engine": "godot4",
+      "url": "https://github.com/geegaz/Multiple-Windows-tutorial.git",
+      "license": "MIT",
+      "note": "Godot 4 tutorial for making a character that moves outside of the game window"
+    },
+    {
+      "id": "godot_tinytakinteller_takingodottemplate",
+      "engine": "godot4",
+      "url": "https://github.com/TinyTakinTeller/TakinGodotTemplate.git",
+      "license": "MIT",
+      "note": "Godot 4 template for game projects (GDScript), inspired by Maaack's Template."
+    },
+    {
+      "id": "godot_openfw_game_openliberty",
+      "engine": "godot4",
+      "url": "https://github.com/openfw-game/OpenLiberty.git",
+      "license": "MIT",
+      "note": "Open-world game implemented in Godot Engine that can load GTA 3D-era models and textures"
+    },
+    {
+      "id": "godot_openvicproject_openvic",
+      "engine": "godot4",
+      "url": "https://github.com/OpenVicProject/OpenVic.git",
+      "license": "MIT",
+      "note": "Main Repo for the OpenVic Project"
+    },
+    {
+      "id": "godot_sempitern0_indie_blueprint",
+      "engine": "godot4",
+      "url": "https://github.com/sempitern0/indie-blueprint.git",
+      "license": "MIT",
+      "note": "Indie Blueprint is a comprehensive Godot project template designed to streamline your deve"
+    },
+    {
+      "id": "godot_lukky_nl_pocket_godot",
+      "engine": "godot4",
+      "url": "https://github.com/lukky-nl/Pocket-Godot.git",
+      "license": "MIT",
+      "note": "Starter Kit for mobile game development using Godot"
+    },
+    {
+      "id": "godot_rubonnek_dialogue_engine",
+      "engine": "godot4",
+      "url": "https://github.com/Rubonnek/dialogue-engine.git",
+      "license": "MIT",
+      "note": "A powerful yet minimalistic dialogue engine for the Godot Game Engine"
+    },
+    {
+      "id": "godot_slayhorizon_godot_tiny_mmo",
+      "engine": "godot4",
+      "url": "https://github.com/SlayHorizon/godot-tiny-mmo.git",
+      "license": "MIT",
+      "note": "Open-source cross-platform MMORPG built with Godot 4"
+    },
+    {
+      "id": "web_hiloteam_hilo",
+      "engine": "web_game",
+      "url": "https://github.com/hiloteam/Hilo.git",
+      "license": "MIT",
+      "note": "A Cross-end HTML5 Game development solution"
+    },
+    {
+      "id": "web_cloud9c_taro",
+      "engine": "web_game",
+      "url": "https://github.com/cloud9c/taro.git",
+      "license": "MIT",
+      "note": "A lightweight 3D game engine for the web."
+    },
+    {
+      "id": "web_mattsurabian_duckhunt_js",
+      "engine": "web_game",
+      "url": "https://github.com/MattSurabian/DuckHunt-JS.git",
+      "license": "MIT",
+      "note": "DuckHunt ported to JS and HTML5"
+    },
+    {
+      "id": "web_gloomyson_sc_js",
+      "engine": "web_game",
+      "url": "https://github.com/gloomyson/SC_Js.git",
+      "license": "MIT",
+      "note": "Classic RTS game using html5 canvas and javascript, only js codes, all copyrighted materia"
+    },
+    {
+      "id": "web_mati365_micro_racing",
+      "engine": "web_game",
+      "url": "https://github.com/Mati365/micro-racing.git",
+      "license": "MIT",
+      "note": "🚗 🏎️ 🎮  A browser-based isometric racing game built with a custom WebGL 1.x engine. Fea"
+    },
+    {
+      "id": "web_space2pacman_elpy",
+      "engine": "web_game",
+      "url": "https://github.com/space2pacman/elpy.git",
+      "license": "MIT",
+      "note": "2D JavaScript game engine."
+    },
+    {
+      "id": "web_leereilly_coil",
+      "engine": "web_game",
+      "url": "https://github.com/leereilly/Coil.git",
+      "license": "MIT",
+      "note": "HTML5 canvas game where you defeat enemies by wrapping enemies in your trail"
+    },
+    {
+      "id": "web_drgomesp_fibula_js",
+      "engine": "web_game",
+      "url": "https://github.com/drgomesp/fibula-js.git",
+      "license": "MIT",
+      "note": ":game_die: A tile-based HTML5 Canvas & WebGL engine with support for orthogonal and isomet"
+    },
+    {
+      "id": "web_ryanmpelletier_tank_game",
+      "engine": "web_game",
+      "url": "https://github.com/ryanmpelletier/tank-game.git",
+      "license": "MIT",
+      "note": "A game written using Node.js, WebSockets, and HTML5 canvas"
+    },
+    {
+      "id": "web_akon47_shoot_game",
+      "engine": "web_game",
+      "url": "https://github.com/akon47/shoot_game.git",
+      "license": "MIT",
+      "note": "🎮 It is a game using HTML5 Canvas and Vanilla JavaScript."
+    },
+    {
+      "id": "web_stravid_achtung_die_kurve",
+      "engine": "web_game",
+      "url": "https://github.com/stravid/achtung-die-kurve.git",
+      "license": "MIT",
+      "note": "The HTML5 Canvas version of the old Borland C++ game \"Achtung die Kurve\". "
+    },
+    {
+      "id": "web_abdoutech19_hangman_game",
+      "engine": "web_game",
+      "url": "https://github.com/abdoutech19/hangman-game.git",
+      "license": "MIT",
+      "note": "A responsive hangman game built with vanilla javascript, html, and css. Animated with GSAP"
+    },
+    {
+      "id": "web_tylerreichle_mario_js",
+      "engine": "web_game",
+      "url": "https://github.com/tylerreichle/mario_js.git",
+      "license": "MIT",
+      "note": "Super Mario Bros. Level 1-1 in Javascript using HTML5 Canvas"
+    },
+    {
+      "id": "web_zuramai_snake_html5",
+      "engine": "web_game",
+      "url": "https://github.com/zuramai/snake-html5.git",
+      "license": "MIT",
+      "note": "Snake HTML5 Game Made with Canvas"
+    },
+    {
+      "id": "web_splatjs_splatjs",
+      "engine": "web_game",
+      "url": "https://github.com/SplatJS/SplatJS.git",
+      "license": "MIT",
+      "note": "A 2d HTML5 Canvas game engine"
+    },
+    {
+      "id": "web_igameproject_breakout",
+      "engine": "web_game",
+      "url": "https://github.com/igameproject/Breakout.git",
+      "license": "MIT",
+      "note": "This is Atari Breakout clone in Javascript HTML5"
+    },
+    {
+      "id": "web_ashblue_canvas_prime",
+      "engine": "web_game",
+      "url": "https://github.com/ashblue/canvas-prime.git",
+      "license": "MIT",
+      "note": "A minimal OOP HTML5 game engine that uses extendable classes for its engine and objects wi"
+    },
+    {
+      "id": "web_softvar_save_the_forest",
+      "engine": "web_game",
+      "url": "https://github.com/softvar/save-the-forest.git",
+      "license": "MIT",
+      "note": ":fire: Canvas based HTML5 game where a player has to extinguish fire on trees using his ma"
+    },
+    {
+      "id": "web_sk_planet_webtechteam_planetg_js",
+      "engine": "web_game",
+      "url": "https://github.com/SK-Planet-WebTechTeam/planetG.js.git",
+      "license": "MIT",
+      "note": "This project contains the commercially-proven HTML5 game engine based on canvas and DOM/GP"
+    },
+    {
+      "id": "web_mar10_arcade_js",
+      "engine": "web_game",
+      "url": "https://github.com/mar10/arcade-js.git",
+      "license": "MIT",
+      "note": "A 2d game engine and math lib based for JavaScript and HTML5 Canvas"
+    },
+    {
+      "id": "web_cdleveille_skifreejs",
+      "engine": "web_game",
+      "url": "https://github.com/cdleveille/skifreejs.git",
+      "license": "MIT",
+      "note": "Fan remake of the classic PC game from Windows Entertainment Pack 3."
+    },
+    {
+      "id": "web_saifjerbi_scratch_card",
+      "engine": "web_game",
+      "url": "https://github.com/SaifJerbi/scratch-card.git",
+      "license": "MIT",
+      "note": "Scratch card  is based on HTML5, it generates canvas on the fly and is optimized for all m"
+    },
+    {
+      "id": "web_lucasmetal_larvs_panic",
+      "engine": "web_game",
+      "url": "https://github.com/LucasMetal/larvs-panic.git",
+      "license": "MIT",
+      "note": "A kind of clone of Gals Panic classic arcade game, using the HTML5 canvas ;)"
+    },
+    {
+      "id": "web_gmast2662_grow_your_garden",
+      "engine": "web_game",
+      "url": "https://github.com/Gmast2662/grow-your-garden.git",
+      "license": "MIT",
+      "note": "A feature-rich browser-based gardening simulation game"
+    },
+    {
+      "id": "web_aolde_chain_reaction",
+      "engine": "web_game",
+      "url": "https://github.com/aolde/chain-reaction.git",
+      "license": "MIT",
+      "note": "An addictive game made with HTML5 and canvas."
+    },
+    {
+      "id": "web_quarkdev_battletanks",
+      "engine": "web_game",
+      "url": "https://github.com/quarkdev/battletanks.git",
+      "license": "MIT",
+      "note": "An HTML5 Canvas Tank Game"
+    },
+    {
+      "id": "unity_in0finite_sanandreasunity",
+      "engine": "unity_static",
+      "url": "https://github.com/in0finite/SanAndreasUnity.git",
+      "license": "MIT",
+      "note": "Open source reimplementation of GTA San Andreas game engine in Unity"
+    },
+    {
+      "id": "unity_alex_rachel_tengine",
+      "engine": "unity_static",
+      "url": "https://github.com/Alex-Rachel/TEngine.git",
+      "license": "MIT",
+      "note": "Unity 商用级别开发框架，原生内置 AI 工作流支持，集成 HybridCLR 高性能热更、Obfuz 代码混淆加固、YooAssets 企业级资源管理方案，构建高效、安全、可"
+    },
+    {
+      "id": "unity_jasonxudeveloper_jengine",
+      "engine": "unity_static",
+      "url": "https://github.com/JasonXuDeveloper/JEngine.git",
+      "license": "MIT",
+      "note": "The solution that allows unity games to update in runtime. 使Unity开发的游戏支持热更新的解决方案。"
+    },
+    {
+      "id": "unity_seblague_path_creator",
+      "engine": "unity_static",
+      "url": "https://github.com/SebLague/Path-Creator.git",
+      "license": "MIT",
+      "note": "Path creation asset for Unity game development"
+    },
+    {
+      "id": "unity_armour_multiplayer_fps",
+      "engine": "unity_static",
+      "url": "https://github.com/Armour/Multiplayer-FPS.git",
+      "license": "MIT",
+      "note": ":video_game: A multiplayer first person shooter game based on Unity Game Engine"
+    },
+    {
+      "id": "unity_mofr_diablerie",
+      "engine": "unity_static",
+      "url": "https://github.com/mofr/Diablerie.git",
+      "license": "MIT",
+      "note": "Diablo 2 reimplementation on unity"
+    },
+    {
+      "id": "unity_anyrpg_anyrpgcore",
+      "engine": "unity_static",
+      "url": "https://github.com/AnyRPG/AnyRPGCore.git",
+      "license": "MIT",
+      "note": "Open source Role Playing Game engine for Unity 3D written in C#."
+    },
+    {
+      "id": "unity_flameskydexive_legends_of_heroes",
+      "engine": "unity_static",
+      "url": "https://github.com/FlameskyDexive/Legends-Of-Heroes.git",
+      "license": "MIT",
+      "note": "A battle of balls game, lol style, AI Agents base, support agent skills & unityMCP. 基于ET 1"
+    },
+    {
+      "id": "unity_no78vino_gameplay_ability_system_for_unity",
+      "engine": "unity_static",
+      "url": "https://github.com/No78Vino/gameplay-ability-system-for-unity.git",
+      "license": "MIT",
+      "note": "Gameplay-Ability-System For Unity"
+    },
+    {
+      "id": "unity_srcnalt_openai_unity",
+      "engine": "unity_static",
+      "url": "https://github.com/srcnalt/OpenAI-Unity.git",
+      "license": "MIT",
+      "note": "An unofficial OpenAI Unity Package that aims to help you use OpenAI API directly in Unity "
+    },
+    {
+      "id": "unity_leeveel_geekserver",
+      "engine": "unity_static",
+      "url": "https://github.com/leeveel/GeekServer.git",
+      "license": "MIT",
+      "note": "基于.Netcore的开发效率高，性能强，跨平台，持久化层透明，支持不停服热更新的游戏服务器。Best for your unity game server!"
+    },
+    {
+      "id": "unity_adultlink_texturepanner",
+      "engine": "unity_static",
+      "url": "https://github.com/AdultLink/TexturePanner.git",
+      "license": "MIT",
+      "note": "This repository hosts a shader for Unity3D whose main goal is to facilitate the creation o"
+    },
+    {
+      "id": "unity_minapecheux_unitytutorials_rts",
+      "engine": "unity_static",
+      "url": "https://github.com/MinaPecheux/UnityTutorials-RTS.git",
+      "license": "MIT",
+      "note": "The code for my series of tutorials on how to make a real-time stategy (RTS) game in the w"
+    },
+    {
+      "id": "unity_chrisnolet_quickoutline",
+      "engine": "unity_static",
+      "url": "https://github.com/chrisnolet/QuickOutline.git",
+      "license": "MIT",
+      "note": "Unity asset for adding outlines to game objects"
+    },
+    {
+      "id": "unity_dgkanatsios_angrybirdsstylegame",
+      "engine": "unity_static",
+      "url": "https://github.com/dgkanatsios/AngryBirdsStyleGame.git",
+      "license": "MIT",
+      "note": "Angry Birds style game in Unity"
+    },
+    {
+      "id": "unity_hyperparticle_nodulus",
+      "engine": "unity_static",
+      "url": "https://github.com/Hyperparticle/nodulus.git",
+      "license": "MIT",
+      "note": "Puzzle game with clever twists (Unity3d)"
+    },
+    {
+      "id": "unity_team_on_unitygametemplate",
+      "engine": "unity_static",
+      "url": "https://github.com/Team-on/UnityGameTemplate.git",
+      "license": "MIT",
+      "note": "Template with all necessary stuff taken care, just create your games main features."
+    },
+    {
+      "id": "unity_hecomi_urepl",
+      "engine": "unity_static",
+      "url": "https://github.com/hecomi/uREPL.git",
+      "license": "MIT",
+      "note": "In-game powerful REPL environment for Unity3D."
+    }
   ]
 }

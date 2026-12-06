@@ -1,0 +1,9 @@
+{
+  "id": "MM-074_draco_glb_godot4_unsupported",
+  "title": "Godot 4.4 rejects GLB assets requiring KHR_draco_mesh_compression or KHR_mesh_quantization (FC-ASSET-01)",
+  "kind": "pantry",
+  "expectedCode": "FC-ASSET-01",
+  "autoFixable": false,
+  "requiresGodot": false,
+  "discoveredBy": "Round 6 Godot 4.4 glTF extension audit"
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wishsmith AI — Mistake Museum Encyclopedia (161 Live Checks)</title>
+  <title>Wishsmith AI — Mistake Museum Encyclopedia (176 Live Checks)</title>
   <style>
     :root { --bg:#0b1120; --surface:#111827; --surface2:#1e293b; --border:#283548; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
     * { box-sizing:border-box; }
@@ -51,11 +51,11 @@
       <h1>The Mistake Museum</h1>
       <p class="sub">Every bug we caught in Godot 4, HTML5/WebGL, Unity, GLB assets, and Recipes is permanently preserved as an automated regression trap and paired with false-positive guards.</p>
       <div class="stats">
-        <div class="stat"><span>Total Live Checks</span><strong>161</strong></div>
-        <div class="stat"><span>Failure Traps</span><strong>112</strong></div>
-        <div class="stat"><span>Known-Good Guards</span><strong>25</strong></div>
-        <div class="stat"><span>Auto-Fix Proofs</span><strong>24</strong></div>
-        <div class="stat"><span>Auto-Fixable Cases</span><strong>51</strong></div>
+        <div class="stat"><span>Total Live Checks</span><strong>176</strong></div>
+        <div class="stat"><span>Failure Traps</span><strong>117</strong></div>
+        <div class="stat"><span>Known-Good Guards</span><strong>28</strong></div>
+        <div class="stat"><span>Auto-Fix Proofs</span><strong>31</strong></div>
+        <div class="stat"><span>Auto-Fixable Cases</span><strong>65</strong></div>
       </div>
     </header>
 
@@ -71,7 +71,7 @@
         <button class="pill-btn" id="btn-fix" onclick="toggleFlag('autofix', this)">Auto-Fixable Only</button>
         <input id="q" type="search" class="search" placeholder="Search ID, error code (e.g. FC-RT-SUNK, FC-WEB), or bug description..." oninput="renderFilter()" />
       </div>
-      <div class="count-note" id="count-note">Showing 161 of 161 checks</div>
+      <div class="count-note" id="count-note">Showing 176 of 176 checks</div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>ID</th><th>Type</th><th>Engine</th><th>Expected Code</th><th>Tier</th><th>Auto-Fix</th><th>Description</th></tr></thead>
@@ -1039,7 +1039,7 @@
       <tr class="cat-row"
           data-engine="godot4"
           data-cat="failure"
-          data-autofix="0"
+          data-autofix="1"
           data-tier="static"
           data-search="mm-065_inline_resource_constructor_in_tscn 32b llm-harvested bug: python-style inline boxmesh(size=vector3(...)) constructor inside .tscn property (fc-proj-01) fc-proj-01 godot4 failure static">
         <td><code class="id-tag">MM-065_inline_resource_constructor_in_tscn</code></td>
@@ -1047,7 +1047,7 @@
         <td><span class="eng-tag eng-godot4">Godot 4</span></td>
         <td><code class="code-tag">FC-PROJ-01</code></td>
         <td><span class="tier-tag">static</span></td>
-        <td><span class="no">No</span></td>
+        <td><span class="yes">Yes</span></td>
         <td>32B LLM-harvested bug: Python-style inline BoxMesh(size=Vector3(...)) constructor inside .tscn property (FC-PROJ-01)</td>
       </tr>
 
@@ -1084,7 +1084,7 @@
       <tr class="cat-row"
           data-engine="godot4"
           data-cat="failure"
-          data-autofix="0"
+          data-autofix="1"
           data-tier="static"
           data-search="mm-068_subresource_brace_and_after_node 22b llm-harvested bug: subresource{ id: 1 } brace syntax and [sub_resource] declared after [node] in .tscn (fc-proj-01) fc-proj-01 godot4 failure static">
         <td><code class="id-tag">MM-068_subresource_brace_and_after_node</code></td>
@@ -1092,14 +1092,14 @@
         <td><span class="eng-tag eng-godot4">Godot 4</span></td>
         <td><code class="code-tag">FC-PROJ-01</code></td>
         <td><span class="tier-tag">static</span></td>
-        <td><span class="no">No</span></td>
+        <td><span class="yes">Yes</span></td>
         <td>22B LLM-harvested bug: SubResource{ id: 1 } brace syntax and [sub_resource] declared after [node] in .tscn (FC-PROJ-01)</td>
       </tr>
 
       <tr class="cat-row"
           data-engine="godot4"
           data-cat="failure"
-          data-autofix="0"
+          data-autofix="1"
           data-tier="static"
           data-search="mm-069_hallucinated_tscn_root_and_inline_header_props 8b/16b llm-harvested bug: hallucinated [gd_scene_root] section and position=(...) placed inside [node ...] header brackets (fc-proj-01) fc-proj-01 godot4 failure static">
         <td><code class="id-tag">MM-069_hallucinated_tscn_root_and_inline_header_props</code></td>
@@ -1107,8 +1107,83 @@
         <td><span class="eng-tag eng-godot4">Godot 4</span></td>
         <td><code class="code-tag">FC-PROJ-01</code></td>
         <td><span class="tier-tag">static</span></td>
-        <td><span class="no">No</span></td>
+        <td><span class="yes">Yes</span></td>
         <td>8B/16B LLM-harvested bug: hallucinated [gd_scene_root] section and position=(...) placed inside [node ...] header brackets (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-070_boxshape3d_godot3_extents godot 3 boxshape3d extents = vector3(...) removed in godot 4 (must use size = 2 * extents) (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-070_boxshape3d_godot3_extents</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Godot 3 BoxShape3D extents = Vector3(...) removed in Godot 4 (must use size = 2 * extents) (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-071_tscn_unquoted_subresource_ref 14b/32b llm-harvested bug: unquoted subresource( 1 ) integer ref in format=3 .tscn (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-071_tscn_unquoted_subresource_ref</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>14B/32B LLM-harvested bug: unquoted SubResource( 1 ) integer ref in format=3 .tscn (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-072_tscn_dangling_mesh_and_shape_refs 14b/22b/32b llm-harvested bug: mesh references missing ext_resource box.tres / script and shape references dangling subresource (fc-phys-01) fc-phys-01 godot4 failure static">
+        <td><code class="id-tag">MM-072_tscn_dangling_mesh_and_shape_refs</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PHYS-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>14B/22B/32B LLM-harvested bug: mesh references missing ext_resource box.tres / Script and shape references dangling SubResource (FC-PHYS-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-073_project_godot_yaml_syntax 8b/16b llm-harvested bug: yaml-style config_version: 5 and [config] header in project.godot (fc-proj-01) fc-proj-01 godot4 failure static">
+        <td><code class="id-tag">MM-073_project_godot_yaml_syntax</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-PROJ-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>8B/16B LLM-harvested bug: YAML-style config_version: 5 and [config] header in project.godot (FC-PROJ-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-074_draco_glb_godot4_unsupported godot 4.4 rejects glb assets requiring khr_draco_mesh_compression or khr_mesh_quantization (fc-asset-01) fc-asset-01 pantry failure static">
+        <td><code class="id-tag">MM-074_draco_glb_godot4_unsupported</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">FC-ASSET-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Godot 4.4 rejects GLB assets requiring KHR_draco_mesh_compression or KHR_mesh_quantization (FC-ASSET-01)</td>
       </tr>
 
       <tr class="cat-row"
@@ -1937,6 +2012,36 @@
       </tr>
 
       <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-13_inherited_glb_and_vscode_jsonc zero-fp guard: inherited .glb/.tscn scene using same-named child path + .vscode jsonc comments (154-repo oss calibration) expect_pass (0 findings) godot4 known-good static">
+        <td><code class="id-tag">MM-GOOD-13_inherited_glb_and_vscode_jsonc</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Zero-FP guard: inherited .glb/.tscn scene using same-named child path + .vscode JSONC comments (154-repo OSS calibration)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-14_godot_sprite_strip_png zero-fp guard: wide low-megapixel horizontal godot animation sprite strip 6720x128 (0.86 mp) passes fc-tex-01 (154-repo oss calibration) expect_pass (0 findings) godot4 known-good static">
+        <td><code class="id-tag">MM-GOOD-14_godot_sprite_strip_png</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Zero-FP guard: wide low-megapixel horizontal Godot animation sprite strip 6720x128 (0.86 MP) passes FC-TEX-01 (154-repo OSS calibration)</td>
+      </tr>
+
+      <tr class="cat-row"
           data-engine="pantry"
           data-cat="known-good"
           data-autofix="0"
@@ -2024,6 +2129,21 @@
         <td><span class="tier-tag">static</span></td>
         <td><span class="no">No</span></td>
         <td>Unity project with Git LFS pointer PNG/WAV stubs, UGUI Mask GUID, and PixelPerfectCamera passes cleanly</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="unity"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-uni-06_unity_tilde_tooling_dir zero-fp guard: unity compiler-ignored tilde directories (dotnet~, samples~) with offline process.start cli tools pass fc-gd-02 (154-repo oss calibration) expect_pass (0 findings) unity known-good static">
+        <td><code class="id-tag">MM-GOOD-UNI-06_unity_tilde_tooling_dir</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-unity">Unity (Offline)</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Zero-FP guard: Unity compiler-ignored tilde directories (DotNet~, Samples~) with offline Process.Start CLI tools pass FC-GD-02 (154-repo OSS calibration)</td>
       </tr>
 
       <tr class="cat-row"
@@ -2294,6 +2414,111 @@
         <td><span class="tier-tag">static</span></td>
         <td><span class="yes">Yes</span></td>
         <td>Live deterministic auto-fix &amp; post-check proof (MM-064_AUTOFIX_TSCN_SYNTAX)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-065_autofix_inline_mesh_ctor live deterministic auto-fix &amp; post-check proof (mm-065_autofix_inline_mesh_ctor) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-065_AUTOFIX_INLINE_MESH_CTOR</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-065_AUTOFIX_INLINE_MESH_CTOR)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-068_autofix_subresource_reorder live deterministic auto-fix &amp; post-check proof (mm-068_autofix_subresource_reorder) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-068_AUTOFIX_SUBRESOURCE_REORDER</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-068_AUTOFIX_SUBRESOURCE_REORDER)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-069_autofix_header_props live deterministic auto-fix &amp; post-check proof (mm-069_autofix_header_props) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-069_AUTOFIX_HEADER_PROPS</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-069_AUTOFIX_HEADER_PROPS)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-070_autofix_boxshape3d_extents live deterministic auto-fix &amp; post-check proof (mm-070_autofix_boxshape3d_extents) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-070_AUTOFIX_BOXSHAPE3D_EXTENTS</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-070_AUTOFIX_BOXSHAPE3D_EXTENTS)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-071_autofix_unquoted_subresource_ref live deterministic auto-fix &amp; post-check proof (mm-071_autofix_unquoted_subresource_ref) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-071_AUTOFIX_UNQUOTED_SUBRESOURCE_REF</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-071_AUTOFIX_UNQUOTED_SUBRESOURCE_REF)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-072_autofix_dangling_mesh_shape live deterministic auto-fix &amp; post-check proof (mm-072_autofix_dangling_mesh_shape) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-072_AUTOFIX_DANGLING_MESH_SHAPE</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-072_AUTOFIX_DANGLING_MESH_SHAPE)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-073_autofix_project_godot_yaml live deterministic auto-fix &amp; post-check proof (mm-073_autofix_project_godot_yaml) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-073_AUTOFIX_PROJECT_GODOT_YAML</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-073_AUTOFIX_PROJECT_GODOT_YAML)</td>
       </tr>
 
       <tr class="cat-row"

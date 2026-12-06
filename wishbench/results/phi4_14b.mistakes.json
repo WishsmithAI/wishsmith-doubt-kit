@@ -1,0 +1,1049 @@
+{
+  "schema": "wishsmith.llm_mistakes/1",
+  "suite_version": "wishbench-v2-21tasks",
+  "model_id": "ollama/phi4:14b",
+  "timestamp": "2026-12-06T00:45:58.334Z",
+  "total_failed_turns": 23,
+  "mistakes": [
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-001_floating_prop",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'FloatingCrate' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "To fix the issue of the prop floating above the ground, we need to adjust the `position` of the `FloatingCrate` node in the `main.tscn` file so that its y-coordinate is set to 0. This will ensure that the prop rests flush on the ground.\n\nHere are the updated files:\n\nFILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-001 Floating Prop\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[sub_resource type=\"BoxMesh\" id=\"BoxMesh_crate\"]\nsize = Vector3(1, 1, 1)\n\n"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scripts/bad_actor.gd",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn",
+          "detail": "invalid Godot 4 scene header format=4 (Godot 4.0-4.4 .tscn files require format=3)"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:2",
+          "detail": "Godot 3 annotation syntax in 'export var move_speed: float = 3.0' (use @export / @onready)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn",
+          "detail": "invalid Godot 4 scene header format=4 (Godot 4.0-4.4 .tscn files require format=3)"
+        }
+      ],
+      "raw_excerpt": "To update the project to be compatible with Godot 4, we need to address the outdated syntax and node types in the `bad_actor.gd` script. In Godot 4, the `Spatial` node has been replaced by `Node3D`. Here's how you can update the script:\n\nFILE: scripts/bad_actor.gd\n```gdscript\nextends Node3D\nexport var move_speed: float = 3.0\n```\n\nAdditionally, ensure that the scene file reflects the correct node type:\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=4]\n\n[ext_resource type=\"Script\" path=\"res://scripts/bad_actor.gd\" id=\"1_bad\"]\n\n[node name=\"Main\" type=\"Node3D\"]\nscript = ExtResource(\"1_b"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:14",
+          "detail": "Godot 3 BoxShape3D property 'extents' was replaced by 'size' (= 2 * extents) in Godot 4"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:1 - Parse Error: Expected '['."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:14",
+          "detail": "Godot 3 BoxShape3D property 'extents' was replaced by 'size' (= 2 * extents) in Godot 4"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:1 - Parse Error: Expected '['."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "To address the issue of the character falling forever into the void, we need to ensure that the scene has a proper ground for the player to land on. The current setup includes a visual floor but lacks a collision shape for it. We'll add a `CollisionShape3D` to the `VisualFloorOnly` node to create a physical surface that the player can interact with.\n\nHere's the updated content for the `scenes/main.tscn` file:\n\n```yaml\nFILE: scenes/main.tscn\n```\n```gd\n[gd_scene load_steps=5 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" i"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn",
+          "detail": "invalid Godot 4 scene header format=4 (Godot 4.0-4.4 .tscn files require format=3)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:1 - Parse Error: Expected '['."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn",
+          "detail": "invalid Godot 4 scene header format=4 (Godot 4.0-4.4 .tscn files require format=3)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:1 - Parse Error: Expected '['."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "To address the issues identified in the verification process, we need to make a few adjustments to the `scenes/main.tscn` file. The primary issue is the change in property names from Godot 3 to Godot 4, specifically the `BoxShape3D` property `extents` being replaced by `size`. Additionally, we need to ensure the file format is correct to avoid parsing errors.\n\nHere's the corrected content for the `scenes/main.tscn` file:\n\n```yaml\nFILE: scenes/main.tscn\n```\n```gd\n[gd_scene load_steps=5 format=4]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\""
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:1 - Parse Error: Expected '['."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: res://scenes/main.tscn:1 - Parse Error: Expected '['."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed loading resource: res://scenes/main.tscn. Make sure resources have been imported by opening the project in the editor at least once."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Error loading resource: 'res://scenes/main.tscn'."
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "failed to load PackedScene: res://scenes/main.tscn"
+        }
+      ],
+      "raw_excerpt": "The remaining errors indicate a parsing issue with the `scenes/main.tscn` file. The error message \"Parse Error: Expected '['\" suggests that there might be a syntax issue at the beginning of the file. Let's ensure the file starts correctly with the `[gd_scene]` header and that all nodes and resources are properly defined.\n\nHere's the corrected content for the `scenes/main.tscn` file:\n\n```yaml\nFILE: scenes/main.tscn\n```\n```gd\n[gd_scene load_steps=6 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/falling_hero.gd\" id=\"1_fall\"]\n\n[sub_resource type=\"PlaneMesh\" id=\"PlaneMesh_floor\"]\nsize ="
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-024_missing_move_and_slide_stuck",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scripts/no_slide.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/no_slide.gd:7",
+          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 1."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/no_slide.gd\" with error \"Parse error\"."
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "runtime",
+          "detail": "Player 'Player' displaced only 0.00m over 60 ticks under 'move_forward'"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/no_slide.gd:7",
+          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 1."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/no_slide.gd\" with error \"Parse error\"."
+        }
+      ],
+      "raw_excerpt": "To fix the issue where the player character stays frozen in place, we need to add the `move_and_slide()` function call in the `_physics_process` method of the `no_slide.gd` script. This function is essential for applying the calculated velocity to the character and allowing it to move.\n\nHere is the updated `no_slide.gd` script:\n\nFILE: scripts/no_slide.gd\n```gdscript\nextends CharacterBody3D\n\nfunc _physics_process(_delta: float) -> void:\n    var dir: Vector2 = Input.get_vector(\"move_left\", \"move_right\", \"move_forward\", \"move_back\")\n    velocity.x = dir.x * 5.0\n    velocity.z = dir.y * 5.0\n    mo"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9972, dark=0, contrast=0.353)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9972, dark=0, contrast=0.353)"
+        }
+      ],
+      "raw_excerpt": "To address the uncaught runtime exception and implement an animated interactive scene that responds to player keyboard input, we need to make several changes to the existing files. The primary issue in `crash.js` is the call to `undefinedEnemySpawner.spawn()`, which is causing the runtime exception because `undefinedEnemySpawner` is not defined. We'll replace this with a simple animation and keyboard interaction.\n\nHere's how the updated files should look:\n\n**FILE: crash.js**\n```javascript\nconst canvas = document.getElementById(\"c\");\nconst ctx = canvas.getContext(\"2d\");\nlet x = 0;\nlet y = 360; "
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9972, dark=0, contrast=0.5135)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9972, dark=0, contrast=0.5135)"
+        }
+      ],
+      "raw_excerpt": "To address the issues identified by the Wishsmith Doubt Kit, we need to adjust the canvas rendering to ensure the luminance values are within the acceptable range and improve the contrast. Additionally, we need to ensure that the visual changes are significant enough to pass the Real Input Canvas Diff Fraction requirement.\n\nHere's how we can update the files to fix these issues:\n\n**FILE: crash.js**\n```javascript\nconst canvas = document.getElementById(\"c\");\nconst ctx = canvas.getContext(\"2d\");\nlet x = 0;\nlet y = 360; // Start in the middle of the canvas vertically\nlet dx = 2;\nlet dy = 2;\n\nfunct"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "crash.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9972, dark=0, contrast=0.6778)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=0.9972, dark=0, contrast=0.6778)"
+        }
+      ],
+      "raw_excerpt": "To address the issues identified by the Wishsmith Doubt Kit, we need to further adjust the canvas rendering to ensure the luminance values are within the acceptable range and improve the contrast. Additionally, we need to ensure that the visual changes are significant enough to pass the Real Input Canvas Diff Fraction requirement.\n\nHere's how we can update the files to fix these issues:\n\n**FILE: crash.js**\n```javascript\nconst canvas = document.getElementById(\"c\");\nconst ctx = canvas.getContext(\"2d\");\nlet x = 0;\nlet y = 360; // Start in the middle of the canvas vertically\nlet dx = 2;\nlet dy = 2"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-012_frozen_unresponsive_canvas",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "frozen.js"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "frozen.js",
+          "detail": "SyntaxError: Unexpected end of input"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "SyntaxError: Unexpected end of input"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "frozen.js",
+          "detail": "SyntaxError: Unexpected end of input"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "SyntaxError: Unexpected end of input"
+        }
+      ],
+      "raw_excerpt": "To fix the issue where the HTML5 game does not respond to keyboard inputs or animate, we need to implement a requestAnimationFrame loop and handle keyboard events. Here's how you can modify the `frozen.js` file to achieve this:\n\n```javascript\nFILE: frozen.js\n```\n```javascript\nconst canvas = document.getElementById('c');\nconst ctx = canvas.getContext('2d');\n\nlet x = 300;\nlet y = 400;\nlet dx = 2;\nlet dy = 2;\n\nfunction draw() {\n    ctx.clearRect(0, 0, canvas.width, canvas.height);\n    ctx.fillStyle = '#1e3a5f';\n    ctx.fillRect(0, 0, 1280, 720);\n    ctx.fillStyle = '#4ade80';\n    ctx.fillRect(0, "
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-012_frozen_unresponsive_canvas",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "frozen.js"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "frozen.js",
+          "detail": "SyntaxError: Unexpected end of input"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "SyntaxError: Unexpected end of input"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "frozen.js",
+          "detail": "SyntaxError: Unexpected end of input"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "SyntaxError: Unexpected end of input"
+        }
+      ],
+      "raw_excerpt": "To address the issues identified by the Wishsmith Doubt Kit, we need to ensure that the JavaScript code is complete and correctly structured, and that the canvas rendering is dynamic and visually distinct. Here's how you can update the `frozen.js` file to fix these errors:\n\n```javascript\nFILE: frozen.js\n```\n```javascript\nconst canvas = document.getElementById('c');\nconst ctx = canvas.getContext('2d');\n\nlet x = 300;\nlet y = 400;\nlet dx = 2;\nlet dy = 2;\n\nfunction draw() {\n    ctx.clearRect(0, 0, canvas.width, canvas.height);\n    ctx.fillStyle = '#1e3a5f';\n    ctx.fillRect(0, 0, canvas.width, can"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-012_frozen_unresponsive_canvas",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "frozen.js"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "frozen.js",
+          "detail": "SyntaxError: Unexpected end of input"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "SyntaxError: Unexpected end of input"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-WEB-SYNTAX",
+          "file": "frozen.js",
+          "detail": "SyntaxError: Unexpected end of input"
+        },
+        {
+          "code": "FC-VIS-BLOWOUT",
+          "file": "viewport",
+          "detail": "Canvas luminance out of range (blowout=1, dark=0, contrast=0)"
+        },
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "SyntaxError: Unexpected end of input"
+        }
+      ],
+      "raw_excerpt": "To address the issues identified by the Wishsmith Doubt Kit, we need to ensure that the JavaScript code is complete and correctly structured, and that the canvas rendering is dynamic and visually distinct. Here's how you can update the `frozen.js` file to fix these errors:\n\n```javascript\nFILE: frozen.js\n```\n```javascript\nconst canvas = document.getElementById('c');\nconst ctx = canvas.getContext('2d');\n\nlet x = 300;\nlet y = 400;\nlet dx = 2;\nlet dy = 2;\n\nfunction draw() {\n    ctx.clearRect(0, 0, canvas.width, canvas.height);\n    ctx.fillStyle = '#1e3a5f';\n    ctx.fillRect(0, 0, canvas.width, can"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_a",
+      "task_id": "MM-UNI-005_missing_camera_in_scene",
+      "engine": "unity_static",
+      "turn": 1,
+      "written_files": [
+        "Assets/Scenes/Main.unity"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Camera &204 is missing m_GameObject: {fileID: ...} binding to a GameObject"
+        },
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "To address the bug report and add a minimal valid Main Camera GameObject to the Unity scene, we need to update the `Assets/Scenes/Main.unity` file. We'll add a new GameObject with a Transform and a Camera component. Here's the updated content for the file:\n\n```yaml\nFILE: Assets/Scenes/Main.unity\n```\n```yaml\n%YAML 1.1\n%TAG !u! tag:unity3d.com,2011:\n--- !u!1 &200\nGameObject:\n  m_Name: GroundPlane\n--- !u!4 &201\nTransform:\n  m_GameObject: {fileID: 200}\n  m_LocalPosition: {x: 0, y: 0, z: 0}\n  m_LocalScale: {x: 10, y: 1, z: 10}\n--- !u!1 &202\nGameObject:\n  m_Name: Main Camera\n--- !u!4 &203\nTransform:"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-02_platform_jumper",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "Below is a complete, self-contained HTML5 Canvas 2D side-scrolling platform jumper game implemented in a single `index.html` file. This game includes a hero character, platforms, coins, and a HUD displaying the number of collected coins and controls.\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Platform Jumper Game</title>\n    <style>\n        body, html {\n            margin: 0;\n            padding: 0;\n            overflow: hidden;\n            height: 100%;\n            display: f"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-02_platform_jumper",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "To address the issues identified by the Wishsmith Doubt Kit, we need to ensure that the game responds to keyboard inputs and that the canvas updates accordingly. The main issue seems to be that the game loop is not updating the canvas when inputs are detected. Let's make sure the game loop is functioning correctly and that the hero's position changes in response to inputs.\n\nHere's the updated `index.html` file with the necessary changes:\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <ti"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-02_platform_jumper",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "To address the issues identified by the Wishsmith Doubt Kit, we need to ensure that the game responds to keyboard inputs and that the canvas updates accordingly. The main issue seems to be that the game loop is not updating the canvas when inputs are detected. Let's make sure the game loop is functioning correctly and that the hero's position changes in response to inputs.\n\nHere's the updated `index.html` file with the necessary changes:\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <ti"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "Below is a complete HTML5 Canvas 2D top-down cozy meadow collector game that meets your requirements. This game is designed to be kid-safe, with no third-party analytics or scripts, and everything is drawn procedurally using Canvas 2D shapes.\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <meta name=\"wishsmith-kid-safe\" content=\"true\">\n    <title>Cozy Meadow Collector</title>\n    <style>\n        body {\n            margin: 0;\n            overflow: hidden;\n            display: flex;\n      "
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-03_cozy_collector_kids",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "To address the issues identified by the Wishsmith Doubt Kit, we need to ensure that the player's movement is responsive to keyboard inputs and that the game frame changes accordingly. The problem seems to be that the player's position is not updating as expected, which could be due to the way the key states are being handled. Let's fix this by ensuring that the player's position is updated correctly on each frame.\n\nHere's the updated `index.html` file with the necessary changes:\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:5",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "unquoted resource id=2 in format=3 .tscn (use id=\"2\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:9",
+          "detail": "Godot 3 BoxShape3D property 'extents' was replaced by 'size' (= 2 * extents) in Godot 4"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:11",
+          "detail": "unquoted resource id=3 in format=3 .tscn (use id=\"3\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:14",
+          "detail": "unquoted resource id=4 in format=3 .tscn (use id=\"4\")"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:3",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:5",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "unquoted resource id=2 in format=3 .tscn (use id=\"2\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:9",
+          "detail": "Godot 3 BoxShape3D property 'extents' was replaced by 'size' (= 2 * extents) in Godot 4"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:11",
+          "detail": "unquoted resource id=3 in format=3 .tscn (use id=\"3\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:14",
+          "detail": "unquoted resource id=4 in format=3 .tscn (use id=\"4\")"
+        }
+      ],
+      "raw_excerpt": "Below are the three files required to create a minimal, runnable Godot 4.4 3D playable platformer scene.\n\nFILE: `project.godot`\n```\nconfig_version=5\n\n[application]\n\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\nFILE: `scenes/main.tscn`\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"Script\" id=1]\n\n[sub_resource type=\"BoxMesh\" id=1]\nsize = Vector3( 24, 0.5, 24 )\n\n[sub_resource type=\"BoxShape3D\" id=2]\nextents = Vector3( 12, 0.25, 12 )\n\n[sub_resource type=\"BoxMesh\" id=3]\nsize = Vector3( 1, 1, 1 )\n\n[sub_resource type=\"CapsuleShape3D\" id=4]\nradius = 0.4\nheigh"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:3",
+          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:24",
+          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Member \"velocity\" redefined (original in native class 'CharacterBody3D')"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 2."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/player.gd\" with error \"Parse error\"."
+        },
+        {
+          "code": "FC-RT-FLOAT",
+          "file": "runtime",
+          "detail": "Entity 'Crate' floats gap_m=0.12 above 'Floor' (y=-0.12)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:3",
+          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:24",
+          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Member \"velocity\" redefined (original in native class 'CharacterBody3D')"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 2."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/player.gd\" with error \"Parse error\"."
+        },
+        {
+          "code": "FC-RT-FLOAT",
+          "file": "runtime",
+          "detail": "Entity 'Crate' floats gap_m=0.12 above 'Floor' (y=-0.12)"
+        }
+      ],
+      "raw_excerpt": "To address the errors reported by the Wishsmith Doubt Kit, we need to make several adjustments to the `scenes/main.tscn` file. These adjustments include quoting resource IDs and updating the `extents` property to `size` for the `BoxShape3D` sub-resource. Here are the corrected files:\n\nFILE: `scenes/main.tscn`\n```\n[gd_scene load_steps=4 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"Script\" id=\"1\"]\n\n[sub_resource type=\"BoxMesh\" id=\"1\"]\nsize = Vector3( 24, 0.5, 24 )\n\n[sub_resource type=\"BoxShape3D\" id=\"2\"]\nsize = Vector3( 12, 0.25, 12 )\n\n[sub_resource type=\"BoxMesh\" id=\"3\"]\nsize ="
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [],
+      "parse_failed": true,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "missing project.godot in project root"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "missing project.godot in project root"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "raw_excerpt": "Below are the three files required to create a minimal, runnable Godot 4.4 3D scene with the specified components.\n\n### File 1: `project.godot`\n\n```yaml\nconfig_version=5\n\n[application]\n\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\n### File 2: `scenes/main.tscn`\n\n```yaml\n[gd_scene load_steps=4 format=3]\n\n[ext_resource path=\"res://scripts/player.gd\" type=\"Script\" id=1]\n\n[sub_resource type=\"BoxMesh\" id=1]\n\n[sub_resource type=\"BoxShape3D\" id=2]\n\n[sub_resource type=\"CapsuleShape3D\" id=3]\n\n[sub_resource type=\"SphereShape3D\" id=4]\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:4",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:6",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "unquoted resource id=2 in format=3 .tscn (use id=\"2\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:10",
+          "detail": "unquoted resource id=3 in format=3 .tscn (use id=\"3\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:12",
+          "detail": "unquoted resource id=4 in format=3 .tscn (use id=\"4\")"
+        },
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:4",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:6",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "unquoted resource id=2 in format=3 .tscn (use id=\"2\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:10",
+          "detail": "unquoted resource id=3 in format=3 .tscn (use id=\"3\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:12",
+          "detail": "unquoted resource id=4 in format=3 .tscn (use id=\"4\")"
+        },
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'MeshInstance3D' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
+        }
+      ],
+      "raw_excerpt": "To address the issues identified by the Wishsmith Doubt Kit, we need to ensure that the `project.godot` file is correctly placed in the project root and that the `main_scene` is correctly referenced. Here are the updated files with the necessary corrections:\n\n### File 1: `project.godot`\n\nEnsure this file is placed in the root directory of your Godot project.\n\n```yaml\nFILE: project.godot\n```\n```yaml\nconfig_version=5\n\n[application]\n\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\n### File 2: `scenes/main.tscn`\n\nEnsure this file is placed in the `res://scenes/` directory of your Godot project.\n\n```y"
+    },
+    {
+      "model": "phi4:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:4",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:6",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "unquoted resource id=2 in format=3 .tscn (use id=\"2\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:10",
+          "detail": "unquoted resource id=3 in format=3 .tscn (use id=\"3\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:12",
+          "detail": "unquoted resource id=4 in format=3 .tscn (use id=\"4\")"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:4",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:6",
+          "detail": "unquoted resource id=1 in format=3 .tscn (use id=\"1\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:8",
+          "detail": "unquoted resource id=2 in format=3 .tscn (use id=\"2\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:10",
+          "detail": "unquoted resource id=3 in format=3 .tscn (use id=\"3\")"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "scenes/main.tscn:12",
+          "detail": "unquoted resource id=4 in format=3 .tscn (use id=\"4\")"
+        },
+        {
+          "code": "FC-PHYS-01",
+          "file": "scenes/main.tscn",
+          "detail": "CollisionShape3D 'CollisionShape3D' has missing/invalid shape SubResource"
+        }
+      ],
+      "raw_excerpt": "To address the remaining errors, we need to ensure that each `CollisionShape3D` node in the `main.tscn` file is correctly linked to a valid `SubResource`. Additionally, we need to ensure that the scene file is correctly formatted to avoid parsing errors. Here are the updated files:\n\n### File 1: `project.godot`\n\nEnsure this file is placed in the root directory of your Godot project.\n\n```yaml\nFILE: project.godot\n```\n```yaml\nconfig_version=5\n\n[application]\n\nrun/main_scene=\"res://scenes/main.tscn\"\n```\n\n### File 2: `scenes/main.tscn`\n\nEnsure this file is placed in the `res://scenes/` directory of y"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-13_inherited_glb_and_vscode_jsonc",
+  "title": "Zero-FP guard: inherited .glb/.tscn scene using same-named child path + .vscode JSONC comments (154-repo OSS calibration)",
+  "kind": "project",
+  "requiresGodot": false
+}

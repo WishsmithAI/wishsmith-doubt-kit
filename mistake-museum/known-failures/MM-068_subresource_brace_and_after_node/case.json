@@ -3,7 +3,7 @@
   "title": "22B LLM-harvested bug: SubResource{ id: 1 } brace syntax and [sub_resource] declared after [node] in .tscn (FC-PROJ-01)",
   "kind": "project",
   "expectedCode": "FC-PROJ-01",
-  "autoFixable": false,
+  "autoFixable": true,
   "requiresGodot": false,
   "discoveredBy": "Colab L4 WishBench-QA v2 live run (ollama/codestral:22b on CREATE-GD-02 Turns 1-3)"
 }

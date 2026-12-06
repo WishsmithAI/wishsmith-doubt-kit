@@ -1,0 +1,9 @@
+{
+  "id": "MM-071_tscn_unquoted_subresource_ref",
+  "title": "14B/32B LLM-harvested bug: unquoted SubResource( 1 ) integer ref in format=3 .tscn (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (ollama/qwen2.5-coder:14b & 32b on CREATE-GD-01)"
+}

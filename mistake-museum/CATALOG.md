@@ -2,11 +2,11 @@
 
 > Auto-generated from live regression cases in `mistake-museum/`. Open `CATALOG.html` in any browser for interactive offline search and filtering.
 
-- **Total Live Checks Cataloged:** **161**
-- **Known Failure Traps:** 112 (30 deterministic auto-fixable)
-- **Known-Good False-Positive Guards:** 25
-- **Live Auto-Fix & End-to-End Proofs:** 24
-- **Engines Covered:** Godot 4 (82) · HTML5 / WebGL (42) · Unity Offline (25) · GLB Pantry (7) · Recipe Schema (5)
+- **Total Live Checks Cataloged:** **176**
+- **Known Failure Traps:** 117 (37 deterministic auto-fixable)
+- **Known-Good False-Positive Guards:** 28
+- **Live Auto-Fix & End-to-End Proofs:** 31
+- **Engines Covered:** Godot 4 (95) · HTML5 / WebGL (42) · Unity Offline (26) · GLB Pantry (8) · Recipe Schema (5)
 
 ## Known Failure Traps
 
@@ -76,11 +76,16 @@
 | `MM-062_godot3_button_left_constant` | Godot 4 | `FC-GD-01` | static | Yes | LLM-harvested bug: AI uses Godot 3 BUTTON_LEFT constant instead of Godot 4 MOUSE_BUTTON_LEFT (FC-GD-01) |
 | `MM-063_godot4_fileaccess_new_abstract` | Godot 4 | `FC-GD-01` | static | No | Real OSS bug: FileAccess.new() fails in Godot 4 because FileAccess is abstract (use FileAccess.open) |
 | `MM-064_unquoted_tscn_node_and_root_parent` | Godot 4 | `FC-PROJ-01` | static | Yes | 32B LLM-harvested bug: unquoted [node name=Main type=Node3D], parent=Main instead of parent='.', and type='GDScript' (FC-PROJ-01) |
-| `MM-065_inline_resource_constructor_in_tscn` | Godot 4 | `FC-PROJ-01` | static | No | 32B LLM-harvested bug: Python-style inline BoxMesh(size=Vector3(...)) constructor inside .tscn property (FC-PROJ-01) |
+| `MM-065_inline_resource_constructor_in_tscn` | Godot 4 | `FC-PROJ-01` | static | Yes | 32B LLM-harvested bug: Python-style inline BoxMesh(size=Vector3(...)) constructor inside .tscn property (FC-PROJ-01) |
 | `MM-066_node_type_in_subresource` | Godot 4 | `FC-PROJ-01` | static | No | 22B LLM-harvested bug: Node class StaticBody3D declared as [sub_resource type='StaticBody3D'] in .tscn (FC-PROJ-01) |
 | `MM-067_godot3_pool_array_and_cpp_comment_tscn` | Godot 4 | `FC-PROJ-01` | static | No | 22B LLM-harvested bug: Godot 3 PoolVector3Array and C++ '//' trailing comments inside .tscn (FC-PROJ-01) |
-| `MM-068_subresource_brace_and_after_node` | Godot 4 | `FC-PROJ-01` | static | No | 22B LLM-harvested bug: SubResource{ id: 1 } brace syntax and [sub_resource] declared after [node] in .tscn (FC-PROJ-01) |
-| `MM-069_hallucinated_tscn_root_and_inline_header_props` | Godot 4 | `FC-PROJ-01` | static | No | 8B/16B LLM-harvested bug: hallucinated [gd_scene_root] section and position=(...) placed inside [node ...] header brackets (FC-PROJ-01) |
+| `MM-068_subresource_brace_and_after_node` | Godot 4 | `FC-PROJ-01` | static | Yes | 22B LLM-harvested bug: SubResource{ id: 1 } brace syntax and [sub_resource] declared after [node] in .tscn (FC-PROJ-01) |
+| `MM-069_hallucinated_tscn_root_and_inline_header_props` | Godot 4 | `FC-PROJ-01` | static | Yes | 8B/16B LLM-harvested bug: hallucinated [gd_scene_root] section and position=(...) placed inside [node ...] header brackets (FC-PROJ-01) |
+| `MM-070_boxshape3d_godot3_extents` | Godot 4 | `FC-PROJ-01` | static | Yes | Godot 3 BoxShape3D extents = Vector3(...) removed in Godot 4 (must use size = 2 * extents) (FC-PROJ-01) |
+| `MM-071_tscn_unquoted_subresource_ref` | Godot 4 | `FC-PROJ-01` | static | Yes | 14B/32B LLM-harvested bug: unquoted SubResource( 1 ) integer ref in format=3 .tscn (FC-PROJ-01) |
+| `MM-072_tscn_dangling_mesh_and_shape_refs` | Godot 4 | `FC-PHYS-01` | static | Yes | 14B/22B/32B LLM-harvested bug: mesh references missing ext_resource box.tres / Script and shape references dangling SubResource (FC-PHYS-01) |
+| `MM-073_project_godot_yaml_syntax` | Godot 4 | `FC-PROJ-01` | static | Yes | 8B/16B LLM-harvested bug: YAML-style config_version: 5 and [config] header in project.godot (FC-PROJ-01) |
+| `MM-074_draco_glb_godot4_unsupported` | GLB Pantry | `FC-ASSET-01` | static | No | Godot 4.4 rejects GLB assets requiring KHR_draco_mesh_compression or KHR_mesh_quantization (FC-ASSET-01) |
 | `MM-AST-001_godot_corrupt_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains corrupt PNG texture triggering FC-TEX-01 |
 | `MM-AST-002_godot_oversized_8k_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains oversized 8192x8192 PNG texture triggering FC-TEX-01 |
 | `MM-AST-003_godot_corrupt_wav` | Godot 4 | `FC-AUDIO-01` | static | No | Godot 4 project contains corrupt WAV audio triggering FC-AUDIO-01 |
@@ -141,12 +146,15 @@
 | `MM-GOOD-10_clean_hud_layout_visual` | Godot 4 | godot-rt | Well-lit colorful 3D scene with non-overlapping anchored HUD passes full visual sanity & HUD Rect2 audit |
 | `MM-GOOD-11_godot44_uid_and_spaced_subresource` | Godot 4 | static | Godot 4.4 uid:// main_scene and Godot 4.0-4.2 spaced SubResource( "id" ) syntax pass cleanly |
 | `MM-GOOD-12_godot45_tscn_format_4` | Godot 4 | static | Godot 4.5+ project declaring config/features=4.5 with format=4 .tscn scene passes cleanly |
+| `MM-GOOD-13_inherited_glb_and_vscode_jsonc` | Godot 4 | static | Zero-FP guard: inherited .glb/.tscn scene using same-named child path + .vscode JSONC comments (154-repo OSS calibration) |
+| `MM-GOOD-14_godot_sprite_strip_png` | Godot 4 | static | Zero-FP guard: wide low-megapixel horizontal Godot animation sprite strip 6720x128 (0.86 MP) passes FC-TEX-01 (154-repo OSS calibration) |
 | `MM-GOOD-GLB-01_auto_detected_pantry` | GLB Pantry | static | Universal GLB asset pack with grounded CC0 sculpture passes pantry gate with 0 findings |
 | `MM-GOOD-UNI-01_clean_unity_3d_scene` | Unity (Offline) | static | Clean Unity 3D scene with valid .meta GUID, Camera above ground, convex Rigidbody, and modern C# passes with 0 findings |
 | `MM-GOOD-UNI-02_kinematic_nonconvex_mesh` | Unity (Offline) | static | Unity kinematic Rigidbody (m_IsKinematic: 1) with non-convex MeshCollider is valid and produces 0 false positives |
 | `MM-GOOD-UNI-03_package_guids_and_2d_ortho` | Unity (Offline) | static | Unity 2D scene with official UGUI/TMP/ProBuilder package GUIDs, orthographic camera at y=-0.5, and flipped 2D SpriteRenderer passes cleanly |
 | `MM-GOOD-UNI-04_prefab_camera_and_editor_script` | Unity (Offline) | static | Unity scene instantiating Main Camera via PrefabInstance with Editor/ Process.Start tool passes cleanly |
 | `MM-GOOD-UNI-05_git_lfs_and_ugui_mask` | Unity (Offline) | static | Unity project with Git LFS pointer PNG/WAV stubs, UGUI Mask GUID, and PixelPerfectCamera passes cleanly |
+| `MM-GOOD-UNI-06_unity_tilde_tooling_dir` | Unity (Offline) | static | Zero-FP guard: Unity compiler-ignored tilde directories (DotNet~, Samples~) with offline Process.Start CLI tools pass FC-GD-02 (154-repo OSS calibration) |
 | `MM-GOOD-WEB-01_canvas2d_interactive` | HTML5 / WebGL | browser | Interactive HTML5 Canvas2D game responding cleanly to live CDP keyboard input passes with 0 findings |
 | `MM-GOOD-WEB-02_static_title_screen` | HTML5 / WebGL | browser | Static HTML5 title screen flagged data-wishsmith-static="true" passes live CDP check with 0 false positives |
 | `MM-GOOD-WEB-03_white_margin_centered_canvas` | HTML5 / WebGL | browser | Centered 600x400 HTML5 canvas on default white #FFFFFF page body (guards white-margin blowout) |
@@ -170,6 +178,13 @@
 | `MM-002_AUTOFIX_UNDERGROUND_CAM` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-002_AUTOFIX_UNDERGROUND_CAM) |
 | `MM-008_AUTOFIX_MISSING_FLOOR` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-008_AUTOFIX_MISSING_FLOOR) |
 | `MM-064_AUTOFIX_TSCN_SYNTAX` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-064_AUTOFIX_TSCN_SYNTAX) |
+| `MM-065_AUTOFIX_INLINE_MESH_CTOR` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-065_AUTOFIX_INLINE_MESH_CTOR) |
+| `MM-068_AUTOFIX_SUBRESOURCE_REORDER` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-068_AUTOFIX_SUBRESOURCE_REORDER) |
+| `MM-069_AUTOFIX_HEADER_PROPS` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-069_AUTOFIX_HEADER_PROPS) |
+| `MM-070_AUTOFIX_BOXSHAPE3D_EXTENTS` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-070_AUTOFIX_BOXSHAPE3D_EXTENTS) |
+| `MM-071_AUTOFIX_UNQUOTED_SUBRESOURCE_REF` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-071_AUTOFIX_UNQUOTED_SUBRESOURCE_REF) |
+| `MM-072_AUTOFIX_DANGLING_MESH_SHAPE` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-072_AUTOFIX_DANGLING_MESH_SHAPE) |
+| `MM-073_AUTOFIX_PROJECT_GODOT_YAML` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-073_AUTOFIX_PROJECT_GODOT_YAML) |
 | `MM-UNI-002_AUTOFIX_SCALE` | Unity (Offline) | static | Live deterministic auto-fix & post-check proof (MM-UNI-002_AUTOFIX_SCALE) |
 | `MM-UNI-006_AUTOFIX_CONVEX` | Unity (Offline) | static | Live deterministic auto-fix & post-check proof (MM-UNI-006_AUTOFIX_CONVEX) |
 | `MM-UNI-005_AUTOFIX_MISSING_CAM` | Unity (Offline) | static | Live deterministic auto-fix & post-check proof (MM-UNI-005_AUTOFIX_MISSING_CAM) |

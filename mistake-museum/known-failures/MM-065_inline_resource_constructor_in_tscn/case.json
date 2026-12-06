@@ -3,7 +3,7 @@
   "title": "32B LLM-harvested bug: Python-style inline BoxMesh(size=Vector3(...)) constructor inside .tscn property (FC-PROJ-01)",
   "kind": "project",
   "expectedCode": "FC-PROJ-01",
-  "autoFixable": false,
+  "autoFixable": true,
   "requiresGodot": false,
   "discoveredBy": "Colab L4 WishBench-QA v2 live run (ollama/qwen2.5-coder:32b on CREATE-GD-02 Turn 1)"
 }

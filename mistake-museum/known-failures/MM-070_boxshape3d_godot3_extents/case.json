@@ -1,0 +1,9 @@
+{
+  "id": "MM-070_boxshape3d_godot3_extents",
+  "title": "Godot 3 BoxShape3D extents = Vector3(...) removed in Godot 4 (must use size = 2 * extents) (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Day 1 FIX-TSCN-02 Godot 3->4 scene hardening"
+}

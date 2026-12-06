@@ -13,7 +13,7 @@ function isGitLfsPointer(buf) {
 function walkAssets(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP_DIRS.has(e.name)) continue;
+    if (SKIP_DIRS.has(e.name) || (e.isDirectory() && e.name.endsWith('~'))) continue;
     const full = join(dir, e.name);
     if (e.isDirectory()) walkAssets(full, out);
     else out.push(full);
@@ -62,9 +62,10 @@ export function runAssetHygieneChecks(projectDir, opts = {}) {
       }
       const w = buf.readUInt32BE(16);
       const h = buf.readUInt32BE(20);
+      const isLowMpSpriteStrip = w * h <= maxTexPixels && (w / h >= 4 || h / w >= 4) && w <= 16384 && h <= 16384;
       if (w === 0 || h === 0) {
         findings.push({ severity: 'error', code: 'FC-TEX-01', file: rel, detail: `zero-dimension PNG (${w}x${h})`, autoFixable: false });
-      } else if (w > maxTexDim || h > maxTexDim || w * h > maxTexPixels) {
+      } else if (!isLowMpSpriteStrip && (w > maxTexDim || h > maxTexDim || w * h > maxTexPixels)) {
         findings.push({
           severity: 'error',
           code: 'FC-TEX-01',

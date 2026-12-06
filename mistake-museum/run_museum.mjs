@@ -384,6 +384,34 @@ export function runMuseumSuite(opts = {}) {
     }
   }
 
+  // Deep structural .tscn & project.godot auto-repair proofs (FIX-TSCN-02: inline constructors, sub_resource reorder, braces,
+  // [gd_scene_root]/header props, BoxShape3D.extents, unquoted SubResource(1), dangling mesh/shape refs, YAML project.godot)
+  for (const [caseName, testId] of [
+    ['MM-065_inline_resource_constructor_in_tscn', 'MM-065_AUTOFIX_INLINE_MESH_CTOR'],
+    ['MM-068_subresource_brace_and_after_node', 'MM-068_AUTOFIX_SUBRESOURCE_REORDER'],
+    ['MM-069_hallucinated_tscn_root_and_inline_header_props', 'MM-069_AUTOFIX_HEADER_PROPS'],
+    ['MM-070_boxshape3d_godot3_extents', 'MM-070_AUTOFIX_BOXSHAPE3D_EXTENTS'],
+    ['MM-071_tscn_unquoted_subresource_ref', 'MM-071_AUTOFIX_UNQUOTED_SUBRESOURCE_REF'],
+    ['MM-072_tscn_dangling_mesh_and_shape_refs', 'MM-072_AUTOFIX_DANGLING_MESH_SHAPE'],
+    ['MM-073_project_godot_yaml_syntax', 'MM-073_AUTOFIX_PROJECT_GODOT_YAML'],
+  ]) {
+    const fDir = join(KNOWN_DIR, caseName);
+    if (existsSync(fDir)) {
+      const tmpT2 = mkdtempSync(join(tmpdir(), 'wishsmith-tscn2-fix-'));
+      try {
+        cpSync(fDir, tmpT2, { recursive: true });
+        const fixRes = runFloatFix(tmpT2, { apply: true });
+        const postCheck = runFloatCheck(tmpT2, { tier: godotPath ? 'full' : 'fast', godotPath });
+        const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-TSCN-02');
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: testId, status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+      } finally {
+        rmSync(tmpT2, { recursive: true, force: true });
+      }
+    }
+  }
+
   // Unity static YAML auto-repair checks (FIX-UNI-SCALE-01, FIX-UNI-PHYS-01, FIX-UNI-CAM-01)
   for (const [caseName, testId, expectedFixCode] of [
     ['MM-UNI-002_zero_local_scale', 'MM-UNI-002_AUTOFIX_SCALE', 'FIX-UNI-SCALE-01'],

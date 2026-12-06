@@ -1,0 +1,9 @@
+{
+  "id": "MM-073_project_godot_yaml_syntax",
+  "title": "8B/16B LLM-harvested bug: YAML-style config_version: 5 and [config] header in project.godot (FC-PROJ-01)",
+  "kind": "project",
+  "expectedCode": "FC-PROJ-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (deepseek-coder-v2:16b & gemma2:9b on CREATE-GD-01)"
+}

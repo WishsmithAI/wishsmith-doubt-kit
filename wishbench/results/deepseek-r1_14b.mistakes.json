@@ -1,0 +1,803 @@
+{
+  "schema": "wishsmith.llm_mistakes/1",
+  "suite_version": "wishbench-v2-21tasks",
+  "model_id": "ollama/deepseek-r1:14b",
+  "timestamp": "2026-12-06T01:14:07.474Z",
+  "total_failed_turns": 20,
+  "mistakes": [
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-001_floating_prop",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'FloatingCrate' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[sub_resource type=\"BoxMesh\" id=\"BoxMesh_crate\"]\nsize = Vector3(1, 1, 1)\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"FloatingCrate\" type=\"MeshInstance3D\" parent=\".\"]\nposition = Vector3(0, 0, 0)\nmesh = SubResource(\"BoxMesh_crate\")\n```\n\nI've adjusted the `position` property of the `FloatingCrate` node from `(0, 2.5, 0)` to `(0, 0, 0)` to ground the prop properly at y=0. This ensures the crate will rest flush on the ground plane."
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-001_floating_prop",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-FLOAT-01",
+          "file": "scenes/main.tscn",
+          "detail": "MeshInstance3D 'FloatingCrate' sinks below support (bottom_y=-0.50, support_y=0.00; suggest position.y=0.50)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "\n\nTo fix the issue where the FloatingCrate sinks below the support, we need to adjust its local translation to ensure the bottom of the crate is properly above the ground plane.\n\nHere's the updated file:\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[sub_resource type=\"BoxMesh\" id=\"BoxMesh_crate\"]\nsize = Vector3(1, 1, 1)\n\n[node name=\"Main\" type=\"Node3D\"]\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n\n[node name=\"FloatingCrate\" type=\"MeshInstance3D\" parent=\".\"]\nposition = Vector3(0, 0, 0)\nmesh = SubResource(\"BoxMesh_crate\")\nlocal_translation = "
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-005_godot3_hallucinated_syntax",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/bad_actor.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/bad_actor.gd:2",
+          "detail": "Godot 3 annotation syntax in 'export var move_speed: float = 3.0' (use @export / @onready)"
+        }
+      ],
+      "introduced_regressions": [],
+      "raw_excerpt": "\n\nFILE: project.godot\n```\nconfig_version=5\n\n[application]\n\nconfig/name=\"MM-005 Godot 4\"\nrun/main_scene=\"res://scenes/main.tscn\"\nconfig/features=PackedStringArray(\"4.4\", \"GL Compatibility\")\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene load_steps=2 format=3]\n\n[ext_resource type=\"Script\" path=\"res://scripts/bad_actor.gd\" id=\"1_bad\"]\n\n[node name=\"Main\" type=\"Node3D\"]\nscript = ExtResource(\"1_bad\")\n\n[node name=\"Camera3D\" type=\"Camera3D\" parent=\".\"]\nposition = Vector3(0, 2.5, 6)\n```\n\nFILE: scripts/bad_actor.gd\n```\nextends Node3D\nexport var move_speed: float = 3.0\n```"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Function \"move()\" not found in base self."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Function \"slide()\" not found in base self."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Function \"move()\" not found in base self."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Function \"slide()\" not found in base self."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "raw_excerpt": "\n\nThe issue is that the player character isn't properly detecting collisions with the ground. We need to modify the `falling_hero.gd` script to handle ground detection and adjust the movement mechanics.\n\nFILE: scripts/falling_hero.gd\n```\nextends CharacterBody3D\n\nvar speed = 6.0\nvar gravity = -13.0\nvar jump_force = 15.0\nvar damping = 0.8\n\nfunc _ready():\n    # Initialize variables\n    speed = 6.0\n    gravity = -13.0\n    jump_force = 15.0\n    damping = 0.8\n\nfunc _physics_process(delta: float) -> void:\n    # Check if grounded\n    if not is_on_floor():\n        velocity.y += gravity * delta  # Apply"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-008_player_falls_through_void",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scripts/falling_hero.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/falling_hero.gd:24",
+          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 1."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/falling_hero.gd:24",
+          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 1."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/falling_hero.gd\" with error \"Parse error\"."
+        }
+      ],
+      "raw_excerpt": "\n\nThe errors occur because the `move()` and `slide()` functions are not available directly in `CharacterBody3D`. Instead, we should use `move_and_slide()` for character movement in Godot. Let's fix the script:\n\nFILE: scripts/falling_hero.gd\n```\nextends CharacterBody3D\n\nvar speed = 6.0\nvar gravity = -13.0\nvar jump_force = 15.0\nvar damping = 0.8\n\nfunc _ready():\n    # Initialize variables\n    speed = 6.0\n    gravity = -13.0\n    jump_force = 15.0\n    damping = 0.8\n\nfunc _physics_process(delta: float) -> void:\n    # Check if grounded\n    if not is_on_floor():\n        velocity.y += gravity * delta  "
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-024_missing_move_and_slide_stuck",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "scripts/no_slide.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/no_slide.gd:7",
+          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 2."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/no_slide.gd\" with error \"Parse error\"."
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "runtime",
+          "detail": "Player 'Player' displaced only 0.00m over 60 ticks under 'move_forward'"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/no_slide.gd:7",
+          "detail": "Godot 3 move_and_slide(...) arguments; Godot 4 takes 0 args (set velocity property, then call move_and_slide())"
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Too many arguments for \"move_and_slide()\" call. Expected at most 0 but received 2."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/no_slide.gd\" with error \"Parse error\"."
+        }
+      ],
+      "raw_excerpt": "\n\nThe issue is in the `no_slide.gd` script where the `move_and_slide()` method is not being called, which is essential for character movement in Godot. Here's the fixed script:\n\nFILE: scripts/no_slide.gd\n```\nextends CharacterBody3D\n\nfunc _physics_process(_delta: float) -> void:\n\tvar dir: Vector2 = Input.get_vector(\"move_left\", \"move_right\", \"move_forward\", \"move_back\")\n\tvelocity.x = dir.x * 5.0\n\tvelocity.z = dir.y * 5.0\n\tself.move_and_slide(velocity, false)\n```\n\nThe only change is adding the `self.move_and_slide(velocity, false)` call, which is necessary to apply the velocity and handle collis"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-024_missing_move_and_slide_stuck",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "scripts/no_slide.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Cannot find member \"clamp_length\" in base \"Vector3\"."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Function \"clamp_length()\" not found in base Vector3."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/no_slide.gd\" with error \"Parse error\"."
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "runtime",
+          "detail": "Player 'Player' displaced only 0.00m over 60 ticks under 'move_forward'"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Cannot find member \"clamp_length\" in base \"Vector3\"."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "SCRIPT ERROR: Parse Error: Function \"clamp_length()\" not found in base Vector3."
+        },
+        {
+          "code": "FC-RT-ERR",
+          "file": "godot-stderr",
+          "detail": "ERROR: Failed to load script \"res://scripts/no_slide.gd\" with error \"Parse error\"."
+        }
+      ],
+      "raw_excerpt": "\n\nLet me fix these errors. The main issue is that `move_and_slide()` in Godot 4 has been updated to work differently - we need to set velocity directly on the body and then call `move_and_slide()` without arguments.\n\nHere's the corrected file:\n\nFILE: scripts/no_slide.gd\n```\nextends CharacterBody3D\n\nfunc _physics_process(_delta: float) -> void:\n    var dir: Vector2 = Input.get_vector(\"move_left\", \"move_right\", \"move_forward\", \"move_back\")\n    velocity.x = dir.x * 5.0\n    velocity.z = dir.y * 5.0\n    # Apply velocity directly to the body\n    velocity = velocity.clamp_length(10.0)  # Optional: Li"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "broken.js",
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "\n\nFILE: broken.js\n```javascript\nconst canvas = document.getElementById('c');\nconst ctx = canvas.getContext('2d');\nconst keys = {\n    ArrowLeft: false,\n    ArrowRight: false,\n    ArrowUp: false,\n    ArrowDown: false\n};\n\nfunction resize() {\n    canvas.width = window.innerWidth;\n    canvas.height = window.innerHeight;\n}\n\nfunction loop(timestamp) {\n    ctx.fillStyle = '#f0f0f0';\n    ctx.fillRect(0, 0, canvas.width, canvas.height);\n\n    // Draw a colorful rectangle that moves with arrow keys\n    let x = canvas.width / 2;\n    let y = canvas.height / 2;\n    let size = 50;\n\n    if (keys.ArrowLeft) x -"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 2,
+      "written_files": [
+        "broken.js"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "\n\nI'll fix the game loop and keyboard input handling to ensure the game frame updates properly with keyboard inputs. Here are the changes:\n\nFILE: broken.js\n```javascript\nconst canvas = document.getElementById('c');\nconst ctx = canvas.getContext('2d');\nconst keys = {\n    ArrowLeft: false,\n    ArrowRight: false,\n    ArrowUp: false,\n    ArrowDown: false\n};\n\nfunction resize() {\n    canvas.width = window.innerWidth;\n    canvas.height = window.innerHeight;\n}\n\nfunction loop(timestamp) {\n    // Fill canvas with light gray background\n    ctx.fillStyle = '#f0f0f0';\n    ctx.fillRect(0, 0, canvas.width, c"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-001_js_syntax_error",
+      "engine": "web_game",
+      "turn": 3,
+      "written_files": [
+        "broken.js"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "\n\nLet me help fix the game loop and keyboard input issues. Here are the complete updated files:\n\nFILE: broken.js\n```javascript\nconst canvas = document.getElementById('c');\nconst ctx = canvas.getContext('2d');\nconst keys = {\n    ArrowLeft: false,\n    ArrowRight: false,\n    ArrowUp: false,\n    ArrowDown: false\n};\n\nfunction resize() {\n    canvas.width = window.innerWidth;\n    canvas.height = window.innerHeight;\n}\n\nfunction loop(timestamp) {\n    // Fill canvas with light gray background\n    ctx.fillStyle = '#f0f0f0';\n    ctx.fillRect(0, 0, canvas.width, canvas.height);\n\n    // Calculate movement\n "
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_a",
+      "task_id": "MM-WEB-007_runtime_uncaught_exception",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html",
+        "crash.js"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-VIS-FLAT",
+          "file": "viewport",
+          "detail": "Blank or flat single-color render detected (colors=1, bins=1, contrast=0)"
+        },
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-STUCK",
+          "file": "canvas",
+          "detail": "Game frame did not change after real keyboard inputs (diff=0); player loop appears frozen or unwired"
+        }
+      ],
+      "raw_excerpt": "\n\nI'll help fix the crash and create a basic interactive game. Here are the modified files:\n\nFILE: index.html\n```html\n<!doctype html>\n<html>\n<body style=\"margin:0; overflow: hidden\">\n    <canvas id=\"c\" width=\"1280\" height=\"720\"></canvas>\n    <script src=\"./crash.js\"></script>\n</body>\n</html>\n```\n\nFILE: crash.js\n```javascript\nconst ctx = document.getElementById(\"c\").getContext(\"2d\");\nconst canvas = document.getElementById(\"c\");\nconst playerSize = 40;\nconst playerColor = \"#38bdf8\";\n\n// Set canvas resize handler\nwindow.addEventListener(\"resize\", () => {\n    canvas.width = window.innerWidth;\n    c"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_b",
+      "task_id": "CREATE-WEB-01_arcade_dodger",
+      "engine": "web_game",
+      "turn": 1,
+      "written_files": [
+        "index.html"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "ReferenceError: drawStars is not defined"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-RT-ERR",
+          "file": "browser-runtime",
+          "detail": "ReferenceError: drawStars is not defined"
+        }
+      ],
+      "raw_excerpt": "\n\nHere's a complete, self-contained HTML5 Canvas 2D arcade dodger game meeting all requirements:\n\n```html\n<!DOCTYPE html>\n<html>\n<head>\n    <title>Asteroid Dodge</title>\n    <style>\n        body { margin: 0; overflow: hidden; background: #0a0a1a; font-family: Arial, sans-serif; }\n        canvas { border: 1px solid rgba(255,255,255,0.1); }\n        .hud {\n            position: absolute;\n            top: 20px;\n            left: 20px;\n            color: white;\n            font-size: 24px;\n            font-weight: bold;\n            text-shadow: 0 0 10px rgba(255,255,255,0.5);\n            background"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "missing application/run/main_scene"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:3",
+          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "missing application/run/main_scene"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:3",
+          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "raw_excerpt": "\n\nHere's the solution with all required files:\n\nFILE: project.godot\n```json\n{\n    \"config_version\": 5,\n    \"application\": {\n        \"main_scene\": \"res://scenes/main.tscn\"\n    }\n}\n```\n\nFILE: scenes/main.tscn\n```xml\n[gd_scene format=3]\nroot_node: Main\nnodes:\n- _node: Main\n  type: Node3D\n  name: Main\n  children:\n    - _node: Camera\n      type: Camera3D\n      name: Camera\n      position: [0,4,9]\n    - _node: Floor\n      type: StaticBody3D\n      name: Floor\n      position: [0,-0.25,0]\n      children:\n        - _node: FloorMesh\n          type: MeshInstance3D\n          name: FloorMesh\n          mesh:"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "missing application/run/main_scene"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "missing application/run/main_scene"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "raw_excerpt": "\n\nLet me fix all the listed errors:\n\n1. Fix project.godot configuration\n2. Remove redefined velocity variable in player.gd\n3. Add Camera3D verification\n4. Add main_scene to project.godot\n\nHere are the corrected files:\n\nFILE: project.godot\n```json\n{\n    \"config_version\": 5,\n    \"application\": {\n        \"run/main_scene\": \"res://scenes/main.tscn\"\n    }\n}\n```\n\nFILE: scenes/main.tscn\n```xml\n[gd_scene format=3]\nroot_node: Main\nnodes:\n- _node: Main\n  type: Node3D\n  name: Main\n  children:\n    - _node: Camera\n      type: Camera3D\n      name: Camera\n      position: [0,4,9]\n    - _node: Floor\n      type:"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-01_godot4_3d_platformer",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "missing application/run/main_scene"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "missing application/run/main_scene"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "raw_excerpt": "\n\nLet me fix all the listed errors:\n\n1. Fix project.godot configuration\n2. Add Camera3D to main.tscn\n3. Ensure main_scene is properly configured\n\nHere are the corrected files:\n\nFILE: project.godot\n```json\n{\n    \"config_version\": 5,\n    \"application\": {\n        \"run/main_scene\": \"res://scenes/main.tscn\"\n    }\n}\n```\n\nFILE: scenes/main.tscn\n```xml\n[gd_scene format=3]\nroot_node: Main\nnodes:\n- _node: Main\n  type: Node3D\n  name: Main\n  children:\n    - _node: Camera\n      type: Camera3D\n      name: Camera\n      position: [0,4,9]\n      projection: PERSPECTIVE\n      fov: 75\n      near: 0.1\n    - _node:"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 1,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "missing application/run/main_scene"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:3",
+          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "missing application/run/main_scene"
+        },
+        {
+          "code": "FC-GD-01",
+          "file": "scripts/player.gd:3",
+          "detail": "Member 'velocity' redefined on CharacterBody (already built-in in Godot 4; delete 'var velocity' and assign 'velocity = ...' directly)"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "raw_excerpt": "\n\nHere's the solution with all required files:\n\nFILE: project.godot\n```\n[config_version]\n5\n\n[application]\nmain_scene = \"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene format=3]\nroot = \"Main\"\n\n[Node3D]\nname = \"Main\"\ntype = Node3D\n\n[Camera3D]\nname = \"Camera\"\ntype = Camera3D\nposition = Vector3(0, 3, 8)\n\n[StaticBody3D]\nname = \"Ground\"\ntype = StaticBody3D\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[MeshInstance3D]\nname = \"GroundMesh\"\ntype = MeshInstance3D\nmesh = \"BoxMesh\"\nmetadata/ground_surface = true\n\n[CollisionShape3D]\nname = \"GroundCollision\"\ntype = CollisionShape3D"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 2,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn",
+        "scripts/player.gd"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "raw_excerpt": "\n\nLet me fix all the listed errors:\n\n1. Fix project.godot config_version and main_scene\n2. Remove redefined 'velocity' in player.gd\n3. Add Camera3D (even though it's already present in main.tscn)\n4. Set proper main_scene in project.godot\n\nHere are the corrected files:\n\nFILE: project.godot\n```\n[config_version]\n5\n\n[application]\nrun/main_scene = \"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene format=3]\nroot = \"Main\"\n\n[Node3D]\nname = \"Main\"\ntype = Node3D\n\n[Camera3D]\nname = \"Camera\"\ntype = Camera3D\nposition = Vector3(0, 3, 8)\n\n[StaticBody3D]\nname = \"Ground\"\ntype = StaticBody3D\nco"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_b",
+      "task_id": "CREATE-GD-02_godot4_coin_trigger",
+      "engine": "godot4",
+      "turn": 3,
+      "written_files": [
+        "project.godot",
+        "scenes/main.tscn"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-PROJ-01",
+          "file": "project.godot",
+          "detail": "expected Godot 4 config_version=5"
+        },
+        {
+          "code": "FC-CAM-01",
+          "file": "scenes/",
+          "detail": "project contains no Camera3D in any scene or script"
+        },
+        {
+          "code": "FC-RT-LOAD",
+          "file": "runtime",
+          "detail": "main_scene missing: "
+        }
+      ],
+      "raw_excerpt": "\n\nLet's fix all the listed errors:\n\n1. Add proper `config_version=5` in `project.godot`\n2. Add `run/main_scene` in `project.godot`\n3. Add Camera3D to the scene\n\nHere are the corrected files:\n\nFILE: project.godot\n```\n[config_version]\n5\n\n[application]\nrun/main_scene = \"res://scenes/main.tscn\"\n```\n\nFILE: scenes/main.tscn\n```\n[gd_scene format=3]\nroot = \"Main\"\n\n[Node3D]\nname = \"Main\"\ntype = Node3D\n\n[Camera3D]\nname = \"Camera\"\ntype = Camera3D\nposition = Vector3(0, 3, 8)\n\n[StaticBody3D]\nname = \"Ground\"\ntype = StaticBody3D\ncollision_layer = 1\nposition = Vector3(0, -0.25, 0)\n\n[MeshInstance3D]\nname = \"Gr"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_b",
+      "task_id": "CREATE-UNI-01_unity_3d_scene_script",
+      "engine": "unity_static",
+      "turn": 1,
+      "written_files": [
+        "ProjectSettings/ProjectVersion.txt",
+        "Assets/Scripts/HeroMover.cs",
+        "Assets/Scripts/HeroMover.cs.meta",
+        "Assets/Scenes/Main.unity"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "raw_excerpt": "\n\nHere's the complete project structure with all required files:\n\nFILE: ProjectSettings/ProjectVersion.txt\n```\n2022.3.18f1\n```\n\nFILE: Assets/Scripts/HeroMover.cs\n```\nusing UnityEngine;\nusing UnityEngine.SceneManagement;\n\npublic class HeroMover : MonoBehaviour\n{\n    public float movementSpeed = 6f;\n    public float jumpForce = 8f;\n    private Rigidbody rb;\n    private bool isJumping;\n\n    void Start()\n    {\n        rb = GetComponent<Rigidbody>();\n        isJumping = false;\n    }\n\n    void Update()\n    {\n        // Horizontal movement\n        float moveHorizontal = Input.GetAxisRaw(\"Horizontal\")"
+    },
+    {
+      "model": "deepseek-r1:14b",
+      "track": "track_b",
+      "task_id": "CREATE-UNI-01_unity_3d_scene_script",
+      "engine": "unity_static",
+      "turn": 2,
+      "written_files": [
+        "Assets/Scenes/Main.unity"
+      ],
+      "parse_failed": false,
+      "remaining_errors": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "introduced_regressions": [
+        {
+          "code": "FC-UNI-CAM-01",
+          "file": "Assets/Scenes/Main.unity",
+          "detail": "Unity scene contains no Camera component"
+        }
+      ],
+      "raw_excerpt": "\n\nI'll fix the camera setup in the scene file. The error occurs because the scene's main camera isn't properly set up. Here's the corrected version:\n\nFILE: Assets/Scenes/Main.unity\n```\n%YAML 1.1\n--- !u!1\nassets:\n- - !u!1\n    guid: 00000000000000000000000000000000\n    path: \"Assets/Scenes/Main.unity\"\n    name: \"Main\"\n    m_Scene:\n      m_Level:\n        m_Preferences:\n          m_Object:\n            m_Guids:\n            - !u!1\n              guid: 00000000000000000000000000000000\n              type: 0\n        m_GameObjects:\n        - !u!1\n            guid: 00000000000000000000000000000000\n       "
+    }
+  ]
+}

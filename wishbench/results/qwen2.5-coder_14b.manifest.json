@@ -6,33 +6,33 @@
   "hardware": "Colab NVIDIA L4, 23034 MiB",
   "godot_version": "4.4.1-stable",
   "tier": "full",
-  "repo_commit_sha": "be14cc0",
-  "timestamp": "2026-12-05T19:33:27.058Z",
-  "avg_wall_clock_s": 42.28,
-  "total_wall_clock_s": 887.87,
-  "avg_tokens_per_sec": 25.54,
+  "repo_commit_sha": "v0.7-day1",
+  "timestamp": "2026-12-05T22:30:26.203Z",
+  "avg_wall_clock_s": 48.54,
+  "total_wall_clock_s": 1019.32,
+  "avg_tokens_per_sec": 24.82,
   "ab_doubt_kit_lift": {
     "tasks_total": 21,
-    "without_wishsmith_pass_at_1": 0.7143,
-    "with_diagnostics_pass_at_2": 0.7619,
+    "without_wishsmith_pass_at_1": 0.6667,
+    "with_diagnostics_pass_at_2": 0.7143,
     "with_wishsmith_pass_at_3": 0.9048,
     "diagnostics_lift": 0.0476,
-    "heal_additional_lift": 0.1429,
-    "absolute_lift": 0.1905,
-    "recovered_by_doubt_kit": 4,
+    "heal_additional_lift": 0.1905,
+    "absolute_lift": 0.2381,
+    "recovered_by_doubt_kit": 5,
     "recovered_by_deterministic_heal": 2,
     "by_engine": {
       "godot4": {
         "tasks": 8,
         "pass_at_1": 0.5,
         "pass_at_2_diag": 0.625,
-        "pass_at_3": 0.75
+        "pass_at_3": 0.875
       },
       "web_game": {
         "tasks": 8,
-        "pass_at_1": 0.875,
-        "pass_at_2_diag": 0.875,
-        "pass_at_3": 1
+        "pass_at_1": 0.75,
+        "pass_at_2_diag": 0.75,
+        "pass_at_3": 0.875
       },
       "unity_static": {
         "tasks": 5,
@@ -61,7 +61,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 10.86,
+        "elapsed_s": 10.57,
         "turns": [
           {
             "turn": 1,
@@ -71,8 +71,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 10.85,
-            "tok_per_sec": 27.07
+            "llm_sec": 10.57,
+            "tok_per_sec": 26.57
           }
         ]
       },
@@ -86,7 +86,7 @@
         "recovered_by_heal": false,
         "passed_turn": 2,
         "final_error_codes": [],
-        "elapsed_s": 11.94,
+        "elapsed_s": 12.22,
         "turns": [
           {
             "turn": 1,
@@ -101,8 +101,8 @@
               "FC-GD-01"
             ],
             "newly_introduced_count": 1,
-            "llm_sec": 7.08,
-            "tok_per_sec": 27.07
+            "llm_sec": 7.23,
+            "tok_per_sec": 26.45
           },
           {
             "turn": 2,
@@ -113,8 +113,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 4.85,
-            "tok_per_sec": 26.88
+            "llm_sec": 4.98,
+            "tok_per_sec": 26.21
           }
         ]
       },
@@ -128,7 +128,7 @@
         "recovered_by_heal": true,
         "passed_turn": "heal",
         "final_error_codes": [],
-        "elapsed_s": 31.62,
+        "elapsed_s": 35.01,
         "turns": [
           {
             "turn": 1,
@@ -143,8 +143,8 @@
               "FC-RT-COLLIDER"
             ],
             "newly_introduced_count": 2,
-            "llm_sec": 12.92,
-            "tok_per_sec": 26.81
+            "llm_sec": 14.55,
+            "tok_per_sec": 26.08
           },
           {
             "turn": 2,
@@ -159,8 +159,8 @@
               "FC-RT-COLLIDER"
             ],
             "newly_introduced_count": 2,
-            "llm_sec": 12.79,
-            "tok_per_sec": 26.49
+            "llm_sec": 14.55,
+            "tok_per_sec": 25.62
           },
           {
             "turn": "heal",
@@ -183,7 +183,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 13,
+        "elapsed_s": 13.47,
         "turns": [
           {
             "turn": 1,
@@ -193,8 +193,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 13,
-            "tok_per_sec": 26.79
+            "llm_sec": 13.47,
+            "tok_per_sec": 26.06
           }
         ]
       },
@@ -208,7 +208,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 3.22,
+        "elapsed_s": 3.24,
         "turns": [
           {
             "turn": 1,
@@ -218,8 +218,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 2.04,
-            "tok_per_sec": 27.33
+            "llm_sec": 2.06,
+            "tok_per_sec": 26.65
           }
         ]
       },
@@ -233,7 +233,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 4.78,
+        "elapsed_s": 5.31,
         "turns": [
           {
             "turn": 1,
@@ -243,8 +243,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 3.6,
-            "tok_per_sec": 26.97
+            "llm_sec": 4.13,
+            "tok_per_sec": 26.26
           }
         ]
       },
@@ -258,7 +258,7 @@
         "recovered_by_heal": false,
         "passed_turn": 3,
         "final_error_codes": [],
-        "elapsed_s": 65.36,
+        "elapsed_s": 56.46,
         "turns": [
           {
             "turn": 1,
@@ -273,8 +273,8 @@
               "FC-RT-STUCK"
             ],
             "newly_introduced_count": 1,
-            "llm_sec": 6.82,
-            "tok_per_sec": 27.02
+            "llm_sec": 4.08,
+            "tok_per_sec": 26.59
           },
           {
             "turn": 2,
@@ -287,8 +287,8 @@
               "FC-VIS-FLAT"
             ],
             "newly_introduced_count": 0,
-            "llm_sec": 21.02,
-            "tok_per_sec": 26.63
+            "llm_sec": 16.36,
+            "tok_per_sec": 26.03
           },
           {
             "turn": 3,
@@ -299,8 +299,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 25.17,
-            "tok_per_sec": 26.09
+            "llm_sec": 23.79,
+            "tok_per_sec": 25.51
           }
         ]
       },
@@ -314,7 +314,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 25.1,
+        "elapsed_s": 20.7,
         "turns": [
           {
             "turn": 1,
@@ -325,8 +325,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 22.57,
-            "tok_per_sec": 26.77
+            "llm_sec": 18.16,
+            "tok_per_sec": 26.25
           }
         ]
       },
@@ -340,7 +340,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 16.44,
+        "elapsed_s": 19.56,
         "turns": [
           {
             "turn": 1,
@@ -350,8 +350,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 13.88,
-            "tok_per_sec": 26.84
+            "llm_sec": 17,
+            "tok_per_sec": 26.28
           }
         ]
       },
@@ -365,7 +365,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 19.35,
+        "elapsed_s": 18.64,
         "turns": [
           {
             "turn": 1,
@@ -376,8 +376,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 16.72,
-            "tok_per_sec": 26.74
+            "llm_sec": 16.1,
+            "tok_per_sec": 26.18
           }
         ]
       },
@@ -391,7 +391,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 8.18,
+        "elapsed_s": 8.26,
         "turns": [
           {
             "turn": 1,
@@ -401,8 +401,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 5.63,
-            "tok_per_sec": 26.82
+            "llm_sec": 5.74,
+            "tok_per_sec": 26.19
           }
         ]
       },
@@ -416,7 +416,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 16.25,
+        "elapsed_s": 17,
         "turns": [
           {
             "turn": 1,
@@ -426,8 +426,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 16.25,
-            "tok_per_sec": 26.63
+            "llm_sec": 17,
+            "tok_per_sec": 25.95
           }
         ]
       },
@@ -441,7 +441,7 @@
         "recovered_by_heal": true,
         "passed_turn": "heal",
         "final_error_codes": [],
-        "elapsed_s": 160.98,
+        "elapsed_s": 208.12,
         "turns": [
           {
             "turn": 1,
@@ -451,8 +451,8 @@
               "FC-UNI-CAM-01"
             ],
             "newly_introduced_count": 0,
-            "llm_sec": 78.62,
-            "tok_per_sec": 26.14
+            "llm_sec": 101.05,
+            "tok_per_sec": 25.4
           },
           {
             "turn": 2,
@@ -462,8 +462,8 @@
               "FC-UNI-CAM-01"
             ],
             "newly_introduced_count": 0,
-            "llm_sec": 82.36,
-            "tok_per_sec": 24.9
+            "llm_sec": 107.06,
+            "tok_per_sec": 23.94
           },
           {
             "turn": "heal",
@@ -486,7 +486,7 @@
         "recovered_by_heal": false,
         "passed_turn": 1,
         "final_error_codes": [],
-        "elapsed_s": 19.48,
+        "elapsed_s": 19.8,
         "turns": [
           {
             "turn": 1,
@@ -496,8 +496,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 19.48,
-            "tok_per_sec": 26.52
+            "llm_sec": 19.8,
+            "tok_per_sec": 25.91
           }
         ]
       },
@@ -522,7 +522,7 @@
             "error_codes": [],
             "newly_introduced_count": 0,
             "llm_sec": 1.84,
-            "tok_per_sec": 27.25
+            "tok_per_sec": 26.71
           }
         ]
       }
@@ -544,28 +544,62 @@
       {
         "id": "CREATE-WEB-01_arcade_dodger",
         "engine": "web_game",
-        "verdict": "PASS",
-        "pass_at_1": true,
-        "pass_at_2_diag": true,
-        "pass_at_3": true,
+        "verdict": "BLOCK",
+        "pass_at_1": false,
+        "pass_at_2_diag": false,
+        "pass_at_3": false,
         "recovered_by_heal": false,
-        "passed_turn": 1,
+        "passed_turn": null,
         "bot_rate": 1,
-        "visual_ok": true,
-        "web_bundle_ok": true,
-        "final_error_codes": [],
-        "elapsed_s": 44.56,
+        "visual_ok": false,
+        "web_bundle_ok": false,
+        "final_error_codes": [
+          "FC-VIS-BLOWOUT",
+          "FC-VIS-FLAT"
+        ],
+        "elapsed_s": 140.59,
         "turns": [
           {
             "turn": 1,
-            "ok": true,
+            "ok": false,
             "written_files": [
               "index.html"
             ],
-            "error_codes": [],
-            "newly_introduced_count": 0,
-            "llm_sec": 42.02,
-            "tok_per_sec": 26.56
+            "error_codes": [
+              "FC-VIS-BLOWOUT",
+              "FC-VIS-FLAT"
+            ],
+            "newly_introduced_count": 2,
+            "llm_sec": 39.69,
+            "tok_per_sec": 25.99
+          },
+          {
+            "turn": 2,
+            "ok": false,
+            "written_files": [
+              "index.html"
+            ],
+            "error_codes": [
+              "FC-VIS-BLOWOUT",
+              "FC-VIS-FLAT"
+            ],
+            "newly_introduced_count": 2,
+            "llm_sec": 41.03,
+            "tok_per_sec": 25.12
+          },
+          {
+            "turn": 3,
+            "ok": false,
+            "written_files": [
+              "index.html"
+            ],
+            "error_codes": [
+              "FC-VIS-BLOWOUT",
+              "FC-VIS-FLAT"
+            ],
+            "newly_introduced_count": 2,
+            "llm_sec": 42.2,
+            "tok_per_sec": 24.43
           }
         ]
       },
@@ -582,7 +616,7 @@
         "visual_ok": true,
         "web_bundle_ok": true,
         "final_error_codes": [],
-        "elapsed_s": 50.61,
+        "elapsed_s": 47.8,
         "turns": [
           {
             "turn": 1,
@@ -592,8 +626,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 47.8,
-            "tok_per_sec": 26.51
+            "llm_sec": 45.17,
+            "tok_per_sec": 25.94
           }
         ]
       },
@@ -610,7 +644,7 @@
         "visual_ok": true,
         "web_bundle_ok": true,
         "final_error_codes": [],
-        "elapsed_s": 44.1,
+        "elapsed_s": 43.28,
         "turns": [
           {
             "turn": 1,
@@ -620,8 +654,8 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 41.46,
-            "tok_per_sec": 26.56
+            "llm_sec": 40.7,
+            "tok_per_sec": 25.98
           }
         ]
       },
@@ -640,15 +674,22 @@
         "final_error_codes": [
           "FC-RES-01",
           "FC-RES-01",
+          "FC-PROJ-01",
+          "FC-PROJ-01",
+          "FC-PROJ-01",
+          "FC-PROJ-01",
           "FC-PHYS-01",
           "FC-PHYS-01",
+          "FC-PHYS-01",
+          "FC-PHYS-01",
+          "FC-RT-ERR",
           "FC-RT-ERR",
           "FC-RT-ERR",
           "FC-RT-ERR",
           "FC-RT-ERR",
           "FC-RT-LOAD"
         ],
-        "elapsed_s": 89.27,
+        "elapsed_s": 79.36,
         "turns": [
           {
             "turn": 1,
@@ -659,44 +700,53 @@
               "scripts/player.gd"
             ],
             "error_codes": [
+              "FC-PROJ-01",
               "FC-RES-01",
               "FC-PHYS-01",
               "FC-GD-01",
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ],
-            "newly_introduced_count": 12,
-            "llm_sec": 22.91,
-            "tok_per_sec": 26.57
+            "newly_introduced_count": 24,
+            "llm_sec": 24,
+            "tok_per_sec": 25.97
           },
           {
             "turn": 2,
             "ok": false,
             "written_files": [
-              "scenes/main.tscn",
-              "scripts/player.gd"
+              "scenes/main.tscn"
             ],
             "error_codes": [
               "FC-RES-01",
+              "FC-PROJ-01",
               "FC-PHYS-01",
+              "FC-GD-01",
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ],
-            "newly_introduced_count": 11,
-            "llm_sec": 22.14,
-            "tok_per_sec": 25.87
+            "newly_introduced_count": 17,
+            "llm_sec": 16.36,
+            "tok_per_sec": 25.29
           },
           {
             "turn": "heal",
             "ok": false,
-            "fixes_applied": 2,
+            "fixes_applied": 11,
             "fix_codes": [
-              "FIX-PHYS-01",
-              "FIX-PHYS-01"
+              "FIX-TSCN-01",
+              "FIX-TSCN-01",
+              "FIX-TSCN-01",
+              "FIX-TSCN-01",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-GD-01"
             ],
             "error_codes": [
-              "FC-RES-01",
-              "FC-PHYS-01",
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ]
@@ -709,39 +759,31 @@
             ],
             "error_codes": [
               "FC-RES-01",
+              "FC-PROJ-01",
               "FC-PHYS-01",
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ],
-            "newly_introduced_count": 9,
-            "llm_sec": 28.55,
-            "tok_per_sec": 24.48
+            "newly_introduced_count": 16,
+            "llm_sec": 22.17,
+            "tok_per_sec": 23.72
           }
         ]
       },
       {
         "id": "CREATE-GD-02_godot4_coin_trigger",
         "engine": "godot4",
-        "verdict": "BLOCK",
+        "verdict": "PASS",
         "pass_at_1": false,
         "pass_at_2_diag": false,
-        "pass_at_3": false,
+        "pass_at_3": true,
         "recovered_by_heal": false,
-        "passed_turn": null,
-        "bot_rate": 0,
-        "visual_ok": false,
-        "web_bundle_ok": false,
-        "final_error_codes": [
-          "FC-PHYS-01",
-          "FC-PHYS-01",
-          "FC-PHYS-01",
-          "FC-RT-ERR",
-          "FC-RT-ERR",
-          "FC-RT-ERR",
-          "FC-RT-ERR",
-          "FC-RT-LOAD"
-        ],
-        "elapsed_s": 75.12,
+        "passed_turn": 3,
+        "bot_rate": 1,
+        "visual_ok": true,
+        "web_bundle_ok": true,
+        "final_error_codes": [],
+        "elapsed_s": 79.19,
         "turns": [
           {
             "turn": 1,
@@ -752,14 +794,15 @@
               "scripts/player.gd"
             ],
             "error_codes": [
+              "FC-PROJ-01",
               "FC-PHYS-01",
               "FC-GD-01",
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ],
-            "newly_introduced_count": 10,
-            "llm_sec": 20.91,
-            "tok_per_sec": 26.59
+            "newly_introduced_count": 16,
+            "llm_sec": 21.18,
+            "tok_per_sec": 26.01
           },
           {
             "turn": 2,
@@ -770,28 +813,40 @@
             ],
             "error_codes": [
               "FC-PHYS-01",
+              "FC-GD-01",
               "FC-RT-ERR",
               "FC-RT-LOAD"
             ],
-            "newly_introduced_count": 8,
-            "llm_sec": 19.72,
-            "tok_per_sec": 25.94
+            "newly_introduced_count": 10,
+            "llm_sec": 20.29,
+            "tok_per_sec": 25.31
+          },
+          {
+            "turn": "heal",
+            "ok": false,
+            "fixes_applied": 5,
+            "fix_codes": [
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-TSCN-02",
+              "FIX-GD-01"
+            ],
+            "error_codes": [
+              "FC-RT-ERR",
+              "FC-RT-LOAD"
+            ]
           },
           {
             "turn": 3,
-            "ok": false,
+            "ok": true,
             "written_files": [
-              "scenes/main.tscn",
-              "scripts/player.gd"
+              "scenes/main.tscn"
             ],
-            "error_codes": [
-              "FC-PHYS-01",
-              "FC-RT-ERR",
-              "FC-RT-LOAD"
-            ],
-            "newly_introduced_count": 8,
-            "llm_sec": 20.02,
-            "tok_per_sec": 25.48
+            "error_codes": [],
+            "newly_introduced_count": 0,
+            "llm_sec": 24.43,
+            "tok_per_sec": 23.85
           }
         ]
       },
@@ -808,7 +863,7 @@
         "visual_ok": true,
         "web_bundle_ok": true,
         "final_error_codes": [],
-        "elapsed_s": 140.53,
+        "elapsed_s": 143.8,
         "turns": [
           {
             "turn": 1,
@@ -820,20 +875,20 @@
             ],
             "error_codes": [],
             "newly_introduced_count": 0,
-            "llm_sec": 140.53,
-            "tok_per_sec": 25.6
+            "llm_sec": 143.8,
+            "tok_per_sec": 25.01
           }
         ]
       }
     ],
     "metrics": {
-      "pass_at_1": 0.6667,
-      "pass_at_2_diag": 0.6667,
+      "pass_at_1": 0.5,
+      "pass_at_2_diag": 0.5,
       "pass_at_3": 0.6667,
-      "bot_completion_rate": 0.6667,
+      "bot_completion_rate": 0.8333,
       "visual_sanity_rate": 0.6667,
       "web_bundle_rate": 0.6667,
-      "composite": 66.67
+      "composite": 70.84
     }
   },
   "evidence_links": {

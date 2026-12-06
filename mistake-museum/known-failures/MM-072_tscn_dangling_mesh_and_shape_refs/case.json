@@ -1,0 +1,9 @@
+{
+  "id": "MM-072_tscn_dangling_mesh_and_shape_refs",
+  "title": "14B/22B/32B LLM-harvested bug: mesh references missing ext_resource box.tres / Script and shape references dangling SubResource (FC-PHYS-01)",
+  "kind": "project",
+  "expectedCode": "FC-PHYS-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Colab L4 WishBench-QA v2 live run (qwen2.5-coder:14b/32b & codestral:22b on CREATE-GD-01)"
+}

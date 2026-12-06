@@ -280,9 +280,21 @@ function formatFilesForPrompt(entries) {
     .join('\n\n');
 }
 
+export function stripThinkingBlocks(rawText) {
+  let s = String(rawText || '');
+  // Strip closed <think>...</think> and <thought>...</thought> reasoning blocks (Qwen3, DeepSeek-R1, Phi-4-Reasoning)
+  s = s.replace(/<(?:think|thought)>[\s\S]*?<\/(?:think|thought)>/gi, '');
+  // If an unclosed <think> tag remains and a FILE: or code fence appears later, keep from the first FILE: or ``` onward
+  if (/<(?:think|thought)>/i.test(s)) {
+    const fileIdx = s.search(/(?:^|\n)[ \t]*(?:#{1,4}\s*)?(?:FILE\s*:|```)/i);
+    if (fileIdx >= 0) s = s.slice(fileIdx);
+  }
+  return s.trim();
+}
+
 export function parseModelFileEdits(responseText, allowedDefaultFile = null) {
   const edits = new Map();
-  const text = String(responseText || '');
+  const text = stripThinkingBlocks(responseText);
 
   const fileBlockRx = /(?:^|\n)[ \t]*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?:?[ \t]*\r?\n[ \t]*```[^\n]*\r?\n([\s\S]*?)\r?\n[ \t]*```/gi;
   let m;
@@ -344,24 +356,26 @@ function formatDoubtKitFeedback(checkRes, healSummary = null) {
   return lines.join('\n');
 }
 
-async function callLlmChat({ provider, baseUrl, apiKey, model, messages, temperature = 0.1, maxTokens = 2048 }) {
+async function callLlmChat({ provider, baseUrl, apiKey, model, messages, temperature = 0.1, maxTokens = 2048, noThink = false }) {
   const t0 = Date.now();
   if (provider === 'ollama') {
     const url = `${baseUrl.replace(/\/+$/, '')}/api/chat`;
+    const bodyObj = {
+      model,
+      messages,
+      stream: true,
+      options: {
+        temperature,
+        seed: 42,
+        num_predict: maxTokens,
+        num_ctx: 8192,
+      },
+    };
+    if (noThink) bodyObj.think = false;
     const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        messages,
-        stream: true,
-        options: {
-          temperature,
-          seed: 42,
-          num_predict: maxTokens,
-          num_ctx: 8192,
-        },
-      }),
+      body: JSON.stringify(bodyObj),
     });
     if (!res.ok) {
       const errTxt = await res.text().catch(() => '');
@@ -403,10 +417,12 @@ async function callLlmChat({ provider, baseUrl, apiKey, model, messages, tempera
   const url = `${baseUrl.replace(/\/+$/, '')}/v1/chat/completions`;
   const headers = { 'Content-Type': 'application/json' };
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+  const reqBody = { model, messages, temperature, seed: 42, max_tokens: maxTokens };
+  if (noThink) reqBody.chat_template_kwargs = { enable_thinking: false };
   const res = await fetch(url, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ model, messages, temperature, seed: 42, max_tokens: maxTokens }),
+    body: JSON.stringify(reqBody),
   });
   if (!res.ok) {
     const errTxt = await res.text().catch(() => '');
@@ -415,8 +431,9 @@ async function callLlmChat({ provider, baseUrl, apiKey, model, messages, tempera
   const data = await res.json();
   const elapsedSec = (Date.now() - t0) / 1000;
   const tokens = Number(data?.usage?.completion_tokens || 0);
+  const msgObj = data?.choices?.[0]?.message || {};
   return {
-    text: data?.choices?.[0]?.message?.content || '',
+    text: msgObj.content || msgObj.reasoning_content || '',
     elapsedSec,
     tokens,
     tokPerSec: elapsedSec > 0 ? round2(tokens / elapsedSec) : 0,
@@ -450,6 +467,7 @@ async function evaluateTaskLoop({
   browserPath,
   maxTurns,
   maxTokens,
+  noThink,
   ablationHeal,
   discoveredMistakes,
   onTokens,
@@ -507,7 +525,7 @@ async function evaluateTaskLoop({
 
     let reply;
     try {
-      reply = await callLlmChat({ provider, baseUrl, apiKey, model, messages, maxTokens });
+      reply = await callLlmChat({ provider, baseUrl, apiKey, model, messages, maxTokens, noThink });
       onTokens(reply.tokens, reply.elapsedSec);
     } catch (err) {
       turnHistory.push({ turn, ok: false, error: err.message });
@@ -623,18 +641,34 @@ export async function runLlmBenchmark(opts = {}) {
   const baseUrl = opts.baseUrl || (provider === 'ollama' ? 'http://127.0.0.1:11434' : 'http://127.0.0.1:8000');
   const apiKey = opts.apiKey || process.env.OPENAI_API_KEY || null;
   const ablationHeal = opts.ablationHeal !== false;
+  const noThink = Boolean(opts.noThink);
+  const concurrency = Math.max(1, Number(opts.concurrency || (provider === 'ollama' ? 1 : 4)));
+  const maxTokensA = Number(opts.maxTokens || (noThink ? 2048 : 2560));
+  const maxTokensB = Number(opts.maxTokens ? Math.max(opts.maxTokens, 3584) : 3584);
+  const displayModel = opts.displayModel || `${provider}/${model}`;
   const harness = opts.harness || (ablationHeal ? `${provider}-wishbench-v2-heal` : `${provider}-wishbench-loop`);
   const godotPath = opts.godotPath || process.env.GODOT || null;
   const browserPath = opts.browserPath || process.env.WISHSMITH_BROWSER || null;
   const maxTurns = Number(opts.maxTurns || 3);
-  const slug = model.replace(/[^A-Za-z0-9_.-]+/g, '_');
+  const slug = (opts.outSlug || model).replace(/[^A-Za-z0-9_.-]+/g, '_');
   const outDir = resolve(opts.outDir || RESULTS_DIR);
   const manifestPath = join(outDir, `${slug}.manifest.json`);
   const mistakesPath = join(outDir, `${slug}.mistakes.json`);
 
+  const runPool = async (items, worker) => {
+    const out = new Array(items.length);
+    let idx = 0;
+    const runners = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+      while (idx < items.length) {
+        const cur = idx++;
+        out[cur] = await worker(items[cur], cur);
+      }
+    });
+    await Promise.all(runners);
+    return out.filter(Boolean);
+  };
+
   const tBenchStart = Date.now();
-  const trackAResults = [];
-  const trackBResults = [];
   const discoveredMistakes = [];
   let totalLlmTokens = 0;
   let totalLlmSec = 0;
@@ -643,12 +677,12 @@ export async function runLlmBenchmark(opts = {}) {
     totalLlmSec += sec;
   };
 
-  console.log(`\n=== WishBench-QA v2 Real LLM Eval: ${model} (provider=${provider}, ablationHeal=${ablationHeal}, tasks=${TRACK_A_TASKS.length + TRACK_B_TASKS.length}) ===`);
+  console.log(`\n=== WishBench-QA v2 Real LLM Eval: ${displayModel} (provider=${provider}, concurrency=${concurrency}, noThink=${noThink}, ablationHeal=${ablationHeal}, tasks=${TRACK_A_TASKS.length + TRACK_B_TASKS.length}) ===`);
 
   // --- TRACK A: 15 Real Multi-Engine Repair Tasks ---
-  for (const task of TRACK_A_TASKS) {
+  const trackAResults = await runPool(TRACK_A_TASKS, async (task) => {
     const srcCaseDir = join(MUSEUM_FAILURES, task.id);
-    if (!existsSync(srcCaseDir)) continue;
+    if (!existsSync(srcCaseDir)) return null;
     const workDir = mkdtempSync(join(tmpdir(), `ws-llm-a-${task.id}-`));
     try {
       cpSync(srcCaseDir, workDir, {
@@ -692,13 +726,14 @@ export async function runLlmBenchmark(opts = {}) {
         godotPath,
         browserPath,
         maxTurns,
-        maxTokens: 2048,
+        maxTokens: maxTokensA,
+        noThink,
         ablationHeal,
         discoveredMistakes,
         onTokens,
       });
 
-      trackAResults.push({
+      const entry = {
         id: task.id,
         engine: task.engine,
         category: task.category,
@@ -710,17 +745,18 @@ export async function runLlmBenchmark(opts = {}) {
         final_error_codes: r.lastCheck.findings.filter((f) => f.severity !== 'warn').map((f) => f.code),
         elapsed_s: r.elapsedTaskSec,
         turns: r.turnHistory,
-      });
+      };
       console.log(
         `[A] ${task.id.padEnd(38)} eng=${task.engine.padEnd(12)} P@1=${r.passAt1 ? 'PASS' : 'FAIL'} P@2=${r.passAt2Diag ? 'PASS' : 'FAIL'} P@3+H=${r.passAt3Heal ? `PASS(${r.passedTurn})` : 'FAIL'} (${r.elapsedTaskSec}s)`,
       );
+      return entry;
     } finally {
       rmSync(workDir, { recursive: true, force: true });
     }
-  }
+  });
 
   // --- TRACK B: 6 From-Scratch Playable Game Creation Tasks (HTML5 + Godot 4 + Unity!) ---
-  for (const task of TRACK_B_TASKS) {
+  const trackBResults = await runPool(TRACK_B_TASKS, async (task) => {
     const workDir = mkdtempSync(join(tmpdir(), `ws-llm-b-${task.id}-`));
     try {
       const r = await evaluateTaskLoop({
@@ -740,7 +776,8 @@ export async function runLlmBenchmark(opts = {}) {
         godotPath,
         browserPath,
         maxTurns,
-        maxTokens: 3584,
+        maxTokens: maxTokensB,
+        noThink,
         ablationHeal,
         discoveredMistakes,
         onTokens,
@@ -751,7 +788,7 @@ export async function runLlmBenchmark(opts = {}) {
         task.engine === 'web_game'
           ? (r.lastCheck.runtimeStats?.input_frame_diff ?? 0) >= 0.0005
           : r.passAt3Heal;
-      trackBResults.push({
+      const entry = {
         id: task.id,
         engine: task.engine,
         verdict: r.passAt3Heal ? 'PASS' : 'BLOCK',
@@ -766,14 +803,15 @@ export async function runLlmBenchmark(opts = {}) {
         final_error_codes: (r.lastCheck.findings || []).filter((f) => f.severity !== 'warn').map((f) => f.code),
         elapsed_s: r.elapsedTaskSec,
         turns: r.turnHistory,
-      });
+      };
       console.log(
         `[B] ${task.id.padEnd(38)} eng=${task.engine.padEnd(12)} P@1=${r.passAt1 ? 'PASS' : 'FAIL'} P@2=${r.passAt2Diag ? 'PASS' : 'FAIL'} P@3+H=${r.passAt3Heal ? `PASS(${r.passedTurn})` : 'FAIL'} (${r.elapsedTaskSec}s)`,
       );
+      return entry;
     } finally {
       rmSync(workDir, { recursive: true, force: true });
     }
-  }
+  });
 
   // Compute honest Track A & Track B WishBench v2 metrics + 3-way ablation
   const aTotal = Math.max(1, trackAResults.length);
@@ -816,7 +854,7 @@ export async function runLlmBenchmark(opts = {}) {
   const manifest = {
     schema: 'wishsmith.bench_manifest/1',
     suite_version: 'wishbench-v2-21tasks',
-    model_id: `${provider}/${model}`,
+    model_id: displayModel,
     agent_harness: harness,
     hardware: opts.hardware || 'unknown',
     godot_version: godotPath ? '4.4.1-stable' : 'static-only',
@@ -921,9 +959,14 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     apiKey: getArg('--api-key') || undefined,
     harness: getArg('--harness') || undefined,
     hardware: getArg('--hardware') || undefined,
+    displayModel: getArg('--display-model') || undefined,
+    outSlug: getArg('--out-slug') || undefined,
     godotPath: getArg('--godot') || process.env.GODOT || null,
     browserPath: getArg('--browser') || process.env.WISHSMITH_BROWSER || null,
     maxTurns: Number(getArg('--max-turns') || 3),
+    maxTokens: getArg('--max-tokens') ? Number(getArg('--max-tokens')) : undefined,
+    concurrency: getArg('--concurrency') ? Number(getArg('--concurrency')) : undefined,
+    noThink: args.includes('--no-think'),
     ablationHeal: !args.includes('--no-heal'),
     outDir: getArg('--out-dir') || undefined,
     commitSha: getArg('--commit') || undefined,

@@ -2,6 +2,22 @@
 
 All notable changes to **Wishsmith AI Doubt Kit** (`@wishsmithai/wishsmith-doubt-kit`) are documented here.
 
+## [0.7.0] — 13-Model Frontier GPU Ablation, `FIX-TSCN-02` Godot 4 Creation Breakthrough, 154-Repo OSS Calibration & 176-Check Museum
+- **13-Model, 6-Lab (`7B`–`32B`) Live GPU 3-Way Ablation (`PAPER_07`):** Benchmarked 8 frontier models (`qwen2.5-coder:32b`, `gemma3:27b-it-qat`, `qwen2.5-coder:14b`, `deepseek-r1:14b`, `qwen3:14b`, `qwen3-coder:30b` MoE, `devstral:24b`, `phi4:14b`) alongside our 5 prior baselines on Google Colab NVIDIA L4 (`273` live model-task runs, `269` harvested LLM mistakes):
+  - **13-Model Mean 3-Way Lift:** `56.0%` Blind → `67.4%` `+Diagnostics` (`+11.4%`) → **`78.0%` `+wishsmith heal` (`+22.0%` total lift; `+10.6%` additional lift strictly from deterministic auto-healing; `60` recovered tasks including `21` direct zero-token rescues)**.
+  - **Godot 4 Reliability More Than Doubles (`2.08×`):** `34.6% → 72.1%` (`+37.5%`); Unity reaches **`98.5%`** (`12/13` models hitting `100%`).
+  - **Reasoning Model & MoE Highlights:** Added `<think>...</think>` stripping & `--no-think` support to `wishbench/run_llm_eval.mjs`; `deepseek-r1:14b` achieves **`+33.3%` total lift (`52.4% → 85.7%`)**, `phi4:14b` achieves **`+28.6%` (`47.6% → 76.2%`)**, and `qwen3-coder:30b` MoE sustains **`64.7 tok/s`** on L4.
+- **`FIX-TSCN-02` Shatters the `0/14` Godot 4 `.tscn` Creation Wall:**
+  - Deep deterministic `.tscn` and `project.godot` healer (`doubt-kit/float-fix/fixers/scene_fixer.mjs`) repairs YAML-style `project.godot`, `[gd_scene_root]`, inline `[node]` header properties, `SubResource{...}` & unquoted integer `SubResource( 1 )`, Godot 3 `Pool*Array` & `BoxShape3D.extents -> size (2×)`, out-of-order resource blocks, inline `BoxMesh(...)`/`BoxShape3D(...)` constructors, dangling resource refs, and `load_steps`.
+  - **Causal Proof:** Raw Godot 4 creation (`CREATE-GD-01`, `CREATE-GD-02`) jumped from **`0/14` (`0.0%`)** in `v0.6.0` (and `0/16` Blind / `0/16` `+Diag`) to **`6/16` (`37.5%`) PASS with `wishsmith heal` across 5 models** — lifting **`qwen2.5-coder:32b` to `90.5%` overall and `100/100` (`6/6`) Track B Creation** (both Godot 4 scenes rescued directly with zero extra tokens!).
+- **154-Repo Real-World OSS Multi-Engine Calibration & `125`-Seed Curated List:**
+  - Scanned `154` MIT/CC0 repos (`50` Godot 4, `58` HTML5/Web, `46` Unity) on Colab CPU High-RAM in `228.77s` with `0` runner errors (`contrib/orchestrators/colab_hunt_150.py`).
+  - Eliminated 4 real-world false positives (inherited `.glb`/`.tscn` scene root-name paths, `.vscode`/`.github`/`.idea` JSONC files, wide low-MP animation sprite strips, and Unity `~`-suffixed tooling folders + `UnityEngine.UI.dll` GUID `f70555f144d8491a825f0804e09c671c`) and curated **`125` genuine game repos** (`33` Godot 4, `54` HTML5, `38` Unity) in `contrib/orchestrators/hunt-seeds.json`.
+- **176-Check Mistake Museum (`161 → 176` Live Checks):** Added `MM-070`..`MM-074`, **7 live Godot 4.4.1 `FIX-TSCN-02` AUTOFIX proofs**, and 3 new real-world zero-FP guards (`MM-GOOD-13`, `MM-GOOD-14`, `MM-GOOD-UNI-06`).
+- **Godot 4.4 Draco/Quantization GLB Guard & Cross-Session Blackboard (`wishsmith bus`):**
+  - `pantry_check.mjs` now rejects `KHR_draco_mesh_compression` & `KHR_mesh_quantization` for Godot 4.4 compatibility, accepts `MIT` + `CC0-1.0`, and validates `index.json`/`catalog.json`.
+  - Added zero-dep `bin/wishsmith-bus.mjs` (`wishsmith bus`) for multi-agent ecosystem coordination plus `contrib/orchestrators/colab_3d_animal_forge.py` (forged 20 MIT WebP PBR living animals & props, `20/20` `pantry-check` PASS).
+
 ## [0.6.0] — 7-Model (`7B`–`32B`) 3-Way Ablation, Deterministic Auto-Heal Leaps, 64-Repo Calibration & 161-Check Museum
 - **7-Model, 5-Family (`7B`–`32B`) GPU 3-Way Ablation Benchmark (`PAPER_06`):** Expanded WishBench-QA v2 to **21 multi-engine tasks** (adding from-scratch **Godot 4 3D** & **Unity 3D** creation tasks) and benchmarked `qwen2.5-coder:32b`, `codestral:22b`, `deepseek-coder-v2:16b`, `qwen2.5-coder:14b`, `gemma2:9b`, `llama3.1:8b`, and `qwen2.5-coder:7b` on a Google Colab NVIDIA L4 GPU:
   - **Mean 3-Way Lift:** `50.3%` Blind → `61.2%` `+Diagnostics` (`+10.9%`) → **`71.4%` `+wishsmith heal` (`+21.1%` total; `+10.2%` additional lift strictly from deterministic auto-healing, `13` zero-token rescues)**.

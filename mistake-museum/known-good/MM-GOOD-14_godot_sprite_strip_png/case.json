@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-14_godot_sprite_strip_png",
+  "title": "Zero-FP guard: wide low-megapixel horizontal Godot animation sprite strip 6720x128 (0.86 MP) passes FC-TEX-01 (154-repo OSS calibration)",
+  "kind": "project",
+  "requiresGodot": false
+}

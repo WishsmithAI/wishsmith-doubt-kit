@@ -28,7 +28,8 @@ const OFFICIAL_UNITY_PACKAGE_GUIDS = new Set([
   '31a19414c41e5ae4aae2af33fee712f6', // Mask (com.unity.ugui)
   '31a19414c41e5ae4aae2af33fee725f6', // Mask (variant)
   '3312d7739989d2b4e91e6319e9a96d76', // RectMask2D
-  'f5f67c52d1564df4a8936ccd202a3bd8', // UnityEngine.UI.dll (Unity 5/2017-2019 built-in UGUI)
+  'f5f67c52d1564df4a8936ccd202a3bd8', // UnityEngine.UI.dll (Unity 5/2017 built-in UGUI)
+  'f70555f144d8491a825f0804e09c671c', // UnityEngine.UI.dll (Unity 2018-2019 built-in UGUI)
   '6a160d838ff8b4b4693ac20007e008c7', // PixelPerfectCamera (com.unity.2d.pixel-perfect)
   '8b9a305e18de0c04dbd257a21cd47087', // PostProcessLayer/Volume (com.unity.postprocessing v2)
   '59f8146938fff824cb5fd77236b75775', // VerticalLayoutGroup
@@ -88,7 +89,8 @@ function isBinaryUnityAsset(text) {
 function walkUnityFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP_DIRS.has(e.name)) continue;
+    // Unity ignores hidden directories and folders ending with '~' (e.g. DotNet~, Samples~, Documentation~)
+    if (SKIP_DIRS.has(e.name) || (e.isDirectory() && e.name.endsWith('~'))) continue;
     const full = join(dir, e.name);
     if (e.isDirectory()) walkUnityFiles(full, out);
     else out.push(full);

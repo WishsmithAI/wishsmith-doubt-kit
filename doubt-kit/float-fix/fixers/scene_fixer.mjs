@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { relative } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { parseTransform3D, parseTscn, parseVec2, parseVec3, walkFiles } from '../../float-check/checks/static_checks.mjs';
 
 function estimateMeshBox(sub) {
@@ -97,6 +97,37 @@ function setOrReplaceProp(blockLines, key, valueStr) {
 
 export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = {}) {
   const fixes = [];
+
+  // 00. FIX-TSCN-02: Repair YAML-style project.godot hallucinations (config_version: 5, [config] header, run/main_scene: "...")
+  const projPath = join(absDir, 'project.godot');
+  if (existsSync(projPath)) {
+    const origProj = readFileSync(projPath, 'utf8');
+    let nextProj = origProj;
+    let projChanged = false;
+    if (/^\s*\[config\]\s*$/m.test(nextProj)) {
+      nextProj = nextProj.replace(/^\s*\[config\]\s*\r?\n?/gm, '');
+      projChanged = true;
+      fixes.push({ code: 'FIX-TSCN-02', file: 'project.godot', detail: 'removed invalid [config] section header above config_version' });
+    }
+    if (/^\s*config_version\s*:\s*(\d+)/m.test(nextProj)) {
+      nextProj = nextProj.replace(/^\s*config_version\s*:\s*(\d+)/gm, 'config_version=$1');
+      projChanged = true;
+      fixes.push({ code: 'FIX-TSCN-02', file: 'project.godot', detail: 'repaired YAML config_version: 5 -> config_version=5' });
+    }
+    if (/^\s*(run\/main_scene|config\/name)\s*:\s*(.+)$/m.test(nextProj)) {
+      nextProj = nextProj.replace(/^\s*(run\/main_scene|config\/name)\s*:\s*(.+)$/gm, (_, k, rawVal) => {
+        const v = rawVal.trim();
+        const quoted = v.startsWith('"') && v.endsWith('"') ? v : `"${v.replace(/^['"]|['"]$/g, '')}"`;
+        return `${k}=${quoted}`;
+      });
+      projChanged = true;
+      fixes.push({ code: 'FIX-TSCN-02', file: 'project.godot', detail: 'repaired YAML colon syntax in project.godot settings' });
+    }
+    if (projChanged && apply) {
+      writeFileSync(projPath, nextProj, 'utf8');
+    }
+  }
+
   const files = walkFiles(absDir).filter((f) => f.endsWith('.tscn'));
 
   // Build map of runtime snap_delta_y telemetry from probe_report.json when available
@@ -107,19 +138,55 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
     }
   }
 
+  const POOL_TO_PACKED = {
+    PoolVector3Array: 'PackedVector3Array',
+    PoolVector2Array: 'PackedVector2Array',
+    PoolIntArray: 'PackedInt32Array',
+    PoolRealArray: 'PackedFloat32Array',
+    PoolStringArray: 'PackedStringArray',
+    PoolColorArray: 'PackedColorArray',
+    PoolByteArray: 'PackedByteArray',
+  };
+
   for (const fullPath of files) {
     const rel = relative(absDir, fullPath).replace(/\\/g, '/');
     let origText = readFileSync(fullPath, 'utf8');
     let preChanged = false;
+    let hoistCounter = 1;
 
-    // 0. FIX-TSCN-01: Repair 32B-class LLM .tscn header syntax hallucinations BEFORE parsing scene graph
+    // 0. FIX-TSCN-01 & FIX-TSCN-02: Repair LLM .tscn header & structural hallucinations BEFORE parsing scene graph
     {
+      const tscnFmtMatch = origText.match(/^\[gd_scene[^\]]*\bformat=(\d+)/m);
+      const tscnFmt = tscnFmtMatch ? Number(tscnFmtMatch[1]) : 3;
       const lines = origText.split(/\r?\n/);
       let rootName = null;
       const directDotChildren = new Set();
-      let quotedUnquotedIds = false;
-      const repairedLines = lines.map((line) => {
-        let next = line;
+      const expandedLines = [];
+
+      for (const rawLine of lines) {
+        let next = rawLine;
+        // Strip hallucinated [gd_scene_root] directive (FIX-TSCN-02)
+        if (/^\s*\[gd_scene_root[^\]]*\]\s*$/i.test(next)) {
+          preChanged = true;
+          fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: `removed hallucinated section '${next.trim()}'` });
+          continue;
+        }
+
+        // Extract inline position/scale/rotation placed inside [node ...] header brackets (FIX-TSCN-02)
+        const extractedProps = [];
+        if (/^\s*\[node\s/.test(next) && /\b(?:position|scale|rotation)\s*=/.test(next)) {
+          const propRe = /\s+\b(position|scale|rotation)\s*=\s*(Vector3\([^)]*\)|\([^)]*\))/g;
+          next = next.replace(propRe, (_, k, rawV) => {
+            const vec = rawV.startsWith('Vector3') ? rawV : `Vector3${rawV}`;
+            extractedProps.push(`${k} = ${vec}`);
+            return '';
+          });
+          if (extractedProps.length > 0) {
+            preChanged = true;
+            fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: `moved inline header prop(s) (${extractedProps.join('; ')}) below [node]` });
+          }
+        }
+
         if (/^\s*\[(?:node|ext_resource|sub_resource)\s/.test(next)) {
           const before = next;
           next = next.replace(/\b(name|type|parent|path)=([^"\s\]]+)/g, '$1="$2"');
@@ -132,7 +199,6 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
             next = next.replace(/\bid=([A-Za-z0-9_]+)(?=[\s\]])/g, 'id="$1"');
             if (next !== beforeId) {
               preChanged = true;
-              quotedUnquotedIds = true;
               fixes.push({ code: 'FIX-TSCN-01', file: rel, detail: `quoted unquoted resource id in ${next.trim().slice(0, 72)}` });
             }
           }
@@ -148,10 +214,12 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
             if (pm && pm[1] === '.' && nm) directDotChildren.add(nm[1]);
           }
         }
-        return next;
-      });
 
-      const finalLines = repairedLines.map((line) => {
+        expandedLines.push(next);
+        for (const ep of extractedProps) expandedLines.push(ep);
+      }
+
+      const finalLines = expandedLines.map((line) => {
         let next = line;
         if (rootName && !directDotChildren.has(rootName) && /^\s*\[node\s/.test(next)) {
           const escapedRoot = rootName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -167,26 +235,50 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
             fixes.push({ code: 'FIX-TSCN-01', file: rel, detail: `stripped root name prefix from parent="${rootName}/..."` });
           }
         }
-        if (quotedUnquotedIds && !/^\s*\[/.test(next)) {
-          const beforeRef = next;
-          next = next.replace(/\b(SubResource|ExtResource)\(\s*(\d+)\s*\)/g, '$1("$2")');
-          if (next !== beforeRef) preChanged = true;
-        }
-        // Strip invalid C++/JS // trailing comments outside quotes in .tscn property lines
-        if (!/^\s*\[/.test(next) && !/^\s*;/.test(next) && /(?:^|\s)\/\//.test(next.replace(/"[^"]*"/g, '""'))) {
-          let inQ = false;
-          let cut = -1;
-          for (let ci = 0; ci < next.length - 1; ci++) {
-            if (next[ci] === '"' && next[ci - 1] !== '\\') inQ = !inQ;
-            else if (!inQ && next[ci] === '/' && next[ci + 1] === '/' && (ci === 0 || /\s/.test(next[ci - 1]))) {
-              cut = ci;
-              break;
+
+        if (!/^\s*\[/.test(next) && !/^\s*;/.test(next)) {
+          // Repair SubResource{ id: 1 } / ExtResource{ "1" } brace hallucinations (FIX-TSCN-02)
+          const beforeBrace = next;
+          next = next.replace(/\b(SubResource|ExtResource)\s*\{\s*(?:id\s*:\s*)?"?([A-Za-z0-9_]+)"?\s*\}/g, '$1("$2")');
+          if (next !== beforeBrace) {
+            preChanged = true;
+            fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: 'repaired SubResource/ExtResource brace syntax -> parentheses' });
+          }
+
+          // Always quote integer SubResource( 1 ) / ExtResource( 1 ) in format >= 3 (FIX-TSCN-02)
+          if (tscnFmt >= 3) {
+            const beforeRef = next;
+            next = next.replace(/\b(SubResource|ExtResource)\(\s*(\d+)\s*\)/g, '$1("$2")');
+            if (next !== beforeRef) {
+              preChanged = true;
+              fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: 'quoted unquoted integer SubResource/ExtResource id reference' });
             }
           }
-          if (cut >= 0) {
-            next = next.slice(0, cut).trimEnd();
+
+          // Upgrade Godot 3 Pool*Array -> Godot 4 Packed*Array (FIX-TSCN-02)
+          const beforePool = next;
+          next = next.replace(/\b(Pool(?:Vector3|Vector2|Int|Real|String|Color|Byte)Array)\b/g, (m) => POOL_TO_PACKED[m] || m);
+          if (next !== beforePool) {
             preChanged = true;
-            fixes.push({ code: 'FIX-TSCN-01', file: rel, detail: "stripped invalid '//' comment from .tscn line" });
+            fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: 'upgraded Godot 3 Pool*Array -> Godot 4 Packed*Array' });
+          }
+
+          // Strip invalid C++/JS // trailing comments outside quotes in .tscn property lines
+          if (/(?:^|\s)\/\//.test(next.replace(/"[^"]*"/g, '""'))) {
+            let inQ = false;
+            let cut = -1;
+            for (let ci = 0; ci < next.length - 1; ci++) {
+              if (next[ci] === '"' && next[ci - 1] !== '\\') inQ = !inQ;
+              else if (!inQ && next[ci] === '/' && next[ci + 1] === '/' && (ci === 0 || /\s/.test(next[ci - 1]))) {
+                cut = ci;
+                break;
+              }
+            }
+            if (cut >= 0) {
+              next = next.slice(0, cut).trimEnd();
+              preChanged = true;
+              fixes.push({ code: 'FIX-TSCN-01', file: rel, detail: "stripped invalid '//' comment from .tscn line" });
+            }
           }
         }
         return next;
@@ -194,6 +286,231 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
 
       if (preChanged) {
         origText = finalLines.join('\n');
+      }
+    }
+
+    // 0B. FIX-TSCN-02 Block-level structural repair: reorder [ext_resource]/[sub_resource] before [node],
+    //     upgrade BoxShape3D.extents -> size, hoist inline constructors & repair dangling mesh/shape refs!
+    {
+      let rawBlocks = splitTscnBlocks(origText);
+      let blockChanged = false;
+
+      // 0B.1 Reorder any [ext_resource] / [sub_resource] appearing after a [node]
+      let seenNodeBlk = false;
+      let needsReorder = false;
+      for (const b of rawBlocks) {
+        const h = b.header || '';
+        if (h.startsWith('[node ')) seenNodeBlk = true;
+        else if (seenNodeBlk && (h.startsWith('[ext_resource ') || h.startsWith('[sub_resource '))) {
+          needsReorder = true;
+          break;
+        }
+      }
+      if (needsReorder) {
+        const leading = [];
+        const exts = [];
+        const subs = [];
+        const nodeBlks = [];
+        const trailing = [];
+        for (const b of rawBlocks) {
+          const h = b.header || '';
+          if (!h || h.startsWith('[gd_scene')) leading.push(b);
+          else if (h.startsWith('[ext_resource ')) exts.push(b);
+          else if (h.startsWith('[sub_resource ')) subs.push(b);
+          else if (h.startsWith('[node ')) nodeBlks.push(b);
+          else trailing.push(b);
+        }
+        rawBlocks = [...leading, ...exts, ...subs, ...nodeBlks, ...trailing];
+        blockChanged = true;
+        fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: 'reordered [ext_resource]/[sub_resource] blocks before [node] sections' });
+      }
+
+      // 0B.2 Upgrade Godot 3 BoxShape3D extents -> size (= 2 * extents)
+      for (const b of rawBlocks) {
+        if (b.header && b.header.startsWith('[sub_resource ') && /\btype="BoxShape3D"/.test(b.header)) {
+          const hasSize = b.lines.some((l) => /^\s*size\s*=/.test(l));
+          for (let li = 1; li < b.lines.length; li++) {
+            const em = b.lines[li].match(/^\s*extents\s*=\s*Vector3\(\s*([+-]?[\d.eE+-]+)\s*,\s*([+-]?[\d.eE+-]+)\s*,\s*([+-]?[\d.eE+-]+)\s*\)/);
+            if (em && !hasSize) {
+              const sx = Number((Number(em[1]) * 2).toFixed(4));
+              const sy = Number((Number(em[2]) * 2).toFixed(4));
+              const sz = Number((Number(em[3]) * 2).toFixed(4));
+              b.lines[li] = `size = Vector3(${sx}, ${sy}, ${sz})`;
+              blockChanged = true;
+              fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: `converted Godot 3 BoxShape3D extents -> size = Vector3(${sx}, ${sy}, ${sz})` });
+            }
+          }
+        }
+      }
+
+      // 0B.3 Index existing ext_resources and sub_resources, then hoist inline constructors & repair dangling/broken mesh/shape refs
+      const validSubs = new Map();
+      const extInfoMap = new Map();
+      for (const b of rawBlocks) {
+        const h = b.header || '';
+        if (h.startsWith('[sub_resource ')) {
+          const idm = h.match(/\bid="([^"]+)"/);
+          const tm = h.match(/\btype="([^"]+)"/);
+          if (idm) validSubs.set(idm[1], { type: tm ? tm[1] : '', block: b });
+        } else if (h.startsWith('[ext_resource ')) {
+          const idm = h.match(/\bid="([^"]+)"/);
+          const tm = h.match(/\btype="([^"]+)"/);
+          const pm = h.match(/\bpath="([^"]+)"/);
+          if (idm) {
+            const rp = pm ? pm[1] : '';
+            const existsOnDisk = rp.startsWith('res://') ? existsSync(join(absDir, rp.replace(/^res:\/\//, ''))) : true;
+            extInfoMap.set(idm[1], { type: tm ? tm[1] : '', path: rp, existsOnDisk, block: b });
+          }
+        }
+      }
+
+      const hoistedSubBlocks = [];
+      const parseInlineProps = (ctorName, argsStr, isFloorHint) => {
+        const propLines = [];
+        const szM = argsStr.match(/\bsize\s*=\s*(Vector[23]\([^)]*\))/);
+        const radM = argsStr.match(/\bradius\s*=\s*([+-]?[\d.eE+-]+)/);
+        const hM = argsStr.match(/\bheight\s*=\s*([+-]?[\d.eE+-]+)/);
+        if (szM) propLines.push(`size = ${szM[1]}`);
+        if (radM) propLines.push(`radius = ${radM[1]}`);
+        if (hM) propLines.push(`height = ${hM[1]}`);
+        if (propLines.length === 0 && (ctorName === 'BoxMesh' || ctorName === 'BoxShape3D')) {
+          propLines.push(isFloorHint ? 'size = Vector3(24, 0.5, 24)' : 'size = Vector3(1, 1, 1)');
+        }
+        return propLines;
+      };
+
+      const siblingMeshSizeByParent = new Map();
+      for (const b of rawBlocks) {
+        const h = b.header || '';
+        if (!h.startsWith('[node ')) continue;
+        const tm = h.match(/\btype="([^"]+)"/);
+        const nm = h.match(/\bname="([^"]+)"/);
+        const pm = h.match(/\bparent="([^"]+)"/);
+        const nodeType = tm ? tm[1] : '';
+        const nodeName = nm ? nm[1] : '';
+        const parentAttr = pm ? pm[1] : '.';
+        const isFloorHint =
+          /^(Floor|Ground)/i.test(nodeName) ||
+          /^(Floor|Ground)/i.test(parentAttr) ||
+          b.lines.some((l) => /^\s*metadata\/ground_surface\s*=\s*true\b/.test(l));
+
+        if (nodeType === 'MeshInstance3D') {
+          for (let li = 1; li < b.lines.length; li++) {
+            const mm = b.lines[li].match(/^\s*mesh\s*=\s*(.+)$/);
+            if (!mm) continue;
+            const rhs = mm[1].trim();
+            const inlineM = rhs.match(/^(BoxMesh|PlaneMesh|SphereMesh|CylinderMesh|CapsuleMesh)\s*\((.*)\)\s*$/);
+            const subM = rhs.match(/^SubResource\(\s*"([^"]+)"\s*\)$/);
+            const extM = rhs.match(/^ExtResource\(\s*"([^"]+)"\s*\)$/);
+            const isBrokenSub = subM && !validSubs.has(subM[1]);
+            const isBrokenExt = extM && (!extInfoMap.has(extM[1]) || !extInfoMap.get(extM[1]).existsOnDisk || extInfoMap.get(extM[1]).type === 'Script');
+            const isStringLit = /^"[^"]*"$/.test(rhs);
+
+            if (inlineM || isBrokenSub || isBrokenExt || isStringLit) {
+              const meshType = inlineM ? inlineM[1] : 'BoxMesh';
+              const props = inlineM ? parseInlineProps(meshType, inlineM[2], isFloorHint) : [isFloorHint ? 'size = Vector3(24, 0.5, 24)' : 'size = Vector3(1, 1, 1)'];
+              const newId = `${meshType}_wsfix_${hoistCounter++}`;
+              const subBlk = { header: `[sub_resource type="${meshType}" id="${newId}"]`, lines: [`[sub_resource type="${meshType}" id="${newId}"]`, ...props, ''] };
+              hoistedSubBlocks.push(subBlk);
+              validSubs.set(newId, { type: meshType, block: subBlk });
+              b.lines[li] = `mesh = SubResource("${newId}")`;
+              const szLine = props.find((p) => p.startsWith('size = Vector3'));
+              if (szLine) siblingMeshSizeByParent.set(parentAttr, szLine.replace(/^size\s*=\s*/, ''));
+              blockChanged = true;
+              fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: `hoisted valid ${meshType} (${newId}) for MeshInstance3D '${nodeName}' (replaced '${rhs.slice(0, 48)}')` });
+            } else if (subM && validSubs.has(subM[1])) {
+              const sb = validSubs.get(subM[1]).block;
+              const szLine = sb.lines.find((l) => /^\s*size\s*=\s*Vector3/.test(l));
+              if (szLine) siblingMeshSizeByParent.set(parentAttr, szLine.replace(/^\s*size\s*=\s*/, '').trim());
+            }
+          }
+        }
+      }
+
+      for (const b of rawBlocks) {
+        const h = b.header || '';
+        if (!h.startsWith('[node ')) continue;
+        const tm = h.match(/\btype="([^"]+)"/);
+        const nm = h.match(/\bname="([^"]+)"/);
+        const pm = h.match(/\bparent="([^"]+)"/);
+        const nodeType = tm ? tm[1] : '';
+        const nodeName = nm ? nm[1] : '';
+        const parentAttr = pm ? pm[1] : '.';
+        const isFloorHint = /^(Floor|Ground)/i.test(nodeName) || /^(Floor|Ground)/i.test(parentAttr);
+
+        if (nodeType === 'CollisionShape3D') {
+          for (let li = 1; li < b.lines.length; li++) {
+            const sm = b.lines[li].match(/^\s*shape\s*=\s*(.+)$/);
+            if (!sm) continue;
+            const rhs = sm[1].trim();
+            const inlineM = rhs.match(/^(BoxShape3D|SphereShape3D|CapsuleShape3D|CylinderShape3D)\s*\((.*)\)\s*$/);
+            const subM = rhs.match(/^SubResource\(\s*"([^"]+)"\s*\)$/);
+            const extM = rhs.match(/^ExtResource\(\s*"([^"]+)"\s*\)$/);
+            const isBrokenSub = subM && !validSubs.has(subM[1]);
+            const isBrokenExt = extM && (!extInfoMap.has(extM[1]) || !extInfoMap.get(extM[1]).existsOnDisk || extInfoMap.get(extM[1]).type === 'Script');
+            const isStringLit = /^"[^"]*"$/.test(rhs);
+
+            if (inlineM || isBrokenSub || isBrokenExt || isStringLit) {
+              const shapeType = inlineM ? inlineM[1] : 'BoxShape3D';
+              const fallbackSize = siblingMeshSizeByParent.get(parentAttr) || (isFloorHint ? 'Vector3(24, 0.5, 24)' : 'Vector3(1, 1, 1)');
+              const props = inlineM ? parseInlineProps(shapeType, inlineM[2], isFloorHint) : [`size = ${fallbackSize}`];
+              const newId = `${shapeType}_wsfix_${hoistCounter++}`;
+              const subBlk = { header: `[sub_resource type="${shapeType}" id="${newId}"]`, lines: [`[sub_resource type="${shapeType}" id="${newId}"]`, ...props, ''] };
+              hoistedSubBlocks.push(subBlk);
+              validSubs.set(newId, { type: shapeType, block: subBlk });
+              b.lines[li] = `shape = SubResource("${newId}")`;
+              blockChanged = true;
+              fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: `hoisted valid ${shapeType} (${newId}) for CollisionShape3D '${nodeName}' (replaced '${rhs.slice(0, 48)}')` });
+            }
+          }
+        }
+      }
+
+      if (hoistedSubBlocks.length > 0) {
+        const firstNodeIdx = rawBlocks.findIndex((b) => b.header && b.header.startsWith('[node '));
+        if (firstNodeIdx !== -1) rawBlocks.splice(firstNodeIdx, 0, ...hoistedSubBlocks);
+        else rawBlocks.push(...hoistedSubBlocks);
+      }
+
+      // Prune unreferenced broken [ext_resource] entries whose res:// target does not exist on disk
+      if (blockChanged) {
+        const bodyText = rawBlocks
+          .filter((b) => !(b.header || '').startsWith('[ext_resource '))
+          .map((b) => b.lines.join('\n'))
+          .join('\n');
+        rawBlocks = rawBlocks.filter((b) => {
+          const h = b.header || '';
+          if (!h.startsWith('[ext_resource ')) return true;
+          const idm = h.match(/\bid="([^"]+)"/);
+          if (!idm) return true;
+          const info = extInfoMap.get(idm[1]);
+          if (info && !info.existsOnDisk && !bodyText.includes(`ExtResource("${idm[1]}")`)) {
+            fixes.push({ code: 'FIX-TSCN-02', file: rel, detail: `pruned unreferenced missing ext_resource '${info.path}'` });
+            return false;
+          }
+          return true;
+        });
+
+        // Recompute load_steps accurately on [gd_scene ...]
+        const extCnt = rawBlocks.filter((b) => (b.header || '').startsWith('[ext_resource ')).length;
+        const subCnt = rawBlocks.filter((b) => (b.header || '').startsWith('[sub_resource ')).length;
+        const gdBlk = rawBlocks.find((b) => (b.header || '').startsWith('[gd_scene'));
+        if (gdBlk) {
+          const nextSteps = extCnt + subCnt + 1;
+          if (/\bload_steps=\d+/.test(gdBlk.lines[0])) {
+            gdBlk.lines[0] = gdBlk.lines[0].replace(/\bload_steps=\d+/, `load_steps=${nextSteps}`);
+          } else {
+            gdBlk.lines[0] = gdBlk.lines[0].replace(/^\[gd_scene\b/, `[gd_scene load_steps=${nextSteps}`);
+          }
+          gdBlk.header = gdBlk.lines[0].trim();
+        }
+
+        // Ensure clean blank line separation between blocks
+        origText = rawBlocks
+          .map((b) => b.lines.join('\n').replace(/\n+$/, ''))
+          .filter((s) => s.length > 0)
+          .join('\n\n') + '\n';
+        preChanged = true;
       }
     }
 

@@ -211,6 +211,30 @@ export function buildPagesSite(outDir) {
       ${gameCards}
     </section>
 
+    <h2 class="section-title">Wishsmith AI Open-Source Ecosystem</h2>
+    <section class="games-grid">
+      <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-pantry">
+        <span class="pill">CC0 + MIT PBR 3D Assets</span>
+        <h3>wishsmith-pantry</h3>
+        <span class="play">523+ Zero-Draco GLBs &amp; MCP &rarr;</span>
+      </a>
+      <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-arcade">
+        <span class="pill">20 Genre Kits &middot; 100 Games</span>
+        <h3>wishsmith-arcade</h3>
+        <span class="play">Dual-Target Web + Godot 4 &rarr;</span>
+      </a>
+      <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-passport">
+        <span class="pill">Live AI Co-Player &amp; Builder</span>
+        <h3>wishsmith-passport</h3>
+        <span class="play">Voyager Skills &amp; RLVR Traces &rarr;</span>
+      </a>
+      <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-gamecoder">
+        <span class="pill">Open Game-Coding Models</span>
+        <h3>wishsmith-gamecoder</h3>
+        <span class="play">RLVR Datasets &amp; Checkpoints &rarr;</span>
+      </a>
+    </section>
+
     <footer class="footer">
       Built by Wishsmith AI (Apache-2.0 Code &middot; CC0-1.0 Asset Pantry) &middot; 100% static HTML with zero tracking, zero cookies, and zero external CDNs.
     </footer>
