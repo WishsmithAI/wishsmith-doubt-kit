@@ -1365,19 +1365,22 @@ def stage_train(base_model, out_name, epochs_sft=2, epochs_dpo=1, max_seq_len=25
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
 
+    cc_major = torch.cuda.get_device_capability(0)[0] if torch.cuda.is_available() else 8
+    use_bf16 = cc_major >= 8
+    compute_dt = torch.bfloat16 if use_bf16 else torch.float16
     bnb_cfg = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
         bnb_4bit_use_double_quant=True,
-        bnb_4bit_compute_dtype=torch.bfloat16,
+        bnb_4bit_compute_dtype=compute_dt,
     )
 
-    print("Loading 4-bit NF4 base model for SFT...", flush=True)
+    print(f"Loading 4-bit NF4 base model for SFT (cc={cc_major}, bf16={use_bf16})...", flush=True)
     model = AutoModelForCausalLM.from_pretrained(
         base_model,
         quantization_config=bnb_cfg,
         device_map="auto",
-        torch_dtype=torch.bfloat16,
+        torch_dtype=compute_dt,
         attn_implementation="sdpa",
         trust_remote_code=True,
     )
@@ -1429,7 +1432,8 @@ def stage_train(base_model, out_name, epochs_sft=2, epochs_dpo=1, max_seq_len=25
         learning_rate=1.5e-4,
         lr_scheduler_type="cosine",
         warmup_steps=12,
-        bf16=True,
+        bf16=use_bf16,
+        fp16=False,
         logging_steps=10,
         save_strategy="no",
         optim="paged_adamw_8bit",
@@ -1487,7 +1491,8 @@ def stage_train(base_model, out_name, epochs_sft=2, epochs_dpo=1, max_seq_len=25
             lr_scheduler_type="cosine",
             warmup_steps=5,
             beta=0.1,
-            bf16=True,
+            bf16=use_bf16,
+            fp16=False,
             logging_steps=5,
             save_strategy="no",
             optim="paged_adamw_8bit",
@@ -1806,8 +1811,11 @@ def stage_online_rlvr(base_model, out_name, max_seq_len=4096):
     if len(dpo_items) < 4:
         return
 
-    bnb_cfg = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.bfloat16)
-    base_m = AutoModelForCausalLM.from_pretrained(base_model, quantization_config=bnb_cfg, device_map="auto", torch_dtype=torch.bfloat16, attn_implementation="sdpa", trust_remote_code=True)
+    cc_major = torch.cuda.get_device_capability(0)[0] if torch.cuda.is_available() else 8
+    use_bf16 = cc_major >= 8
+    compute_dt = torch.bfloat16 if use_bf16 else torch.float16
+    bnb_cfg = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=compute_dt)
+    base_m = AutoModelForCausalLM.from_pretrained(base_model, quantization_config=bnb_cfg, device_map="auto", torch_dtype=compute_dt, attn_implementation="sdpa", trust_remote_code=True)
     base_m.config.use_cache = False
     base_m = prepare_model_for_kbit_training(base_m, use_gradient_checkpointing=True)
     pol_m = PeftModel.from_pretrained(base_m, prev_lora, is_trainable=True)
@@ -1818,7 +1826,7 @@ def stage_online_rlvr(base_model, out_name, max_seq_len=4096):
 
     dpo_args = safe_cfg(
         DPOConfig, output_dir=rlvr_lora, num_train_epochs=1, per_device_train_batch_size=1, gradient_accumulation_steps=4,
-        learning_rate=2.5e-5, lr_scheduler_type="cosine", warmup_steps=3, beta=0.1, bf16=True, logging_steps=5,
+        learning_rate=2.5e-5, lr_scheduler_type="cosine", warmup_steps=3, beta=0.1, bf16=use_bf16, fp16=False, logging_steps=5,
         save_strategy="no", optim="paged_adamw_8bit", gradient_checkpointing=True,
         gradient_checkpointing_kwargs={"use_reentrant": False}, max_length=max_seq_len,
         max_prompt_length=min(2048, max_seq_len - 768), report_to="none",

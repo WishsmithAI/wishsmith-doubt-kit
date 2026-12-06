@@ -142,7 +142,14 @@ for _pass in range(4):
     mod.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier=mod.name)
 
-# Normalize scale & ground min_z = 0 (Blender Z-up -> glTF Y-up)
+# Stand TripoSR mesh 100% UPRIGHT directly on vertices (immune to QUATERNION rotation_mode!):
+# TripoSR raw glTF puts Head along +X, Feet along -X, Front along -Y.
+# R_y(-90 deg): (+1,0,0) -> (0,0,+1) [+Z UP] while preserving Front along -Y!
+rot_upright = mathutils.Matrix.Rotation(math.radians(-90.0), 3, 'Y')
+for v in obj.data.vertices:
+    v.co = rot_upright @ v.co
+obj.data.update()
+
 depsgraph = bpy.context.evaluated_depsgraph_get()
 eval_obj = obj.evaluated_get(depsgraph)
 bbox = [eval_obj.matrix_world @ mathutils.Vector(c) for c in eval_obj.bound_box]
@@ -161,7 +168,7 @@ for v in obj.data.vertices:
 obj.data.update()
 
 # If mesh has vertex colors (TripoSR) and no image texture, auto-UV and bake vertex colors to 512x512 WebP PBR!
-albedo_sat = float(os.environ.get("FORGE_ALBEDO_SAT", "1.24"))
+albedo_sat = float(os.environ.get("FORGE_ALBEDO_SAT", "1.45"))
 has_img_tex = False
 for mat in obj.data.materials:
     if mat and mat.use_nodes:
@@ -189,9 +196,12 @@ if not has_img_tex and len(obj.data.color_attributes) > 0:
         vcol.layer_name = obj.data.color_attributes[0].name
         hsv = nt.nodes.new('ShaderNodeHueSaturation')
         hsv.inputs['Saturation'].default_value = albedo_sat
-        hsv.inputs['Value'].default_value = 1.06
+        hsv.inputs['Value'].default_value = 0.88
+        gamma = nt.nodes.new('ShaderNodeGamma')
+        gamma.inputs['Gamma'].default_value = 1.65
         emit = nt.nodes.new('ShaderNodeEmission')
-        nt.links.new(vcol.outputs['Color'], hsv.inputs['Color'])
+        nt.links.new(vcol.outputs['Color'], gamma.inputs['Color'])
+        nt.links.new(gamma.outputs['Color'], hsv.inputs['Color'])
         nt.links.new(hsv.outputs['Color'], emit.inputs['Color'])
         nt.links.new(emit.outputs['Emission'], out_n.inputs['Surface'])
 
@@ -478,11 +488,11 @@ if not scene.world:
 scene.world.use_nodes = True
 bg_node = scene.world.node_tree.nodes.get("Background")
 if bg_node:
-    bg_node.inputs[0].default_value = (0.94, 0.96, 0.99, 1.0)
-    bg_node.inputs[1].default_value = 1.15
+    bg_node.inputs[0].default_value = (0.86, 0.90, 0.95, 1.0)
+    bg_node.inputs[1].default_value = 0.55
 
 sun_data = bpy.data.lights.new("StudioSun", type='SUN')
-sun_data.energy = 2.4
+sun_data.energy = 1.55
 sun_obj = bpy.data.objects.new("StudioSun", sun_data)
 sun_obj.rotation_euler = (math.radians(48), math.radians(18), math.radians(-35))
 scene.collection.objects.link(sun_obj)
@@ -556,19 +566,9 @@ func _init() -> void:
 			var anim_names: Array = []
 			var has_skeleton := false
 			if err == OK:
-				var root_node := doc.generate_scene(state)
-				if root_node != null:
-					var stack: Array = [root_node]
-					while stack.size() > 0:
-						var n: Node = stack.pop_back()
-						if n is AnimationPlayer:
-							for a in (n as AnimationPlayer).get_animation_list():
-								anim_names.append(str(a))
-						if n is Skeleton3D:
-							has_skeleton = true
-						for c in n.get_children():
-							stack.append(c)
-					root_node.free()
+				has_skeleton = state.get_skeletons().size() > 0
+				for a in state.get_animations():
+					anim_names.append(str(a.resource_name if a.resource_name != "" else "anim"))
 			var ok := (err == OK and anim_names.size() >= 2 and has_skeleton)
 			if ok:
 				passed += 1
@@ -638,34 +638,47 @@ def ensure_tools():
             "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip", z
         )
         sh(f"unzip -qo {z} -d /content/tools/godot && chmod +x {GODOT_BIN} && rm -f {z}")
-    sh("pip install -q --upgrade 'protobuf>=7.36.0' && pip install -q 'transformers<5.0.0,>=4.49.0' diffusers accelerate sentencepiece pillow rembg onnxruntime trimesh einops omegaconf", check=False)
+    sh("pip install -q --upgrade 'protobuf>=7.36.0' && pip install -q 'transformers<5.0.0,>=4.49.0' diffusers accelerate sentencepiece pillow rembg onnxruntime PyMCubes trimesh einops omegaconf", check=False)
     if not os.path.exists("/content/TripoSR/tsr"):
         sh("git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR.git /content/TripoSR")
-        sh("pip install -q git+https://github.com/tatsy/torchmcubes.git", check=False)
 
 
 def render_concepts(items, concepts_dir, seeds=None):
     import torch
-    from diffusers import FluxPipeline
+    from diffusers import FluxPipeline, StableDiffusionXLPipeline
 
     todo = [it for it in items if not os.path.exists(os.path.join(concepts_dir, f"{it['id']}.png"))]
     if not todo:
         print(f"Stage 1: all {len(items)} concept PNGs already present.", flush=True)
         return
-    print(f"\n=== STAGE 1 (A100 BF16): Generating {len(todo)} concept renders via shuttle-3.1-aesthetic ===", flush=True)
-    pipe = FluxPipeline.from_pretrained("shuttleai/shuttle-3.1-aesthetic", torch_dtype=torch.bfloat16)
     vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3) if torch.cuda.is_available() else 0
-    if vram_gb >= 38:
-        pipe.to("cuda")
+    cc_major = torch.cuda.get_device_capability(0)[0] if torch.cuda.is_available() else 0
+    use_ssd1b = (cc_major < 8 or vram_gb < 20)
+    if use_ssd1b:
+        print(f"\n=== STAGE 1 (T4/FP16 Apache-2.0): Generating {len(todo)} concept renders via segmind/SSD-1B ===", flush=True)
+        pipe = StableDiffusionXLPipeline.from_pretrained("segmind/SSD-1B", torch_dtype=torch.float16, use_safetensors=True, variant="fp16").to("cuda")
+        neg = "ugly, blurry, dark background, complex background, scenery, floor shadow, text, watermark, multiple objects, cropped, cut off"
+        for i, it in enumerate(todo):
+            t0 = time.time()
+            seed = (seeds or {}).get(it["id"], 42 + i * 7)
+            gen = torch.Generator("cuda").manual_seed(seed)
+            img = pipe(it["prompt"], negative_prompt=neg, height=768, width=768, guidance_scale=7.5, num_inference_steps=20, generator=gen).images[0]
+            img.save(os.path.join(concepts_dir, f"{it['id']}.png"))
+            print(f"  [{i+1}/{len(todo)}] {it['id']}.png ({time.time()-t0:.1f}s)", flush=True)
     else:
-        pipe.enable_model_cpu_offload()
-    for i, it in enumerate(todo):
-        t0 = time.time()
-        seed = (seeds or {}).get(it["id"], 42 + i * 7)
-        gen = torch.Generator("cuda" if torch.cuda.is_available() else "cpu").manual_seed(seed)
-        img = pipe(it["prompt"], height=768, width=768, guidance_scale=3.5, num_inference_steps=4, generator=gen).images[0]
-        img.save(os.path.join(concepts_dir, f"{it['id']}.png"))
-        print(f"  [{i+1}/{len(todo)}] {it['id']}.png ({time.time()-t0:.1f}s)", flush=True)
+        print(f"\n=== STAGE 1 (BF16 Apache-2.0): Generating {len(todo)} concept renders via shuttle-3.1-aesthetic ===", flush=True)
+        pipe = FluxPipeline.from_pretrained("shuttleai/shuttle-3.1-aesthetic", torch_dtype=torch.bfloat16)
+        if vram_gb >= 38:
+            pipe.to("cuda")
+        else:
+            pipe.enable_model_cpu_offload()
+        for i, it in enumerate(todo):
+            t0 = time.time()
+            seed = (seeds or {}).get(it["id"], 42 + i * 7)
+            gen = torch.Generator("cuda" if torch.cuda.is_available() else "cpu").manual_seed(seed)
+            img = pipe(it["prompt"], height=768, width=768, guidance_scale=3.5, num_inference_steps=4, generator=gen).images[0]
+            img.save(os.path.join(concepts_dir, f"{it['id']}.png"))
+            print(f"  [{i+1}/{len(todo)}] {it['id']}.png ({time.time()-t0:.1f}s)", flush=True)
     del pipe
     gc.collect()
     if torch.cuda.is_available():
@@ -673,40 +686,73 @@ def render_concepts(items, concepts_dir, seeds=None):
 
 
 def generate_3d_meshes(items, concepts_dir, raw_dir):
+    import types
     import numpy as np
     import torch
     from PIL import Image
-    from rembg import remove
+    import rembg
+    import mcubes
 
     todo = [it for it in items if not os.path.exists(os.path.join(raw_dir, f"{it['id']}.glb"))]
     if not todo:
         print(f"Stage 2: all {len(items)} raw 3D GLBs already present.", flush=True)
         return
 
-    print(f"\n=== STAGE 2 (A100 High-Res mc_res=320): Forging {len(todo)} 3D PBR meshes ===", flush=True)
+    if "torchmcubes" not in sys.modules:
+        try:
+            import torchmcubes  # noqa: F401
+        except ImportError:
+            shim = types.ModuleType("torchmcubes")
+            def _mc(vol, thresh):
+                v, t = mcubes.marching_cubes(vol.detach().cpu().numpy(), float(thresh))
+                return torch.from_numpy(v.astype(np.float32)), torch.from_numpy(t.astype(np.int64))
+            shim.marching_cubes = _mc
+            sys.modules["torchmcubes"] = shim
+
+    print(f"\n=== STAGE 2 (TripoSR + PyMCubes low-RAM): Forging {len(todo)} 3D PBR meshes ===", flush=True)
     sys.path.insert(0, "/content/TripoSR")
     from tsr.system import TSR
     from tsr.utils import remove_background, resize_foreground
 
+    # Pass 2A: Lightweight u2netp (4.7 MB vs 1.02 GB bria!) background removal BEFORE loading TripoSR -> saves ~3 GB RAM!
+    rembg_session = rembg.new_session("u2netp")
+    clean_dir = os.path.join(os.path.dirname(raw_dir), "concepts_nobg")
+    os.makedirs(clean_dir, exist_ok=True)
+    for it in todo:
+        cpath = os.path.join(clean_dir, f"{it['id']}.png")
+        if os.path.exists(cpath):
+            continue
+        img = Image.open(os.path.join(concepts_dir, f"{it['id']}.png")).convert("RGB")
+        img = remove_background(img, rembg_session)
+        img = resize_foreground(img, 0.85)
+        arr = np.array(img).astype(np.float32) / 255.0
+        if arr.ndim == 3 and arr.shape[2] == 4:
+            rgb = arr[:, :, :3] * arr[:, :, 3:4] + (1.0 - arr[:, :, 3:4]) * 0.5
+        else:
+            rgb = arr
+        Image.fromarray((rgb * 255.0).clip(0, 255).astype(np.uint8)).save(cpath)
+    del rembg_session
+    gc.collect()
+
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = TSR.from_pretrained("stabilityai/TripoSR", config_name="config.yaml", weight_name="model.ckpt")
-    model.renderer.set_chunk_size(8192)
+    model.renderer.set_chunk_size(4096)
     model.to(device)
-    mc_res = 320 if (torch.cuda.is_available() and torch.cuda.get_device_properties(0).total_memory > 38 * 1024**3) else 256
+    vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3) if torch.cuda.is_available() else 0
+    mc_res = 320 if vram_gb > 38 else (256 if vram_gb > 20 else 224)
 
     for i, it in enumerate(todo):
         t0 = time.time()
-        img = Image.open(os.path.join(concepts_dir, f"{it['id']}.png")).convert("RGBA")
-        img = remove_background(img, lambda x: remove(x))
-        img = resize_foreground(img, 0.85)
-        arr = np.array(img).astype(np.float32) / 255.0
-        rgb = arr[:, :, :3] * arr[:, :, 3:4] + (1.0 - arr[:, :, 3:4]) * 0.5
-        clean_img = Image.fromarray((rgb * 255.0).astype(np.uint8))
+        clean_img = Image.open(os.path.join(clean_dir, f"{it['id']}.png")).convert("RGB")
         with torch.no_grad():
             scene_codes = model([clean_img], device=device)
         meshes = model.extract_mesh(scene_codes, has_vertex_color=True, resolution=mc_res)
         raw_path = os.path.join(raw_dir, f"{it['id']}.glb")
         meshes[0].export(raw_path)
+        del scene_codes, meshes
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
         print(f"  [{i+1}/{len(todo)}] {it['id']}.glb (mc_res={mc_res}, {time.time()-t0:.1f}s)", flush=True)
 
     del model
@@ -766,11 +812,14 @@ def run_vlm_4angle_gate(items, turntables_dir):
     from PIL import Image
     from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 
-    print(f"\n=== STAGE 4A (A100): Live Qwen2.5-VL-7B 4-Angle 3D Mesh Visual Quality Gate ===", flush=True)
-    model_id = "Qwen/Qwen2.5-VL-7B-Instruct"
+    vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3) if torch.cuda.is_available() else 0
+    cc_major = torch.cuda.get_device_capability(0)[0] if torch.cuda.is_available() else 0
+    model_id = "Qwen/Qwen2.5-VL-3B-Instruct" if vram_gb < 20 else "Qwen/Qwen2.5-VL-7B-Instruct"
+    dtype = torch.float16 if cc_major < 8 else torch.bfloat16
+    print(f"\n=== STAGE 4A: Live {model_id} ({dtype}) 4-Angle 3D Mesh Visual Quality Gate ===", flush=True)
     processor = AutoProcessor.from_pretrained(model_id)
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-        model_id, torch_dtype=torch.bfloat16, device_map="auto"
+        model_id, torch_dtype=dtype, device_map="auto", low_cpu_mem_usage=True
     )
 
     grades = {}
@@ -890,11 +939,15 @@ def main():
     )
 
     # Stage 4B: Live Godot 4.4.1 AnimationPlayer + Skeleton3D Verification!
-    gd_script = os.path.join(OUT_ROOT, "verify_godot_anims.gd")
+    gd_proj = "/tmp/gd_anim_proj"
+    os.makedirs(gd_proj, exist_ok=True)
+    with open(os.path.join(gd_proj, "project.godot"), "w") as f:
+        f.write('config_version=5\n[application]\nconfig/name="AnimVerify"\n')
+    gd_script = os.path.join(gd_proj, "verify_godot_anims.gd")
     gd_report = os.path.join(pantry_dir, "godot_anim_verify.json")
     with open(gd_script, "w") as f:
         f.write(GODOT_ANIM_VERIFY_GDS)
-    sh(f"{GODOT_BIN} --headless --script {gd_script} -- {os.path.join(pantry_dir, 'assets')} {gd_report}")
+    sh(f"{GODOT_BIN} --headless --path {gd_proj} --script {gd_script} -- {os.path.join(pantry_dir, 'assets')} {gd_report}")
     with open(gd_report) as f:
         godot_verify = json.load(f)
 

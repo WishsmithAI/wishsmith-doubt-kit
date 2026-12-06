@@ -81,6 +81,18 @@ export function fixGdscriptsInProject(absDir, apply = false) {
         changed = true;
       }
 
+      // FIX-ANIM-01: Guard bare `$AnimationPlayer.play("...")` against missing node / missing animation crash!
+      const animMatch = next.match(/^(\s*)\$AnimationPlayer\.play\(\s*(["'])([^"']+)\2\s*\)\s*$/);
+      if (animMatch) {
+        const [, indent, q, animName] = animMatch;
+        outLines.push(`${indent}var _ws_ap := get_node_or_null("AnimationPlayer") as AnimationPlayer`);
+        outLines.push(`${indent}if _ws_ap != null and _ws_ap.has_animation(${q}${animName}${q}):`);
+        outLines.push(`${indent}\t_ws_ap.play(${q}${animName}${q})`);
+        fixes.push({ code: 'FIX-ANIM-01', file: `${rel}:${ln}`, detail: `guarded bare $AnimationPlayer.play(${q}${animName}${q}) with null + has_animation() check` });
+        changed = true;
+        return;
+      }
+
       outLines.push(next);
     });
 

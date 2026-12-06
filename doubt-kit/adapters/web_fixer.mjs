@@ -157,6 +157,17 @@ export function runWebAutoFix(projectDir, opts = {}) {
       });
       return 'requestAnimationFrame(';
     });
+    // 6. FIX-WEB-API-01: Guard unguarded static-web fetch('/api/...') calls so offline/Pages builds never fire HTTP 404
+    if (!next.includes('__WISHSMITH_STUDIO_API__')) {
+      next = next.replace(/\bfetch\(\s*(['"])(\/api\/[^'"]+)\1\s*\)/g, (full, q, apiPath) => {
+        fixes.push({
+          code: 'FIX-WEB-API-01',
+          file: relFile,
+          detail: `Guarded unguarded static fetch(${q}${apiPath}${q}) behind window.__WISHSMITH_STUDIO_API__`,
+        });
+        return `(window.__WISHSMITH_STUDIO_API__ ? fetch(${q}${apiPath}${q}) : Promise.resolve(new Response('{}', { status: 200 })))`;
+      });
+    }
     return next;
   };
 

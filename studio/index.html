@@ -115,6 +115,7 @@
         <button class="btn primary" type="submit">Create World</button>
       </form>
       <div class="pills">
+        <label class="btn" style="cursor:pointer" title="Inspect any .glb 3D model for triangles, Skeleton3D bones, glTF animations, and Godot 4.4.1 WebP compatibility">Inspect .GLB<input id="glbInput" type="file" accept=".glb" style="display:none" /></label>
         <button class="btn" id="btnExport" type="button" title="Download this custom 3D world as a standalone zero-install offline HTML5 game">Export Game</button>
         <span class="pill" id="guardPill">Doubt Kit: PASS 100/100</span>
         <span class="pill blue" id="modelPill">Engine: Offline 3D Ready</span>
@@ -164,10 +165,11 @@
         <div class="sec-title">Live AI Co-Player (Wishsmith Passport)</div>
         <div class="chips">
           <button class="chip coplay-chip" data-cmd="build me a mansion 6 blocks east" type="button">Build mansion 6 east</button>
+          <button class="chip coplay-chip" data-cmd="build a castle keep with moat" type="button">Castle keep + moat</button>
+          <button class="chip coplay-chip" data-cmd="build a lighthouse 5 blocks north" type="button">Lighthouse north</button>
           <button class="chip coplay-chip" data-cmd="add a red roof and 4 glowing lanterns" type="button">Add roof &amp; 4 lanterns</button>
           <button class="chip coplay-chip" data-cmd="spawn a friendly koala and windmill" type="button">Spawn koala &amp; windmill</button>
           <button class="chip coplay-chip" data-cmd="race me in your own kart!" type="button">Race me in a kart!</button>
-          <button class="chip coplay-chip" data-cmd="make it starry night with lanterns" type="button">Starry lanterns</button>
           <button class="chip" id="btnUndo" type="button">Undo / Restore</button>
         </div>
 
@@ -352,6 +354,75 @@
       return out;
     }
 
+    function buildCastleBlueprint(ox, oz, withMoat) {
+      const out = [];
+      for (let dx = -2; dx <= 2; dx++) {
+        for (let dz = -2; dz <= 2; dz++) {
+          const corner = Math.abs(dx) === 2 && Math.abs(dz) === 2;
+          const edge = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+          const gate = dz === 2 && Math.abs(dx) <= 0;
+          if (corner) {
+            for (let y = 0; y < 4; y++) out.push({ x: ox + dx, y, z: oz + dz, kind: 'stone' });
+            out.push({ x: ox + dx, y: 4, z: oz + dz, kind: 'roof' });
+          } else if (edge && !gate) {
+            out.push({ x: ox + dx, y: 0, z: oz + dz, kind: 'stone' });
+            out.push({ x: ox + dx, y: 1, z: oz + dz, kind: 'stone' });
+            if ((dx + dz) % 2 === 0) out.push({ x: ox + dx, y: 2, z: oz + dz, kind: 'stone' });
+          }
+        }
+      }
+      if (withMoat) {
+        for (let d = -3; d <= 3; d++) {
+          out.push({ x: ox + d, y: 0, z: oz - 3, kind: 'water' });
+          out.push({ x: ox - 3, y: 0, z: oz + d, kind: 'water' });
+          out.push({ x: ox + 3, y: 0, z: oz + d, kind: 'water' });
+        }
+      }
+      out.push({ x: ox - 1, y: 0, z: oz + 3, kind: 'lantern' });
+      out.push({ x: ox + 1, y: 0, z: oz + 3, kind: 'lantern' });
+      return out;
+    }
+
+    function buildLighthouseBlueprint(ox, oz) {
+      const out = [];
+      for (let y = 0; y < 6; y++) {
+        const k = y === 5 ? 'lantern' : (y % 2 === 0 ? 'stone' : 'roof');
+        out.push({ x: ox, y, z: oz, kind: k });
+        if (y < 2) {
+          out.push({ x: ox + 1, y, z: oz, kind: 'stone' });
+          out.push({ x: ox - 1, y, z: oz, kind: 'stone' });
+          out.push({ x: ox, y, z: oz + 1, kind: 'stone' });
+          out.push({ x: ox, y, z: oz - 1, kind: 'stone' });
+        }
+      }
+      return out;
+    }
+
+    function inspectGlbBytes(fileName, arrayBuf) {
+      try {
+        const dv = new DataView(arrayBuf);
+        if (arrayBuf.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67) {
+          addMsg('sys', `GLB Inspector: "${fileName}" is not a valid binary glTF 2.0 (.glb) file.`);
+          return;
+        }
+        const jsonLen = dv.getUint32(12, true);
+        const jsonTxt = new TextDecoder('utf-8').decode(new Uint8Array(arrayBuf, 20, jsonLen));
+        const gltf = JSON.parse(jsonTxt);
+        const meshes = gltf.meshes || [];
+        const anims = (gltf.animations || []).map((a) => a.name || 'unnamed');
+        const skins = gltf.skins || [];
+        const joints = skins.reduce((s, sk) => s + (sk.joints?.length || 0), 0);
+        const exts = gltf.extensionsUsed || [];
+        const hasDraco = exts.includes('KHR_draco_mesh_compression') || exts.includes('KHR_mesh_quantization');
+        const badWebp = (gltf.textures || []).some((t) => t.source === undefined && t.extensions?.EXT_texture_webp?.source !== undefined);
+        const kb = (arrayBuf.byteLength / 1024).toFixed(1);
+        const verdict = (!hasDraco && !badWebp) ? 'GODOT 4.4.1 PASS' : (badWebp ? 'NEEDS FIX-GLB-01 (WebP source)' : 'BLOCKED (Draco/Quant)');
+        addMsg('ai', `GLB Inspector [${fileName} · ${kb} KB]: ${verdict} · Meshes: ${meshes.length} · Bones: ${joints} · Animations (${anims.length}): ${anims.length ? anims.join(', ') : 'static'}`);
+      } catch (err) {
+        addMsg('sys', `GLB Inspector error on "${fileName}": ${err.message}`);
+      }
+    }
+
     function loadPreset(preset, customTitle) {
       state.genre = preset;
       state.blocks = [];
@@ -528,7 +599,15 @@
         );
         addMsg('ai', 'Activated Starry Night sky and placed 4 glowing village lanterns around the courtyard!');
       }
-      if (low.includes('mansion') || low.includes('castle') || low.includes('house') || low.includes('tower')) {
+      if (low.includes('castle') || low.includes('keep') || low.includes('fort')) {
+        const bp = buildCastleBlueprint(4, -2, low.includes('moat') || low.includes('water'));
+        state.buildQueue.push(...bp);
+        addMsg('ai', `Raising a 4-tower Stone Castle Keep${low.includes('moat') ? ' with water moat' : ''} (${bp.length} grounded blocks verified by DoubtKitGuard)!`);
+      } else if (low.includes('lighthouse') || low.includes('tower')) {
+        const bp = buildLighthouseBlueprint(4, -4);
+        state.buildQueue.push(...bp);
+        addMsg('ai', `Building a glowing 6-story Coastal Lighthouse beacon (${bp.length} grounded blocks verified by DoubtKitGuard)!`);
+      } else if (low.includes('mansion') || low.includes('house')) {
         const eastMatch = low.match(/(\d+)\s*blocks?\s*east/);
         const dist = eastMatch ? Math.min(7, Math.max(4, Number(eastMatch[1]))) : 5;
         const ox = Math.min(7, Math.round(state.player.x + dist));
@@ -830,12 +909,32 @@
         state.aiBuddy.z += (state.aiBuddy.tz - state.aiBuddy.z) * Math.min(1, dt * 4.5);
       }
 
-      // Player Controls (WASD / Arrows)
+      // Player Controls (WASD / Arrows + Live Xbox / Standard Gamepad!)
       let mx = 0, mz = 0;
       if (state.keys['ArrowUp'] || state.keys['KeyW']) mz -= 1;
       if (state.keys['ArrowDown'] || state.keys['KeyS']) mz += 1;
       if (state.keys['ArrowLeft'] || state.keys['KeyA']) mx -= 1;
       if (state.keys['ArrowRight'] || state.keys['KeyD']) mx += 1;
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      const gp = pads && pads[0];
+      if (gp) {
+        if (Math.abs(gp.axes[0] || 0) > 0.22) mx += gp.axes[0];
+        if (Math.abs(gp.axes[1] || 0) > 0.22) mz += gp.axes[1];
+        if (gp.buttons[12]?.pressed) mz -= 1;
+        if (gp.buttons[13]?.pressed) mz += 1;
+        if (gp.buttons[14]?.pressed) mx -= 1;
+        if (gp.buttons[15]?.pressed) mx += 1;
+        if (gp.buttons[0]?.pressed && !state._gpA) triggerPrimaryAction();
+        if (gp.buttons[1]?.pressed && !state._gpB && state.snapshots.length) restoreSnapshot(state.snapshots[state.snapshots.length - 1].id);
+        if (gp.buttons[3]?.pressed && !state._gpY) handleCoplayCommand('build me a mansion 6 blocks east');
+        if (gp.buttons[4]?.pressed && !state._gpLB) state.camAngle -= Math.PI / 2;
+        if (gp.buttons[5]?.pressed && !state._gpRB) state.camAngle += Math.PI / 2;
+        state._gpA = Boolean(gp.buttons[0]?.pressed);
+        state._gpB = Boolean(gp.buttons[1]?.pressed);
+        state._gpY = Boolean(gp.buttons[3]?.pressed);
+        state._gpLB = Boolean(gp.buttons[4]?.pressed);
+        state._gpRB = Boolean(gp.buttons[5]?.pressed);
+      }
       const spd = state.genre === 'kart' ? 7.5 : 5.2;
       const len = Math.hypot(mx, mz) || 1;
       state.player.vx = (mx / len) * spd * (mx || mz ? 1 : 0);
@@ -1028,6 +1127,27 @@
       }
     }
 
+    function triggerPrimaryAction() {
+      if (state.genre === 'minigolf') {
+        state.strokes++;
+        state.ball.vx = 10.5;
+        state.ball.vz = (state.player.z - state.ball.z) * 1.8;
+        spawnBurst(state.ball.x, 0.3, state.ball.z, '#ffffff', 8);
+      } else if (state.genre === 'voxel') {
+        const bx = Math.round(state.player.x + 1.5);
+        const bz = Math.round(state.player.z);
+        if (placeBlockImmediate({ x: bx, y: 0, z: bz, kind: 'stone' })) {
+          spawnBurst(bx, 0.6, bz, '#38bdf8', 8);
+        }
+      } else if (state.genre === 'sanctuary' || state.genre === 'party') {
+        state.score += 50;
+        spawnBurst(state.player.x, 0.8, state.player.z, '#facc15', 14);
+      } else if (state.player.onGround) {
+        state.player.vy = 8.8;
+        state.player.onGround = false;
+      }
+    }
+
     // Keyboard & UI Events
     window.addEventListener('keydown', (e) => {
       if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
@@ -1039,25 +1159,23 @@
       }
       if (e.code === 'Space') {
         e.preventDefault();
-        if (state.genre === 'minigolf') {
-          state.strokes++;
-          state.ball.vx = 10.5;
-          state.ball.vz = (state.player.z - state.ball.z) * 1.8;
-          spawnBurst(state.ball.x, 0.3, state.ball.z, '#ffffff', 8);
-        } else if (state.genre === 'voxel') {
-          const bx = Math.round(state.player.x + 1.5);
-          const bz = Math.round(state.player.z);
-          if (placeBlockImmediate({ x: bx, y: 0, z: bz, kind: 'stone' })) {
-            spawnBurst(bx, 0.6, bz, '#38bdf8', 8);
-          }
-        } else if (state.genre === 'sanctuary' || state.genre === 'party') {
-          state.score += 50;
-          spawnBurst(state.player.x, 0.8, state.player.z, '#facc15', 14);
-        } else if (state.player.onGround) {
-          state.player.vy = 8.8;
-          state.player.onGround = false;
-        }
+        triggerPrimaryAction();
       }
+    });
+    window.addEventListener('gamepadconnected', (e) => {
+      modelPill.textContent = `Xbox/Gamepad Connected`;
+      addMsg('sys', `Controller connected (${e.gamepad.id.slice(0, 32)}): Left Stick Move · A Action · B Undo · Y AI Mansion · LB/RB Orbit!`);
+    });
+    document.getElementById('glbInput').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (f) inspectGlbBytes(f.name, await f.arrayBuffer());
+      e.target.value = '';
+    });
+    canvas.addEventListener('dragover', (e) => e.preventDefault());
+    canvas.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      const f = e.dataTransfer?.files?.[0];
+      if (f && f.name.toLowerCase().endsWith('.glb')) inspectGlbBytes(f.name, await f.arrayBuffer());
     });
     window.addEventListener('keyup', (e) => { state.keys[e.code] = false; });
 

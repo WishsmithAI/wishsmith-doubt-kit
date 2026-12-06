@@ -466,6 +466,7 @@ export function runMuseumSuite(opts = {}) {
     ['MM-WEB-013_clipped_offscreen_hud', 'MM-WEB-013_AUTOFIX_HUD_CLIP', 'FIX-WEB-HUD-01', true],
     ['MM-WEB-014_zero_sized_canvas', 'MM-WEB-014_AUTOFIX_CANVAS_SIZE', 'FIX-WEB-CANVAS-01', true],
     ['MM-WEB-023_canvas_requestanimationframe_hallucination', 'MM-WEB-023_AUTOFIX_CANVAS_RAF', 'FIX-WEB-RAF-01', false],
+    ['MM-081_web_unresolved_api_fetch_404', 'MM-081_AUTOFIX_WEB_API_404', 'FIX-WEB-API-01', true],
   ]) {
     const wDir = join(KNOWN_DIR, caseName);
     if (existsSync(wDir)) {
@@ -504,6 +505,25 @@ export function runMuseumSuite(opts = {}) {
         results.push({ id: 'MM-079_AUTOFIX_GLB_WEBP', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
       } finally {
         rmSync(tmpG, { recursive: true, force: true });
+      }
+    }
+  }
+
+  // Godot 4 unguarded $AnimationPlayer.play() null-crash auto-repair check (FIX-ANIM-01)
+  {
+    const aDir = join(KNOWN_DIR, 'MM-080_godot4_unsafe_animation_play_null');
+    if (existsSync(aDir)) {
+      const tmpA = mkdtempSync(join(tmpdir(), 'wishsmith-anim-fix-'));
+      try {
+        cpSync(aDir, tmpA, { recursive: true });
+        const fixRes = runFloatFix(tmpA, { apply: true, godotPath });
+        const postCheck = runFloatCheck(tmpA, { tier: godotPath ? 'full' : 'fast', godotPath });
+        const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-ANIM-01');
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: 'MM-080_AUTOFIX_GODOT_ANIM_GUARD', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+      } finally {
+        rmSync(tmpA, { recursive: true, force: true });
       }
     }
   }

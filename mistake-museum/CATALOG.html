@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wishsmith AI — Mistake Museum Encyclopedia (190 Live Checks)</title>
+  <title>Wishsmith AI — Mistake Museum Encyclopedia (192 Live Checks)</title>
   <style>
     :root { --bg:#0b1120; --surface:#111827; --surface2:#1e293b; --border:#283548; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
     * { box-sizing:border-box; }
@@ -51,11 +51,11 @@
       <h1>The Mistake Museum</h1>
       <p class="sub">Every bug we caught in Godot 4, HTML5/WebGL, Unity, GLB assets, and Recipes is permanently preserved as an automated regression trap and paired with false-positive guards.</p>
       <div class="stats">
-        <div class="stat"><span>Total Live Checks</span><strong>190</strong></div>
+        <div class="stat"><span>Total Live Checks</span><strong>192</strong></div>
         <div class="stat"><span>Failure Traps</span><strong>124</strong></div>
         <div class="stat"><span>Known-Good Guards</span><strong>30</strong></div>
-        <div class="stat"><span>Auto-Fix Proofs</span><strong>36</strong></div>
-        <div class="stat"><span>Auto-Fixable Cases</span><strong>75</strong></div>
+        <div class="stat"><span>Auto-Fix Proofs</span><strong>38</strong></div>
+        <div class="stat"><span>Auto-Fixable Cases</span><strong>79</strong></div>
       </div>
     </header>
 
@@ -71,7 +71,7 @@
         <button class="pill-btn" id="btn-fix" onclick="toggleFlag('autofix', this)">Auto-Fixable Only</button>
         <input id="q" type="search" class="search" placeholder="Search ID, error code (e.g. FC-RT-SUNK, FC-WEB), or bug description..." oninput="renderFilter()" />
       </div>
-      <div class="count-note" id="count-note">Showing 190 of 190 checks</div>
+      <div class="count-note" id="count-note">Showing 192 of 192 checks</div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>ID</th><th>Type</th><th>Engine</th><th>Expected Code</th><th>Tier</th><th>Auto-Fix</th><th>Description</th></tr></thead>
@@ -1264,7 +1264,7 @@
       <tr class="cat-row"
           data-engine="godot4"
           data-cat="failure"
-          data-autofix="0"
+          data-autofix="1"
           data-tier="godot-rt"
           data-search="mm-080_godot4_unsafe_animation_play_null godot 4 runtime crash calling animationplayer.play on missing node (fc-rt-err) fc-rt-err godot4 failure godot-rt">
         <td><code class="id-tag">MM-080_godot4_unsafe_animation_play_null</code></td>
@@ -1272,14 +1272,14 @@
         <td><span class="eng-tag eng-godot4">Godot 4</span></td>
         <td><code class="code-tag">FC-RT-ERR</code></td>
         <td><span class="tier-tag">godot-rt</span></td>
-        <td><span class="no">No</span></td>
+        <td><span class="yes">Yes</span></td>
         <td>Godot 4 runtime crash calling AnimationPlayer.play on missing node (FC-RT-ERR)</td>
       </tr>
 
       <tr class="cat-row"
           data-engine="web"
           data-cat="failure"
-          data-autofix="0"
+          data-autofix="1"
           data-tier="browser"
           data-search="mm-081_web_unresolved_api_fetch_404 html5 static game firing unguarded fetch(&#39;/api/*&#39;) causing http 404 caught live via cdp (fc-res-01) fc-res-01 web failure browser">
         <td><code class="id-tag">MM-081_web_unresolved_api_fetch_404</code></td>
@@ -1287,7 +1287,7 @@
         <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
         <td><code class="code-tag">FC-RES-01</code></td>
         <td><span class="tier-tag">browser</span></td>
-        <td><span class="no">No</span></td>
+        <td><span class="yes">Yes</span></td>
         <td>HTML5 static game firing unguarded fetch(&#39;/api/*&#39;) causing HTTP 404 caught live via CDP (FC-RES-01)</td>
       </tr>
 
@@ -2841,6 +2841,21 @@
           data-cat="autofix"
           data-autofix="1"
           data-tier="static"
+          data-search="mm-081_autofix_web_api_404 live deterministic auto-fix &amp; post-check proof (mm-081_autofix_web_api_404) autofix_pass web autofix static">
+        <td><code class="id-tag">MM-081_AUTOFIX_WEB_API_404</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-web">HTML5 / WebGL</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-081_AUTOFIX_WEB_API_404)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="web"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
           data-search="mm-079_autofix_glb_webp live deterministic auto-fix &amp; post-check proof (mm-079_autofix_glb_webp) autofix_pass web autofix static">
         <td><code class="id-tag">MM-079_AUTOFIX_GLB_WEBP</code></td>
         <td><span class="badge fix">AUTOFIX-E2E</span></td>
@@ -2849,6 +2864,21 @@
         <td><span class="tier-tag">static</span></td>
         <td><span class="yes">Yes</span></td>
         <td>Live deterministic auto-fix &amp; post-check proof (MM-079_AUTOFIX_GLB_WEBP)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-080_autofix_godot_anim_guard live deterministic auto-fix &amp; post-check proof (mm-080_autofix_godot_anim_guard) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-080_AUTOFIX_GODOT_ANIM_GUARD</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-080_AUTOFIX_GODOT_ANIM_GUARD)</td>
       </tr>
 
       <tr class="cat-row"

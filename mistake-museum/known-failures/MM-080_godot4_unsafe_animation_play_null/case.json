@@ -3,6 +3,6 @@
   "title": "Godot 4 runtime crash calling AnimationPlayer.play on missing node (FC-RT-ERR)",
   "kind": "project",
   "expectedCode": "FC-RT-ERR",
-  "autoFixable": false,
+  "autoFixable": true,
   "requiresGodot": true
 }

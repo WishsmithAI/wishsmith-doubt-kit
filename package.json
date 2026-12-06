@@ -1,7 +1,7 @@
 {
   "name": "@wishsmithai/wishsmith-doubt-kit",
-  "version": "0.9.0",
-  "description": "Wishsmith AI (wishsmithai.ai) offline multi-engine Doubt Kit (Godot 4, HTML5/WebGL CDP, offline Unity YAML/C#, universal GLB w/ Draco & EXT_texture_webp guards), dual-target Godot+HTML5 recipe compiler, FIX-TSCN-03 + FIX-GLB-01 self-healing loop (wishsmith heal), offline HTML Diagnostic Studio, 10-tool MCP server, 188-check Mistake Museum, 212-seed 300-repo OSS hunter, WishBench-QA v2/v3-heldout, and 19-model GPU leaderboard.",
+  "version": "0.10.0",
+  "description": "Wishsmith AI (wishsmithai.ai) offline multi-engine Doubt Kit (Godot 4, HTML5/WebGL CDP, offline Unity YAML/C#, universal GLB w/ Draco & EXT_texture_webp guards), 3D Wishsmith Studio (Xbox Gamepad + browser .GLB Inspector + live AI Co-Player), VLM Visual Playtest Judge, FIX-ANIM-01 & FIX-WEB-API-01 self-healing loop (38 closed-loop autofixes), 12-tool MCP server, 192-check Mistake Museum, WishBench-3D v4 (57 held-out tasks), Forge v2 upright rigged/animated GLB pipeline, and 20-model GPU leaderboard.",
   "type": "module",
   "license": "Apache-2.0",
   "repository": {

@@ -198,7 +198,7 @@ export function buildPagesSite(outDir) {
       <a class="card" href="./studio/index.html">
         <span class="pill">NEW: Interactive 3D Studio + AI Co-Player</span>
         <h2>Wishsmith Studio (60s Magic)</h2>
-        <p>Type a wish or play 6 instant 3D worlds (Mini-Golf, Sky Platformer, Kart Race vs AI Rival, Mansion Builder, Animal Sanctuary, Party Arena) with live AI building &amp; automatic pre-edit backup snapshots.</p>
+        <p>Type a wish or play 6 instant 3D worlds with keyboard, mouse, or <strong>Xbox Gamepad</strong> (Mini-Golf, Sky Platformer, Kart Race vs AI Rival, Mansion/Castle/Lighthouse Builder, Animal Sanctuary, Party Arena), live AI building, automatic pre-edit backup snapshots, and a zero-dep <strong>browser .GLB Inspector</strong>.</p>
         <span class="link">Launch Live 3D Studio Now &rarr;</span>
       </a>
       <a class="card" href="./museum/CATALOG.html">
@@ -244,9 +244,9 @@ export function buildPagesSite(outDir) {
         <span class="play">50 Voyager Skills &amp; RLVR Traces &rarr;</span>
       </a>
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-gamecoder">
-        <span class="pill">Open 7B &amp; 14B RLVR Models</span>
+        <span class="pill">Open 3B / 7B / 14B RLVR Models</span>
         <h3>wishsmith-gamecoder</h3>
-        <span class="play">#1 WishBench-QA (90.5% &middot; 100% Godot 4) &rarr;</span>
+        <span class="play">#1 14B (100% Godot 4) &middot; 3B Edge Co-Player (93.3% / 100% Racing) &rarr;</span>
       </a>
     </section>
 
