@@ -147,6 +147,15 @@ export function runAssetHygieneChecks(projectDir, opts = {}) {
           autoFixable: true,
         });
       }
+      if (info.ok && info.godotJpegIccIssues?.length > 0) {
+        findings.push({
+          severity: 'error',
+          code: 'FC-GLB-JPEG-01',
+          file: rel,
+          detail: `GLB embeds image/jpeg texture (${info.godotJpegIccIssues.join(', ')}); Godot 4.7.2 drops GLB JPEGs with ICC sequence=0 (godot#126124) — transcode to image/webp or image/png`,
+          autoFixable: false,
+        });
+      }
     }
   }
 

@@ -203,6 +203,7 @@ export function runStaticChecks(projectDir) {
   const projText = readFileSync(projPath, 'utf8');
   const usesJolt = /3d\/physics_engine\s*=\s*"Jolt Physics"/.test(projText);
   const joltAreasDetectStatic = /areas_detect_static_bodies\s*=\s*true/.test(projText);
+  const usesThreadedPhysics3d = /3d\/run_on_separate_thread\s*=\s*true/.test(projText);
   const usesGlCompat = /rendering_method\s*=\s*"gl_compatibility"/.test(projText);
   const isGodot45OrLater = /config\/features\s*=\s*PackedStringArray\([^)]*"4\.[5-9]"/.test(projText);
   const exportPresetsPath = join(absDir, 'export_presets.cfg');
@@ -216,9 +217,47 @@ export function runStaticChecks(projectDir) {
   const allFiles = walkFiles(absDir);
   const definedInputActions = parseProjectInputActions(projText);
   const hasProjectInputMap = definedInputActions.size > 0;
+
+  // Dual Xbox controller device 0/1 isolation check (block device=-1 joypad crosstalk in P1/P2 co-op projects)
+  const hasP1Actions = [...definedInputActions].some((a) => /^(?:p1_|player1_)/i.test(a));
+  const hasP2Actions = [...definedInputActions].some((a) => /^(?:p2_|player2_)/i.test(a));
+  if (hasP1Actions && hasP2Actions) {
+    const inputSectionIdx = projText.indexOf('[input]');
+    if (inputSectionIdx !== -1) {
+      const afterInput = projText.slice(inputSectionIdx + 7);
+      const nextHeaderMatch = afterInput.match(/\r?\n\[[A-Za-z0-9_./-]+\]/);
+      const inputBody = nextHeaderMatch ? afterInput.slice(0, nextHeaderMatch.index) : afterInput;
+      // Split top-level action blocks inside [input]
+      const actionBlocks = inputBody.split(/\r?\n(?=[A-Za-z0-9_.-]+\s*=\s*\{)/);
+      for (const blk of actionBlocks) {
+        const am = blk.match(/^\s*([A-Za-z0-9_.-]+)\s*=/);
+        if (!am) continue;
+        const actName = am[1];
+        const isP1 = /^(?:p1_|player1_)/i.test(actName);
+        const isP2 = /^(?:p2_|player2_)/i.test(actName);
+        const isSharedMove = /^(?:move_|jump\b|action\b)/i.test(actName);
+        if (!isP1 && !isP2 && !isSharedMove) continue;
+        for (const jm of blk.matchAll(/Object\(InputEventJoypad(?:Button|Motion)[^)]*"device"\s*:\s*(-?\d+)/g)) {
+          const dev = Number(jm[1]);
+          if (dev === -1) {
+            add('error', 'FC-INPUT-XBOX-01', 'project.godot', `Dual-player joypad crosstalk on '${actName}': InputEventJoypad binds device=-1 (all controllers); isolate P1 to device=0 and P2 to device=1`, false);
+          } else if (isP1 && dev !== 0) {
+            add('error', 'FC-INPUT-XBOX-01', 'project.godot', `P1 joypad action '${actName}' binds device=${dev} (expected device=0)`, false);
+          } else if (isP2 && dev !== 1) {
+            add('error', 'FC-INPUT-XBOX-01', 'project.godot', `P2 joypad action '${actName}' binds device=${dev} (expected device=1)`, false);
+          }
+        }
+      }
+    }
+  }
+
   for (const fullPath of allFiles) {
     if (!fullPath.endsWith('.gd')) continue;
     const gdText = readFileSync(fullPath, 'utf8');
+    if (usesThreadedPhysics3d && /\bSoftBody3D\b/.test(gdText)) {
+      const relGd = relative(absDir, fullPath).replace(/\\/g, '/');
+      add('error', 'FC-SOFTBODY-THREAD-01', relGd, 'SoftBody3D with physics/3d/run_on_separate_thread=true triggers Godot 4 crash (godot#126053)', false);
+    }
     for (const m of gdText.matchAll(/InputMap\.add_action\(\s*["']([^"']+)["']\s*\)/g)) {
       definedInputActions.add(m[1]);
     }
@@ -888,6 +927,9 @@ export function runStaticChecks(projectDir) {
       for (const { path, sec } of nodes) {
         const nodeType = sec.attrs.type || '';
         const nodeName = sec.attrs.name || path;
+        if (usesThreadedPhysics3d && nodeType === 'SoftBody3D') {
+          add('error', 'FC-SOFTBODY-THREAD-01', rel, `SoftBody3D '${nodeName}' with physics/3d/run_on_separate_thread=true triggers Godot 4 crash (godot#126053)`, false, { fileRel: rel, nodePath: path });
+        }
         const { localScale, worldPos, worldScale } = resolveWorldTransform(sec);
         const worldY = worldPos[1];
         const worldScaleY = worldScale[1];

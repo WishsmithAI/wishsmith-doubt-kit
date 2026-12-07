@@ -62,10 +62,31 @@ export function inspectGlbFile(filePath) {
     }
   }
 
+  // Locate BIN chunk (chunk 1) if present so embedded bufferView magic headers can be checked for JPEG SOI (0xFF 0xD8 0xFF)
+  const binChunkStart = 20 + chunkLen + 8;
+  const hasBinChunk = binChunkStart <= buf.length && buf.subarray(20 + chunkLen + 4, 20 + chunkLen + 8).toString('ascii') === 'BIN\0';
+  const bufferViews = Array.isArray(gltf.bufferViews) ? gltf.bufferViews : [];
+
   const externalImages = [];
-  for (const img of Array.isArray(gltf.images) ? gltf.images : []) {
+  const godotJpegIccIssues = [];
+  const imagesArr = Array.isArray(gltf.images) ? gltf.images : [];
+  for (let idx = 0; idx < imagesArr.length; idx++) {
+    const img = imagesArr[idx];
     if (typeof img?.uri === 'string' && !img.uri.startsWith('data:')) {
       externalImages.push(img.uri);
+    }
+    const mime = String(img?.mimeType || '').toLowerCase();
+    const uri = String(img?.uri || '').toLowerCase();
+    let isJpeg = mime === 'image/jpeg' || mime === 'image/jpg' || /\.jpe?g(?:\?|$)/.test(uri) || uri.startsWith('data:image/jpeg');
+    if (!isJpeg && hasBinChunk && Number.isInteger(img?.bufferView) && bufferViews[img.bufferView]) {
+      const bv = bufferViews[img.bufferView];
+      const off = binChunkStart + Number(bv.byteOffset || 0);
+      if (off + 3 <= buf.length && buf[off] === 0xff && buf[off + 1] === 0xd8 && buf[off + 2] === 0xff) {
+        isJpeg = true;
+      }
+    }
+    if (isJpeg) {
+      godotJpegIccIssues.push(`image[${idx}]:embedded_jpeg_godot_126124`);
     }
   }
 
@@ -107,6 +128,7 @@ export function inspectGlbFile(filePath) {
     unsupportedGodotExtensions,
     godotWebpCompatIssues,
     godotOmiColliderIssues,
+    godotJpegIccIssues,
   };
 }
 
