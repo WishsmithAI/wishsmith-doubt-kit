@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Wishsmith AI — Mistake Museum Encyclopedia (192 Live Checks)</title>
+  <title>Wishsmith AI — Mistake Museum Encyclopedia (200 Live Checks)</title>
   <style>
     :root { --bg:#0b1120; --surface:#111827; --surface2:#1e293b; --border:#283548; --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8; }
     * { box-sizing:border-box; }
@@ -51,11 +51,11 @@
       <h1>The Mistake Museum</h1>
       <p class="sub">Every bug we caught in Godot 4, HTML5/WebGL, Unity, GLB assets, and Recipes is permanently preserved as an automated regression trap and paired with false-positive guards.</p>
       <div class="stats">
-        <div class="stat"><span>Total Live Checks</span><strong>192</strong></div>
-        <div class="stat"><span>Failure Traps</span><strong>124</strong></div>
-        <div class="stat"><span>Known-Good Guards</span><strong>30</strong></div>
-        <div class="stat"><span>Auto-Fix Proofs</span><strong>38</strong></div>
-        <div class="stat"><span>Auto-Fixable Cases</span><strong>79</strong></div>
+        <div class="stat"><span>Total Live Checks</span><strong>200</strong></div>
+        <div class="stat"><span>Failure Traps</span><strong>128</strong></div>
+        <div class="stat"><span>Known-Good Guards</span><strong>31</strong></div>
+        <div class="stat"><span>Auto-Fix Proofs</span><strong>41</strong></div>
+        <div class="stat"><span>Auto-Fixable Cases</span><strong>85</strong></div>
       </div>
     </header>
 
@@ -71,7 +71,7 @@
         <button class="pill-btn" id="btn-fix" onclick="toggleFlag('autofix', this)">Auto-Fixable Only</button>
         <input id="q" type="search" class="search" placeholder="Search ID, error code (e.g. FC-RT-SUNK, FC-WEB), or bug description..." oninput="renderFilter()" />
       </div>
-      <div class="count-note" id="count-note">Showing 192 of 192 checks</div>
+      <div class="count-note" id="count-note">Showing 200 of 200 checks</div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>ID</th><th>Type</th><th>Engine</th><th>Expected Code</th><th>Tier</th><th>Auto-Fix</th><th>Description</th></tr></thead>
@@ -1292,6 +1292,66 @@
       </tr>
 
       <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-082_glb_omi_physics_missing_collider glb omi_physics_body omits collider.shape causing godot 4.4/4.7 empty staticbody3d (fc-glb-omi-01) fc-glb-omi-01 pantry failure static">
+        <td><code class="id-tag">MM-082_glb_omi_physics_missing_collider</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">FC-GLB-OMI-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>GLB OMI_physics_body omits collider.shape causing Godot 4.4/4.7 empty StaticBody3D (FC-GLB-OMI-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-083_godot4_inputmap_action_typo godot 4 script polls undefined inputmap action move_backward when project.godot defines move_back (fc-input-01) fc-input-01 godot4 failure static">
+        <td><code class="id-tag">MM-083_godot4_inputmap_action_typo</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-INPUT-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Godot 4 script polls undefined InputMap action move_backward when project.godot defines move_back (FC-INPUT-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="pantry"
+          data-cat="failure"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-084_godot4_static_glb_cache_leak godot 4 script caches gltfdocument/glb nodes in static var without _exit_tree() cleanup (fc-glb-cache-01) fc-glb-cache-01 pantry failure static">
+        <td><code class="id-tag">MM-084_godot4_static_glb_cache_leak</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-pantry">GLB Pantry</span></td>
+        <td><code class="code-tag">FC-GLB-CACHE-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Godot 4 script caches GLTFDocument/GLB nodes in static var without _exit_tree() cleanup (FC-GLB-CACHE-01)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="failure"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-085_godot4_bone_attachment_ready_grounding godot 4 script reads boneattachment3d global_position in _ready() before physics tick settle (fc-rig-ground-01) fc-rig-ground-01 godot4 failure static">
+        <td><code class="id-tag">MM-085_godot4_bone_attachment_ready_grounding</code></td>
+        <td><span class="badge fail">FAILURE</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">FC-RIG-GROUND-01</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Godot 4 script reads BoneAttachment3D global_position in _ready() before physics tick settle (FC-RIG-GROUND-01)</td>
+      </tr>
+
+      <tr class="cat-row"
           data-engine="godot4"
           data-cat="failure"
           data-autofix="0"
@@ -2162,6 +2222,21 @@
       </tr>
 
       <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="known-good"
+          data-autofix="0"
+          data-tier="static"
+          data-search="mm-good-16_dual_physics_glb_and_clean_exit_tree clean godot 4 project with dual-physics smart glb (omi collider.shape=0), exact inputmap action names, and _exit_tree glb cache cleanup expect_pass (0 findings) godot4 known-good static">
+        <td><code class="id-tag">MM-GOOD-16_dual_physics_glb_and_clean_exit_tree</code></td>
+        <td><span class="badge good">KNOWN-GOOD</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">EXPECT_PASS (0 findings)</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="no">No</span></td>
+        <td>Clean Godot 4 project with dual-physics Smart GLB (OMI collider.shape=0), exact InputMap action names, and _exit_tree GLB cache cleanup</td>
+      </tr>
+
+      <tr class="cat-row"
           data-engine="pantry"
           data-cat="known-good"
           data-autofix="0"
@@ -2879,6 +2954,51 @@
         <td><span class="tier-tag">static</span></td>
         <td><span class="yes">Yes</span></td>
         <td>Live deterministic auto-fix &amp; post-check proof (MM-080_AUTOFIX_GODOT_ANIM_GUARD)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-082_autofix_omi_collider live deterministic auto-fix &amp; post-check proof (mm-082_autofix_omi_collider) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-082_AUTOFIX_OMI_COLLIDER</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-082_AUTOFIX_OMI_COLLIDER)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-083_autofix_inputmap_typo live deterministic auto-fix &amp; post-check proof (mm-083_autofix_inputmap_typo) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-083_AUTOFIX_INPUTMAP_TYPO</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-083_AUTOFIX_INPUTMAP_TYPO)</td>
+      </tr>
+
+      <tr class="cat-row"
+          data-engine="godot4"
+          data-cat="autofix"
+          data-autofix="1"
+          data-tier="static"
+          data-search="mm-084_autofix_glb_cache_exit live deterministic auto-fix &amp; post-check proof (mm-084_autofix_glb_cache_exit) autofix_pass godot4 autofix static">
+        <td><code class="id-tag">MM-084_AUTOFIX_GLB_CACHE_EXIT</code></td>
+        <td><span class="badge fix">AUTOFIX-E2E</span></td>
+        <td><span class="eng-tag eng-godot4">Godot 4</span></td>
+        <td><code class="code-tag">AUTOFIX_PASS</code></td>
+        <td><span class="tier-tag">static</span></td>
+        <td><span class="yes">Yes</span></td>
+        <td>Live deterministic auto-fix &amp; post-check proof (MM-084_AUTOFIX_GLB_CACHE_EXIT)</td>
       </tr>
 
       <tr class="cat-row"

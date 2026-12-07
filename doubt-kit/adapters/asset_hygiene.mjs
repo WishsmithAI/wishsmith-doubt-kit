@@ -138,6 +138,15 @@ export function runAssetHygieneChecks(projectDir, opts = {}) {
           autoFixable: true,
         });
       }
+      if (info.ok && info.godotOmiColliderIssues?.length > 0) {
+        findings.push({
+          severity: 'error',
+          code: 'FC-GLB-OMI-01',
+          file: rel,
+          detail: `GLB has OMI_physics_body without collider.shape (${info.godotOmiColliderIssues.join(', ')}); Godot 4.4/4.7 requires collider={shape:0} for CollisionShape3D (auto-fixable via FIX-GLB-02)`,
+          autoFixable: true,
+        });
+      }
     }
   }
 

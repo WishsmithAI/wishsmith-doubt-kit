@@ -1,0 +1,11 @@
+config_version=5
+
+[application]
+config/name="MM-083 InputMap Typo"
+run/main_scene="res://scenes/main.tscn"
+
+[input]
+move_forward={}
+move_back={}
+move_left={}
+move_right={}

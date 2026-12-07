@@ -1,0 +1,9 @@
+{
+  "id": "MM-085_godot4_bone_attachment_ready_grounding",
+  "title": "Godot 4 script reads BoneAttachment3D global_position in _ready() before physics tick settle (FC-RIG-GROUND-01)",
+  "kind": "project",
+  "expectedCode": "FC-RIG-GROUND-01",
+  "autoFixable": false,
+  "requiresGodot": false,
+  "discoveredBy": "Day 4 Session 3 Rigged Skeleton3D Grounding Audit"
+}

@@ -172,6 +172,7 @@
           <button class="chip coplay-chip" data-cmd="spawn a friendly koala and windmill" type="button">Spawn koala &amp; windmill</button>
           <button class="chip coplay-chip" data-cmd="race me in your own kart!" type="button">Race me in a kart!</button>
           <button class="chip" id="btnUndo" type="button">Undo / Restore</button>
+          <button class="chip" id="btnGetModel" type="button" title="Copy 1-click Apache-2.0 Wishsmith-GameCoder-4B-v0.5 GGUF install command">Get 4B-v0.5 AI</button>
         </div>
 
         <div class="chat-log" id="chatLog"></div>
@@ -440,10 +441,15 @@
         const exts = gltf.extensionsUsed || [];
         const hasDraco = exts.includes('KHR_draco_mesh_compression') || exts.includes('KHR_mesh_quantization');
         const badWebp = (gltf.textures || []).some((t) => t.source === undefined && t.extensions?.EXT_texture_webp?.source !== undefined);
+        const badOmi = (gltf.nodes || []).some((n) => n?.extensions?.OMI_physics_body && n.extensions.OMI_physics_body.collider?.shape === undefined && n.extensions.OMI_physics_body.trigger?.shape === undefined);
+        const dualPhys = exts.includes('KHR_physics_rigid_bodies') && exts.includes('OMI_physics_body');
+        const sockets = Object.keys(gltf.asset?.extras?.wishsmith?.sockets || {});
         const kb = (arrayBuf.byteLength / 1024).toFixed(1);
-        const verdict = (!hasDraco && !badWebp) ? 'GODOT 4.4.1 PASS' : (badWebp ? 'NEEDS FIX-GLB-01 (WebP source)' : 'BLOCKED (Draco/Quant)');
-        addMsg('ai', `GLB Inspector [${fileName} · ${kb} KB]: ${verdict} · Meshes: ${meshes.length} · Bones: ${joints} · Animations (${anims.length}): ${anims.length ? anims.join(', ') : 'static'}`);
-        if (!hasDraco && !badWebp) playCoplayVoice('guide_glb_ok');
+        const verdict = (!hasDraco && !badWebp && !badOmi)
+          ? (dualPhys ? 'GODOT 4.4+4.7 DUAL-PHYSICS PASS' : 'GODOT 4.4.1 PASS')
+          : (badWebp ? 'NEEDS FIX-GLB-01 (WebP source)' : badOmi ? 'NEEDS FIX-GLB-02 (OMI collider.shape)' : 'BLOCKED (Draco/Quant)');
+        addMsg('ai', `GLB Inspector [${fileName} · ${kb} KB]: ${verdict} · Meshes: ${meshes.length} · Bones: ${joints} · Animations (${anims.length}): ${anims.length ? anims.join(', ') : 'static'}${sockets.length ? ` · Sockets: ${sockets.join(',')}` : ''}`);
+        if (!hasDraco && !badWebp && !badOmi) playCoplayVoice('guide_glb_ok');
       } catch (err) {
         addMsg('sys', `GLB Inspector error on "${fileName}": ${err.message}`);
       }
@@ -1220,6 +1226,11 @@
     document.getElementById('btnOrbit').onclick = () => { state.camAngle += Math.PI / 2; };
     document.getElementById('btnUndo').onclick = () => {
       if (state.snapshots.length) restoreSnapshot(state.snapshots[state.snapshots.length - 1].id);
+    };
+    document.getElementById('btnGetModel').onclick = () => {
+      const cmd = 'gh release download v0.5.0 -R WishsmithAI/wishsmith-gamecoder -p "*4b-v0.5*.gguf" && ./scripts/install_ollama.sh 4b-v05 ./wishsmith-gamecoder-4b-v0.5-Q3_K_M.gguf';
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(cmd).catch(() => {});
+      addMsg('sys', `100% Apache-2.0 Local AI (1.933 GiB Q3_K_M GGUF, runs in 3.9 GB VRAM): ${cmd}`);
     };
     document.getElementById('btnExport').onclick = () => {
       const payload = JSON.stringify({

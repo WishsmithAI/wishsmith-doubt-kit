@@ -1,10 +1,19 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { relative } from 'node:path';
-import { walkFiles } from '../../float-check/checks/static_checks.mjs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { parseProjectInputActions, resolveClosestInputAction, walkFiles } from '../../float-check/checks/static_checks.mjs';
 
 export function fixGdscriptsInProject(absDir, apply = false) {
   const fixes = [];
   const files = walkFiles(absDir).filter((f) => f.endsWith('.gd'));
+  const projPath = join(absDir, 'project.godot');
+  const definedInputActions = existsSync(projPath) ? parseProjectInputActions(readFileSync(projPath, 'utf8')) : new Set();
+  for (const fp of files) {
+    const t = readFileSync(fp, 'utf8');
+    for (const m of t.matchAll(/InputMap\.add_action\(\s*["']([^"']+)["']\s*\)/g)) {
+      definedInputActions.add(m[1]);
+    }
+  }
+  const hasProjectInputMap = definedInputActions.size > 0;
 
   for (const fullPath of files) {
     const rel = relative(absDir, fullPath).replace(/\\/g, '/');
@@ -81,6 +90,18 @@ export function fixGdscriptsInProject(absDir, apply = false) {
         changed = true;
       }
 
+      // FIX-GD-INPUT-01: Repair undefined InputMap action typos (e.g. move_backward -> move_back) when project.godot defines the real action
+      if (hasProjectInputMap && !next.trim().startsWith('#') && /\bInput\.(?:is_action_pressed|is_action_just_pressed|is_action_just_released|get_action_strength|get_axis|get_vector)\(/.test(next)) {
+        next = next.replace(/(["'])([A-Za-z0-9_.-]+)\1/g, (full, q, actName) => {
+          if (actName.startsWith('ui_') || definedInputActions.has(actName)) return full;
+          const suggestion = resolveClosestInputAction(actName, definedInputActions);
+          if (!suggestion) return full;
+          fixes.push({ code: 'FIX-GD-INPUT-01', file: `${rel}:${ln}`, detail: `repaired undefined InputMap action '${actName}' -> '${suggestion}'` });
+          changed = true;
+          return `${q}${suggestion}${q}`;
+        });
+      }
+
       // FIX-ANIM-01: Guard bare `$AnimationPlayer.play("...")` against missing node / missing animation crash!
       const animMatch = next.match(/^(\s*)\$AnimationPlayer\.play\(\s*(["'])([^"']+)\2\s*\)\s*$/);
       if (animMatch) {
@@ -95,6 +116,20 @@ export function fixGdscriptsInProject(absDir, apply = false) {
 
       outLines.push(next);
     });
+
+    // FIX-GD-CACHE-01: Append _exit_tree() cleanup when a script uses a static GLB/GLTF cache dictionary without freeing cached nodes
+    const staticCacheMatch = orig.match(/^\s*static\s+var\s+([A-Za-z0-9_]*cache[A-Za-z0-9_]*)\b[^\n]*(?:Dictionary|\{\s*\})/mi);
+    if (staticCacheMatch && /\b(?:GLTFDocument|GLTFState|\.glb)\b/i.test(orig) && !/^\s*func\s+_exit_tree\s*\(/m.test(orig)) {
+      const cvar = staticCacheMatch[1];
+      outLines.push('');
+      outLines.push('func _exit_tree() -> void:');
+      outLines.push(`\tfor _ws_cached in ${cvar}.values():`);
+      outLines.push('\t\tif _ws_cached is Node and is_instance_valid(_ws_cached):');
+      outLines.push('\t\t\t_ws_cached.free()');
+      outLines.push(`\t${cvar}.clear()`);
+      fixes.push({ code: 'FIX-GD-CACHE-01', file: rel, detail: `added _exit_tree() cleanup for static GLB cache '${cvar}'` });
+      changed = true;
+    }
 
     if (changed && apply) {
       writeFileSync(fullPath, outLines.join('\n'), 'utf8');

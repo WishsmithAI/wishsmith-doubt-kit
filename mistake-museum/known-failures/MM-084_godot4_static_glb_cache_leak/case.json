@@ -1,0 +1,9 @@
+{
+  "id": "MM-084_godot4_static_glb_cache_leak",
+  "title": "Godot 4 script caches GLTFDocument/GLB nodes in static var without _exit_tree() cleanup (FC-GLB-CACHE-01)",
+  "kind": "project",
+  "expectedCode": "FC-GLB-CACHE-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Day 4 Session 3 Wave 8 Godot 4.4.1/4.7.2 Exit-Tree Audit"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "MM-083_godot4_inputmap_action_typo",
+  "title": "Godot 4 script polls undefined InputMap action move_backward when project.godot defines move_back (FC-INPUT-01)",
+  "kind": "project",
+  "expectedCode": "FC-INPUT-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Day 4 Cross-Machine Session 3 RTX 5050 Co-Op Bot Input Audit"
+}

@@ -235,22 +235,22 @@ export function buildPagesSite(outDir) {
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-pantry">
         <span class="pill">CC0 + MIT Dual-Physics Smart GLBs</span>
         <h3>wishsmith-pantry</h3>
-        <span class="play">643/643 GLBs + 8 Range Packs &rarr;</span>
+        <span class="play">643/643 GLBs + 8 Range-206 Packs &rarr;</span>
       </a>
-      <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-arcade">
-        <span class="pill">20 Genre Kits &middot; 110 Games</span>
+      <a class="game-card" href="https://wishsmithai.github.io/wishsmith-arcade/">
+        <span class="pill">v3.0.0 &middot; 40 Genre Kits &middot; 130 Games</span>
         <h3>wishsmith-arcade</h3>
-        <span class="play">220 Live-Verified Web + Godot 4 Builds &rarr;</span>
+        <span class="play">Play 260 Verified Web + Godot 4 Builds (138 FPS) &rarr;</span>
       </a>
       <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-passport">
-        <span class="pill">Live AI Co-Player &amp; RFC 6902 Patch</span>
+        <span class="pill">v3.9.0 &middot; Range-206 Co-Op &amp; #room= Multiplayer</span>
         <h3>wishsmith-passport</h3>
-        <span class="play">50 Skills, 6 Toybox Verbs &amp; 36 Voices &rarr;</span>
+        <span class="play">42/42 Suites, RFC 6902 Patch, 6 Verbs &amp; 36 Voices &rarr;</span>
       </a>
-      <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-gamecoder">
-        <span class="pill">100% Apache-2.0 4B / 7B / 14B Models</span>
+      <a class="game-card" href="https://github.com/WishsmithAI/wishsmith-gamecoder/releases/tag/v0.5.0">
+        <span class="pill">v0.5.0 &middot; 100% Apache-2.0 Edge GGUFs (1.03–1.93 GiB)</span>
         <h3>wishsmith-gamecoder</h3>
-        <span class="play">1-Click 4B-v0.4 GGUF + #1 14B (100% Godot 4) &rarr;</span>
+        <span class="play">Download 4B-v0.5 (90.0% Record) &amp; Qwen3.5-2B v1.1 &rarr;</span>
       </a>
     </section>
 

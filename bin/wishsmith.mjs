@@ -32,6 +32,7 @@ Commands:
   release-verify [--godot <path>] [--json]
   handoff <submit|run-inbox|approve|reject|status|--self-test> [args...]
   bus <post|read|learn|learnings|status|sync|--self-test> [args...]  (cross-session + Git-synced JSONL blackboard)
+  hq <sync|--self-test> [--archive-outbox] [--auto-stop-idle] [--config <path>]  (Google Drive HQ dashboard, advisory airlock & watchdog)
   provenance [repo-dir] [--write-provenance] [--self-test] [--json]  (SPDX clean-room license firewall + PROVENANCE.json)
   smart-glb <file.glb|dir> [--category prop|animal|character] [--apply] [--self-test]  (dual KHR_physics + OMI_physics Smart GLB stamper)
   mcp [--self-test]  (starts zero-dep stdio JSON-RPC 2.0 MCP server — 12 tools)`);
@@ -116,6 +117,9 @@ switch (cmd) {
     break;
   case 'bus':
     forward('bin/wishsmith-bus.mjs', rest);
+    break;
+  case 'hq':
+    forward('bin/wishsmith-hq.mjs', rest);
     break;
   case 'provenance':
     forward('doubt-kit/provenance/license_firewall.mjs', rest);

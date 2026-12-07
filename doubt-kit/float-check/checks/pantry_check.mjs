@@ -84,6 +84,16 @@ export function inspectGlbFile(filePath) {
     }
   }
 
+  const godotOmiColliderIssues = [];
+  if (Array.isArray(gltf.nodes)) {
+    for (let i = 0; i < gltf.nodes.length; i++) {
+      const omiBody = gltf.nodes[i]?.extensions?.OMI_physics_body;
+      if (omiBody && omiBody.collider?.shape === undefined && omiBody.trigger?.shape === undefined) {
+        godotOmiColliderIssues.push(`node[${i}]:omi_physics_body_missing_collider_shape`);
+      }
+    }
+  }
+
   return {
     ok: true,
     bytes: buf.length,
@@ -96,6 +106,7 @@ export function inspectGlbFile(filePath) {
     extensionsUsed,
     unsupportedGodotExtensions,
     godotWebpCompatIssues,
+    godotOmiColliderIssues,
   };
 }
 
@@ -205,6 +216,16 @@ export function runPantryAudit(pantryDir, opts = {}) {
         code: 'FC-GLB-WEBP-01',
         file: relPath,
         detail: `asset '${id}' has Godot 4.4 GLTFDocument EXT_texture_webp incompatibility (${info.godotWebpCompatIssues.join(', ')}); copy extensions.EXT_texture_webp.source to textures[].source or strip orphan textures[] (auto-fixable via wishsmith heal / FIX-GLB-01)`,
+        autoFixable: true,
+      });
+    }
+
+    if (info.godotOmiColliderIssues && info.godotOmiColliderIssues.length > 0) {
+      findings.push({
+        severity: 'error',
+        code: 'FC-GLB-OMI-01',
+        file: relPath,
+        detail: `asset '${id}' has OMI_physics_body without collider.shape (${info.godotOmiColliderIssues.join(', ')}); Godot 4.4/4.7 GLTFDocument skips CollisionShape3D generation unless OMI_physics_body.collider={shape:0} is set (auto-fixable via FIX-GLB-02)`,
         autoFixable: true,
       });
     }

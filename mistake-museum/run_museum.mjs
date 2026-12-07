@@ -528,6 +528,63 @@ export function runMuseumSuite(opts = {}) {
     }
   }
 
+  // Binary GLB OMI_physics_body missing collider.shape auto-repair check (FIX-GLB-02)
+  {
+    const omiDir = join(KNOWN_DIR, 'MM-082_glb_omi_physics_missing_collider');
+    if (existsSync(omiDir)) {
+      const tmpOmi = mkdtempSync(join(tmpdir(), 'wishsmith-omi-fix-'));
+      try {
+        cpSync(omiDir, tmpOmi, { recursive: true });
+        const fixRes = runFloatFix(tmpOmi, { apply: true, engine: 'glb_pantry' });
+        const postCheck = runFloatCheck(tmpOmi, { tier: 'fast', engine: 'glb_pantry' });
+        const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-GLB-02');
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: 'MM-082_AUTOFIX_OMI_COLLIDER', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+      } finally {
+        rmSync(tmpOmi, { recursive: true, force: true });
+      }
+    }
+  }
+
+  // Godot 4 undefined InputMap action typo auto-repair check (FIX-GD-INPUT-01)
+  {
+    const inDir = join(KNOWN_DIR, 'MM-083_godot4_inputmap_action_typo');
+    if (existsSync(inDir)) {
+      const tmpIn = mkdtempSync(join(tmpdir(), 'wishsmith-input-fix-'));
+      try {
+        cpSync(inDir, tmpIn, { recursive: true });
+        const fixRes = runFloatFix(tmpIn, { apply: true });
+        const postCheck = runFloatCheck(tmpIn, { tier: 'fast' });
+        const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-GD-INPUT-01');
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: 'MM-083_AUTOFIX_INPUTMAP_TYPO', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+      } finally {
+        rmSync(tmpIn, { recursive: true, force: true });
+      }
+    }
+  }
+
+  // Godot 4 static GLB cache _exit_tree() cleanup auto-repair check (FIX-GD-CACHE-01)
+  {
+    const cDir = join(KNOWN_DIR, 'MM-084_godot4_static_glb_cache_leak');
+    if (existsSync(cDir)) {
+      const tmpC = mkdtempSync(join(tmpdir(), 'wishsmith-cache-fix-'));
+      try {
+        cpSync(cDir, tmpC, { recursive: true });
+        const fixRes = runFloatFix(tmpC, { apply: true });
+        const postCheck = runFloatCheck(tmpC, { tier: 'fast' });
+        const ok = fixRes.ok && postCheck.ok && fixRes.fixes.some((fx) => fx.code === 'FIX-GD-CACHE-01');
+        if (ok) passed++;
+        else failed++;
+        results.push({ id: 'MM-084_AUTOFIX_GLB_CACHE_EXIT', status: ok ? 'PASS' : 'FAIL', fixesApplied: fixRes.fixesPlannedOrApplied });
+      } finally {
+        rmSync(tmpC, { recursive: true, force: true });
+      }
+    }
+  }
+
   // Oversized uncompressed > 5 MB WAV audio detection proof (ephemeral in tmpdir to keep git lightweight)
   {
     const tmpWav = mkdtempSync(join(tmpdir(), 'wishsmith-wav-big-'));

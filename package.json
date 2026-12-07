@@ -1,7 +1,7 @@
 {
   "name": "@wishsmithai/wishsmith-doubt-kit",
-  "version": "0.11.0",
-  "description": "Wishsmith AI (wishsmithai.ai) 100% clean-room Apache-2.0 Multi-Engine Game QA (Godot 4, HTML5/WebGL CDP, Unity YAML/C#, Dual-Physics KHR+OMI Smart GLB), 3D Wishsmith Studio (Xbox Gamepad + 36 Apache-2.0 Kokoro+misaki Opus Voices + browser .GLB Inspector), Stage-2 Motion VLM Judge, WishGraph v1 Solver, SPDX License Firewall + PROVENANCE.json, CPU SWE-smith Mutator, Git-synced wishsmith bus, 12-tool MCP, 192-check Museum (38 autofixes), and 21-model GPU leaderboard.",
+  "version": "0.12.0",
+  "description": "Wishsmith AI (wishsmithai.ai) 100% clean-room Apache-2.0 Multi-Engine Game QA (Godot 4, HTML5/WebGL CDP, Unity YAML/C#, Dual-Physics KHR+OMI Smart GLB), 3D Wishsmith Studio (Xbox Gamepad + 36 Apache-2.0 Kokoro+misaki Opus Voices + Dual-Physics .GLB Inspector), Stage-2 Motion VLM Judge, WishGraph v1 Solver, SPDX License Firewall + PROVENANCE.json, CPU SWE-smith Mutator, Git-synced wishsmith bus, 12-tool MCP, 200-check Museum (41 autofixes), and 23-model GPU leaderboard.",
   "type": "module",
   "license": "Apache-2.0",
   "repository": {

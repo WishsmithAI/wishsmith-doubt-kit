@@ -257,19 +257,22 @@ export function syncBusWithGit({ busDir, repoUrl = 'https://github.com/Wishsmith
 
   let pushed = false;
   if (push) {
-    const dirty = git(['status', '--porcelain'], mirrorDir);
+    const dirty = git(['status', '--porcelain', '--', 'channels', 'learnings', 'status'], mirrorDir);
     if (dirty) {
       git(['config', 'user.name', 'Wishsmith AI'], mirrorDir);
       git(['config', 'user.email', 'wishsmithAI@gmail.com'], mirrorDir);
       git(['add', 'channels', 'learnings', 'status'], mirrorDir);
-      git(['commit', '-m', `bus(${safeSlug(agent)}): sync messages/learnings/status`], mirrorDir);
-      try {
-        git(['push', 'origin', 'main'], mirrorDir);
-      } catch {
-        git(['pull', '--rebase', 'origin', 'main'], mirrorDir);
-        git(['push', 'origin', 'main'], mirrorDir);
+      const staged = git(['diff', '--cached', '--name-only'], mirrorDir);
+      if (staged) {
+        git(['commit', '-m', `bus(${safeSlug(agent)}): sync messages/learnings/status`], mirrorDir);
+        try {
+          git(['push', 'origin', 'main'], mirrorDir);
+        } catch {
+          git(['pull', '--rebase', 'origin', 'main'], mirrorDir);
+          git(['push', 'origin', 'main'], mirrorDir);
+        }
+        pushed = true;
       }
-      pushed = true;
     }
   }
   return { ok: true, repoUrl, pulled: { msgs: pulledMsgs, learnings: pulledLearn, statuses: pulledStat }, outgoing: { msgs: pushedMsgs, learnings: pushedLearn, statuses: pushedStat }, pushed };

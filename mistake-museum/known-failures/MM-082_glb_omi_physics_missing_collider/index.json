@@ -1,0 +1,10 @@
+{
+  "schema": "wishsmith.pantry/1",
+  "assets": [
+    {
+      "id": "crate_bad_omi",
+      "file": "models/crate_bad_omi.glb",
+      "license": "MIT"
+    }
+  ]
+}

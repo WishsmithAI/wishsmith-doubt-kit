@@ -125,6 +125,68 @@ function resolveNodePath(nodeAttrs, rootName) {
   return `${parent}/${name}`;
 }
 
+export function parseProjectInputActions(projText) {
+  const actions = new Set();
+  let inInput = false;
+  for (const rawLine of String(projText || '').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line.startsWith('[')) {
+      inInput = line === '[input]';
+      continue;
+    }
+    if (!inInput || !line || line.startsWith(';')) continue;
+    const m = line.match(/^([A-Za-z0-9_.-]+)\s*=/);
+    if (m) actions.add(m[1]);
+  }
+  return actions;
+}
+
+function editDistance(a, b) {
+  const m = a.length; const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
+  return dp[m][n];
+}
+
+const INPUT_ALIAS_MAP = {
+  move_backward: 'move_back',
+  move_backwards: 'move_back',
+  move_fwd: 'move_forward',
+  move_lt: 'move_left',
+  move_rt: 'move_right',
+  p1_backward: 'p1_back',
+  p2_backward: 'p2_back',
+};
+
+export function resolveClosestInputAction(name, definedActions) {
+  if (!definedActions || definedActions.size === 0) return null;
+  if (INPUT_ALIAS_MAP[name] && definedActions.has(INPUT_ALIAS_MAP[name])) {
+    return INPUT_ALIAS_MAP[name];
+  }
+  let best = null;
+  let bestDist = 3;
+  let tied = false;
+  for (const candidate of definedActions) {
+    const d = editDistance(name, candidate);
+    if (d < bestDist) {
+      bestDist = d;
+      best = candidate;
+      tied = false;
+    } else if (d === bestDist) {
+      tied = true;
+    }
+  }
+  return !tied && bestDist <= 2 ? best : null;
+}
+
 export function runStaticChecks(projectDir) {
   const absDir = resolve(projectDir);
   const findings = [];
@@ -152,6 +214,15 @@ export function runStaticChecks(projectDir) {
     add('error', 'FC-PROJ-01', 'project.godot', 'expected Godot 4 config_version=5', false);
   }
   const allFiles = walkFiles(absDir);
+  const definedInputActions = parseProjectInputActions(projText);
+  const hasProjectInputMap = definedInputActions.size > 0;
+  for (const fullPath of allFiles) {
+    if (!fullPath.endsWith('.gd')) continue;
+    const gdText = readFileSync(fullPath, 'utf8');
+    for (const m of gdText.matchAll(/InputMap\.add_action\(\s*["']([^"']+)["']\s*\)/g)) {
+      definedInputActions.add(m[1]);
+    }
+  }
 
   // Index Godot 4.4+ scene uid:// headers so run/main_scene="uid://..." resolves cleanly
   const sceneUidMap = new Map();
@@ -301,6 +372,29 @@ export function runStaticChecks(projectDir) {
             false,
           );
         }
+        if (hasProjectInputMap && !line.trim().startsWith('#')) {
+          const actCalls = [
+            ...line.matchAll(/Input\.(?:is_action_pressed|is_action_just_pressed|is_action_just_released|get_action_strength)\(\s*["']([^"']+)["']/g),
+            ...line.matchAll(/Input\.get_axis\(\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']/g),
+            ...line.matchAll(/Input\.get_vector\(\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']/g),
+          ];
+          for (const am of actCalls) {
+            for (const actName of am.slice(1).filter(Boolean)) {
+              if (actName.startsWith('ui_') || definedInputActions.has(actName)) continue;
+              const suggestion = resolveClosestInputAction(actName, definedInputActions);
+              if (suggestion) {
+                add(
+                  'error',
+                  'FC-INPUT-01',
+                  `${rel}:${ln}`,
+                  `undefined InputMap action '${actName}' in project.godot [input] (closest defined action is '${suggestion}'; auto-fixable via FIX-GD-INPUT-01)`,
+                  true,
+                  { fileRel: rel, line: ln, badAction: actName, suggestedAction: suggestion },
+                );
+              }
+            }
+          }
+        }
         const resMatches = line.match(/res:\/\/[A-Za-z0-9_./-]+/g);
         if (resMatches && !line.trim().startsWith('#')) {
           for (const rp of resMatches) {
@@ -313,6 +407,35 @@ export function runStaticChecks(projectDir) {
           }
         }
       });
+      // FC-GLB-CACHE-01: Static GLB/GLTF cache dictionary without _exit_tree cleanup leaks orphan nodes on scene reload
+      const staticCacheMatch = text.match(/^\s*static\s+var\s+([A-Za-z0-9_]*cache[A-Za-z0-9_]*)\b[^\n]*(?:Dictionary|\{\s*\})/mi);
+      if (staticCacheMatch && /\b(?:GLTFDocument|GLTFState|\.glb)\b/i.test(text) && !/^\s*func\s+_exit_tree\s*\(/m.test(text)) {
+        add(
+          'error',
+          'FC-GLB-CACHE-01',
+          rel,
+          `script caches GLB/GLTF instances in static var '${staticCacheMatch[1]}' without func _exit_tree() cleanup (leaks orphan Node3D instances on reload; auto-fixable via FIX-GD-CACHE-01)`,
+          true,
+          { fileRel: rel, cacheVar: staticCacheMatch[1] },
+        );
+      }
+      // FC-RIG-GROUND-01: Reading BoneAttachment3D global transform directly inside _ready() before physics ticks settle returns identity in Godot 4.4
+      const readyBlockMatch = text.match(/func\s+_ready\s*\([^)]*\)\s*(?:->\s*void\s*)?:([\s\S]*?)(?=\nfunc\s+|\nclass\s+|$)/);
+      if (
+        readyBlockMatch &&
+        /\bBoneAttachment3D\b/.test(text) &&
+        /BoneAttachment3D[^\n]*\.(?:global_position|global_transform)|\b_?bone_att[^\n]*\.(?:global_position|global_transform)/.test(readyBlockMatch[1]) &&
+        !/func\s+_physics_process\s*\(/.test(text)
+      ) {
+        add(
+          'error',
+          'FC-RIG-GROUND-01',
+          rel,
+          `queries BoneAttachment3D global_transform/global_position inside _ready() without _physics_process() settle ticks (Godot 4.4 BoneAttachment3D global transforms update on early physics ticks, causing rigged character float)`,
+          false,
+          { fileRel: rel },
+        );
+      }
       continue;
     }
 

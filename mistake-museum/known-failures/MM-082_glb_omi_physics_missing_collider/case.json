@@ -1,0 +1,9 @@
+{
+  "id": "MM-082_glb_omi_physics_missing_collider",
+  "title": "GLB OMI_physics_body omits collider.shape causing Godot 4.4/4.7 empty StaticBody3D (FC-GLB-OMI-01)",
+  "kind": "pantry",
+  "expectedCode": "FC-GLB-OMI-01",
+  "autoFixable": true,
+  "requiresGodot": false,
+  "discoveredBy": "Day 4 Cross-Machine Session 3 RTX 5050 Godot 4.4.1 & 4.7.2 Audit"
+}

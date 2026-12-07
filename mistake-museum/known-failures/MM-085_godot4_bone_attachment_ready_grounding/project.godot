@@ -1,0 +1,5 @@
+config_version=5
+
+[application]
+config/name="MM-085 Rigged Grounding"
+run/main_scene="res://scenes/main.tscn"

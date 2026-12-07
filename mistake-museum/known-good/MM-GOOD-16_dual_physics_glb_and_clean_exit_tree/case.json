@@ -1,0 +1,6 @@
+{
+  "id": "MM-GOOD-16_dual_physics_glb_and_clean_exit_tree",
+  "title": "Clean Godot 4 project with dual-physics Smart GLB (OMI collider.shape=0), exact InputMap action names, and _exit_tree GLB cache cleanup",
+  "kind": "project",
+  "requiresGodot": false
+}

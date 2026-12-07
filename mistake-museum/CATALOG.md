@@ -2,11 +2,11 @@
 
 > Auto-generated from live regression cases in `mistake-museum/`. Open `CATALOG.html` in any browser for interactive offline search and filtering.
 
-- **Total Live Checks Cataloged:** **192**
-- **Known Failure Traps:** 124 (44 deterministic auto-fixable)
-- **Known-Good False-Positive Guards:** 30
-- **Live Auto-Fix & End-to-End Proofs:** 38
-- **Engines Covered:** Godot 4 (107) · HTML5 / WebGL (45) · Unity Offline (26) · GLB Pantry (9) · Recipe Schema (5)
+- **Total Live Checks Cataloged:** **200**
+- **Known Failure Traps:** 128 (47 deterministic auto-fixable)
+- **Known-Good False-Positive Guards:** 31
+- **Live Auto-Fix & End-to-End Proofs:** 41
+- **Engines Covered:** Godot 4 (113) · HTML5 / WebGL (45) · Unity Offline (26) · GLB Pantry (11) · Recipe Schema (5)
 
 ## Known Failure Traps
 
@@ -93,6 +93,10 @@
 | `MM-079_glb_ext_texture_webp_missing_source` | GLB Pantry | `FC-GLB-WEBP-01` | static | Yes | Blender 4.2+/5.2+ EXT_texture_webp GLB omits textures[].source causing Godot 4.4 GLTFDocument ERR_PARSE_ERROR (FC-GLB-WEBP-01) |
 | `MM-080_godot4_unsafe_animation_play_null` | Godot 4 | `FC-RT-ERR` | godot-rt | Yes | Godot 4 runtime crash calling AnimationPlayer.play on missing node (FC-RT-ERR) |
 | `MM-081_web_unresolved_api_fetch_404` | HTML5 / WebGL | `FC-RES-01` | browser | Yes | HTML5 static game firing unguarded fetch('/api/*') causing HTTP 404 caught live via CDP (FC-RES-01) |
+| `MM-082_glb_omi_physics_missing_collider` | GLB Pantry | `FC-GLB-OMI-01` | static | Yes | GLB OMI_physics_body omits collider.shape causing Godot 4.4/4.7 empty StaticBody3D (FC-GLB-OMI-01) |
+| `MM-083_godot4_inputmap_action_typo` | Godot 4 | `FC-INPUT-01` | static | Yes | Godot 4 script polls undefined InputMap action move_backward when project.godot defines move_back (FC-INPUT-01) |
+| `MM-084_godot4_static_glb_cache_leak` | GLB Pantry | `FC-GLB-CACHE-01` | static | Yes | Godot 4 script caches GLTFDocument/GLB nodes in static var without _exit_tree() cleanup (FC-GLB-CACHE-01) |
+| `MM-085_godot4_bone_attachment_ready_grounding` | Godot 4 | `FC-RIG-GROUND-01` | static | No | Godot 4 script reads BoneAttachment3D global_position in _ready() before physics tick settle (FC-RIG-GROUND-01) |
 | `MM-AST-001_godot_corrupt_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains corrupt PNG texture triggering FC-TEX-01 |
 | `MM-AST-002_godot_oversized_8k_png` | Godot 4 | `FC-TEX-01` | static | No | Godot 4 project contains oversized 8192x8192 PNG texture triggering FC-TEX-01 |
 | `MM-AST-003_godot_corrupt_wav` | Godot 4 | `FC-AUDIO-01` | static | No | Godot 4 project contains corrupt WAV audio triggering FC-AUDIO-01 |
@@ -156,6 +160,7 @@
 | `MM-GOOD-13_inherited_glb_and_vscode_jsonc` | Godot 4 | static | Zero-FP guard: inherited .glb/.tscn scene using same-named child path + .vscode JSONC comments (154-repo OSS calibration) |
 | `MM-GOOD-14_godot_sprite_strip_png` | Godot 4 | static | Zero-FP guard: wide low-megapixel horizontal Godot animation sprite strip 6720x128 (0.86 MP) passes FC-TEX-01 (154-repo OSS calibration) |
 | `MM-GOOD-15_godot_tool_addon_and_passive_area3d` | Godot 4 | static | Valid Godot 4 @tool editor addon with OS.execute and passive Area3D (monitoring=false, collision_mask=0) |
+| `MM-GOOD-16_dual_physics_glb_and_clean_exit_tree` | Godot 4 | static | Clean Godot 4 project with dual-physics Smart GLB (OMI collider.shape=0), exact InputMap action names, and _exit_tree GLB cache cleanup |
 | `MM-GOOD-GLB-01_auto_detected_pantry` | GLB Pantry | static | Universal GLB asset pack with grounded CC0 sculpture passes pantry gate with 0 findings |
 | `MM-GOOD-UNI-01_clean_unity_3d_scene` | Unity (Offline) | static | Clean Unity 3D scene with valid .meta GUID, Camera above ground, convex Rigidbody, and modern C# passes with 0 findings |
 | `MM-GOOD-UNI-02_kinematic_nonconvex_mesh` | Unity (Offline) | static | Unity kinematic Rigidbody (m_IsKinematic: 1) with non-convex MeshCollider is valid and produces 0 false positives |
@@ -209,6 +214,9 @@
 | `MM-081_AUTOFIX_WEB_API_404` | HTML5 / WebGL | static | Live deterministic auto-fix & post-check proof (MM-081_AUTOFIX_WEB_API_404) |
 | `MM-079_AUTOFIX_GLB_WEBP` | HTML5 / WebGL | static | Live deterministic auto-fix & post-check proof (MM-079_AUTOFIX_GLB_WEBP) |
 | `MM-080_AUTOFIX_GODOT_ANIM_GUARD` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-080_AUTOFIX_GODOT_ANIM_GUARD) |
+| `MM-082_AUTOFIX_OMI_COLLIDER` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-082_AUTOFIX_OMI_COLLIDER) |
+| `MM-083_AUTOFIX_INPUTMAP_TYPO` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-083_AUTOFIX_INPUTMAP_TYPO) |
+| `MM-084_AUTOFIX_GLB_CACHE_EXIT` | Godot 4 | static | Live deterministic auto-fix & post-check proof (MM-084_AUTOFIX_GLB_CACHE_EXIT) |
 | `MM-AST-006_OVERSIZED_WAV_E2E` | HTML5 / WebGL | runtime | Ephemeral >5 MB uncompressed WAV detection proof (MM-AST-006_OVERSIZED_WAV_E2E) |
 | `HEAL_GODOT_BROKEN_E2E` | Godot 4 | runtime | One-command wishsmith heal closed-loop verification (HEAL_GODOT_BROKEN_E2E) |
 | `HEAL_UNITY_BROKEN_E2E` | Unity (Offline) | runtime | One-command wishsmith heal closed-loop verification (HEAL_UNITY_BROKEN_E2E) |

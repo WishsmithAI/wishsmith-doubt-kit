@@ -93,6 +93,63 @@ export function patchGlbBufferForGodotWebp(buf) {
   return { buffer: Buffer.concat([header, jsonBytes, rest]), detail: reasons.join('; ') };
 }
 
+/**
+ * FIX-GLB-02: Repairs OMI_physics_body nodes missing `collider: { shape: 0 }` so Godot 4.4/4.7
+ * GLTFDocument generates BoxShape3D CollisionShape3D children instead of empty StaticBody3D nodes.
+ */
+export function patchGlbBufferForOmiCollider(buf) {
+  if (!buf || buf.length < 20 || buf.readUInt32LE(0) !== 0x46546c67) return null;
+  const jsonLen = buf.readUInt32LE(12);
+  const jsonType = buf.readUInt32LE(16);
+  if (jsonType !== 0x4e4f534a || 20 + jsonLen > buf.length) return null;
+
+  let gltf;
+  try {
+    gltf = JSON.parse(buf.subarray(20, 20 + jsonLen).toString('utf8'));
+  } catch {
+    return null;
+  }
+  const rest = buf.subarray(20 + jsonLen);
+  if (!Array.isArray(gltf.nodes)) return null;
+
+  let patchedNodes = 0;
+  for (const node of gltf.nodes) {
+    const omiBody = node?.extensions?.OMI_physics_body;
+    if (omiBody && omiBody.collider?.shape === undefined && omiBody.trigger?.shape === undefined) {
+      omiBody.collider = { shape: 0 };
+      patchedNodes++;
+    }
+  }
+  if (patchedNodes === 0) return null;
+
+  const aabb = computeGltfAabb(gltf);
+  gltf.extensions = gltf.extensions || {};
+  if (!Array.isArray(gltf.extensions.OMI_physics_shape?.shapes) || gltf.extensions.OMI_physics_shape.shapes.length === 0) {
+    gltf.extensions.OMI_physics_shape = {
+      shapes: [{ type: 'box', box: { size: aabb.size } }],
+    };
+  }
+  const used = new Set(Array.isArray(gltf.extensionsUsed) ? gltf.extensionsUsed : []);
+  used.add('OMI_physics_shape');
+  used.add('OMI_physics_body');
+  gltf.extensionsUsed = [...used];
+
+  let jsonBytes = Buffer.from(JSON.stringify(gltf), 'utf8');
+  const pad = (4 - (jsonBytes.length % 4)) % 4;
+  if (pad) jsonBytes = Buffer.concat([jsonBytes, Buffer.alloc(pad, 0x20)]);
+
+  const header = Buffer.alloc(20);
+  header.writeUInt32LE(0x46546c67, 0);
+  header.writeUInt32LE(2, 4);
+  header.writeUInt32LE(20 + jsonBytes.length + rest.length, 8);
+  header.writeUInt32LE(jsonBytes.length, 12);
+  header.writeUInt32LE(0x4e4f534a, 16);
+  return {
+    buffer: Buffer.concat([header, jsonBytes, rest]),
+    detail: `set OMI_physics_body.collider={shape:0} on ${patchedNodes} node${patchedNodes === 1 ? '' : 's'} with box shape [${aabb.size.join(', ')}]`,
+  };
+}
+
 export function fixGlbsInProject(projectDir, apply = false) {
   const absDir = resolve(projectDir);
   const fixes = [];
@@ -104,16 +161,31 @@ export function fixGlbsInProject(projectDir, apply = false) {
     } catch {
       continue;
     }
-    const patched = patchGlbBufferForGodotWebp(buf);
-    if (!patched) continue;
-    if (apply) {
-      writeFileSync(full, patched.buffer);
+    let curBuf = buf;
+    let dirty = false;
+    const patchedWebp = patchGlbBufferForGodotWebp(curBuf);
+    if (patchedWebp) {
+      curBuf = patchedWebp.buffer;
+      dirty = true;
+      fixes.push({
+        code: 'FIX-GLB-01',
+        file: rel,
+        detail: `patched GLB for Godot 4.4 GLTFDocument EXT_texture_webp compatibility (${patchedWebp.detail})`,
+      });
     }
-    fixes.push({
-      code: 'FIX-GLB-01',
-      file: rel,
-      detail: `patched GLB for Godot 4.4 GLTFDocument EXT_texture_webp compatibility (${patched.detail})`,
-    });
+    const patchedOmi = patchGlbBufferForOmiCollider(curBuf);
+    if (patchedOmi) {
+      curBuf = patchedOmi.buffer;
+      dirty = true;
+      fixes.push({
+        code: 'FIX-GLB-02',
+        file: rel,
+        detail: `patched GLB for Godot 4.4/4.7 OMI_physics_body collider auto-generation (${patchedOmi.detail})`,
+      });
+    }
+    if (dirty && apply) {
+      writeFileSync(full, curBuf);
+    }
   }
   return fixes;
 }
