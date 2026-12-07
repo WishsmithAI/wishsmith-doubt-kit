@@ -44,6 +44,11 @@ jobs:
       - name: Verify CC0 GLB Pantry Ingest Gate
         run: npm run pantry:check
 
+      - name: Run P05 3D Controller & v2.1 Voxel/Open-World Safety Guard Suites
+        run: |
+          node ./pipeline/test_p05_3d_controller_guards.mjs
+          node ./pipeline/test_v21_voxel_openworld_guards.mjs
+
       - name: Run 15-Gate Standalone Release Hygiene, Decoupling & Secret Audit
         run: npm run release:verify
 

@@ -1,6 +1,43 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { runAssetHygieneChecks } from '../../adapters/asset_hygiene.mjs';
+import {
+  VOXEL_GRID_M,
+  autofixTscnFormatText,
+  checkIndieDevLeak,
+  checkIndieDevLeakText,
+  checkTscnFormat,
+  checkVoxel750mm,
+  checkYoutubeSafety,
+  fixTscnFormat,
+  fixVoxelBlueprintsInProject,
+  isPublishingConfigCandidate,
+  isSnapped750mm,
+  isVoxelStructuralEntity,
+  isVoxelSurvivalObject,
+  normalizeGodotResPath,
+  runV21ProjectChecks,
+  snap750mm,
+} from './v21_guards.mjs';
+
+export {
+  VOXEL_GRID_M,
+  autofixTscnFormatText,
+  checkIndieDevLeak,
+  checkIndieDevLeakText,
+  checkTscnFormat,
+  checkVoxel750mm,
+  checkYoutubeSafety,
+  fixTscnFormat,
+  fixVoxelBlueprintsInProject,
+  isPublishingConfigCandidate,
+  isSnapped750mm,
+  isVoxelStructuralEntity,
+  isVoxelSurvivalObject,
+  normalizeGodotResPath,
+  runV21ProjectChecks,
+  snap750mm,
+};
 
 export function walkFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
@@ -267,6 +304,7 @@ export function runStaticChecks(projectDir) {
   const sceneUidMap = new Map();
   for (const fullPath of allFiles) {
     const rel = relative(absDir, fullPath).replace(/\\/g, '/');
+    if (rel === 'dist' || rel.startsWith('dist/')) continue;
     if (rel.endsWith('.tscn')) {
       const head = readFileSync(fullPath, 'utf8').slice(0, 400);
       const um = head.match(/\[gd_scene\b[^\]]*\buid="(uid:\/\/[^"]+)"/);
@@ -298,10 +336,14 @@ export function runStaticChecks(projectDir) {
 
   // Ground Y from baked recipe if present
   let groundY = 0.0;
+  let isVoxelSurvivalProj = /voxel[_-]?survival/i.test(projText);
   const bakedPath = join(absDir, 'data', 'recipe_baked.json');
   if (existsSync(bakedPath)) {
     try {
       const baked = JSON.parse(readFileSync(bakedPath, 'utf8'));
+      if (isVoxelSurvivalObject(baked, 'data/recipe_baked.json')) {
+        isVoxelSurvivalProj = true;
+      }
       if (Array.isArray(baked?.towns) && typeof baked.towns[0]?.ground_y === 'number') {
         groundY = baked.towns[0].ground_y;
       }
@@ -339,6 +381,7 @@ export function runStaticChecks(projectDir) {
 
   for (const fullPath of allFiles) {
     const rel = relative(absDir, fullPath).replace(/\\/g, '/');
+    if (rel === 'dist' || rel.startsWith('dist/')) continue;
 
     if (rel.endsWith('.json')) {
       try {
@@ -501,6 +544,8 @@ export function runStaticChecks(projectDir) {
 
     if (rel.endsWith('.tscn')) {
       const text = readFileSync(fullPath, 'utf8');
+      const tscnFormatRes = checkTscnFormat(text, rel);
+      for (const tf of tscnFormatRes.findings) findings.push(tf);
       const sections = parseTscn(text);
       const extResources = new Map();
       const subResources = new Map();
@@ -934,6 +979,27 @@ export function runStaticChecks(projectDir) {
         const worldY = worldPos[1];
         const worldScaleY = worldScale[1];
 
+        // Voxel survival 750 mm (0.75 m) structural X/Z grid alignment check
+        const isVoxelStructNode =
+          sec.props['metadata/voxel_structural'] === 'true' ||
+          (isVoxelSurvivalProj &&
+            sec.attrs.parent === '.' &&
+            ['StaticBody3D', 'CSGBox3D', 'MeshInstance3D'].includes(nodeType) &&
+            sec.props['metadata/ground_surface'] !== 'true' &&
+            sec.props['metadata/allow_offgrid'] !== 'true');
+        if (isVoxelStructNode && (!isSnapped750mm(worldPos[0]) || !isSnapped750mm(worldPos[2]))) {
+          const sx = snap750mm(worldPos[0]);
+          const sz = snap750mm(worldPos[2]);
+          add(
+            'error',
+            'FC-VOXEL-750MM-01',
+            rel,
+            `voxel_survival structural node '${nodeName}' X/Z (${worldPos[0]}, ${worldPos[2]}) is off the 0.75m (750mm) grid; snap750mm -> (${sx}, ${sz})`,
+            true,
+            { fileRel: rel, nodePath: path, x: worldPos[0], z: worldPos[2], snappedX: sx, snappedZ: sz },
+          );
+        }
+
         // Scale check (zero scale + negative determinant inverted normals/colliders)
         if (localScale.some((v) => Math.abs(v) < 0.001)) {
           add('error', 'FC-SCALE-01', rel, `node '${nodeName}' has zero/near-zero scale (${localScale.join(', ')})`, true, { fileRel: rel, nodePath: path });
@@ -1056,6 +1122,10 @@ export function runStaticChecks(projectDir) {
   // Universal PNG/WAV asset hygiene checks
   const hygiene = runAssetHygieneChecks(absDir, { engine: 'godot4', maxTexDim: 4096 });
   for (const hf of hygiene.findings) findings.push(hf);
+
+  // v2.1 Clean-Room, Spatial & Publishing Safety Guards (voxel_survival blueprints, YouTube/Metastream safety, dist/ devleaks)
+  const v21 = runV21ProjectChecks(absDir);
+  for (const vf of v21.findings) findings.push(vf);
 
   return {
     ok: findings.every((f) => f.severity !== 'error'),

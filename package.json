@@ -28,10 +28,12 @@
     "mcp:test": "node ./bin/wishsmith-mcp.mjs --self-test",
     "handoff:test": "node ./handoff/handoff.mjs --self-test",
     "chaos:test": "node ./pipeline/chaos-stress-test.mjs",
+    "guards:p05": "node ./pipeline/test_p05_3d_controller_guards.mjs",
+    "guards:v21": "node ./pipeline/test_v21_voxel_openworld_guards.mjs",
     "wishbench": "node ./bin/wishsmith.mjs wishbench",
     "pages:build": "node ./pipeline/build-pages-site.mjs",
     "release:verify": "node ./pipeline/verify-standalone-release.mjs",
-    "test": "npm run validate:templates && npm run pantry:check && npm run museum:test && npm run mcp:test && npm run handoff:test && npm run chaos:test"
+    "test": "npm run validate:templates && npm run pantry:check && npm run museum:test && npm run mcp:test && npm run handoff:test && npm run chaos:test && node ./pipeline/test_p05_3d_controller_guards.mjs && node ./pipeline/test_v21_voxel_openworld_guards.mjs"
   },
   "dependencies": {}
 }

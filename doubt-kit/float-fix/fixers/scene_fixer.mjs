@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { parseTransform3D, parseTscn, parseVec2, parseVec3, walkFiles } from '../../float-check/checks/static_checks.mjs';
+import { fixTscnFormat, parseTransform3D, parseTscn, parseVec2, parseVec3, walkFiles } from '../../float-check/checks/static_checks.mjs';
 
 function estimateMeshBox(sub) {
   if (!sub) return { halfH: 0.5, size: [1, 1, 1] };
@@ -156,9 +156,20 @@ export function fixScenesInProject(absDir, groundY = 0.0, apply = false, opts = 
 
   for (const fullPath of files) {
     const rel = relative(absDir, fullPath).replace(/\\/g, '/');
+    if (rel === 'dist' || rel.startsWith('dist/')) continue;
     let origText = readFileSync(fullPath, 'utf8');
     let preChanged = false;
     let hoistCounter = 1;
+
+    // 00A. FIX-TSCN-FORMAT-01: Repair non-root [node] missing parent="..." and [ext_resource] missing res:// prefix (preserving [gd_scene ... uid="uid://..."])
+    {
+      const fmtFix = fixTscnFormat(origText, rel);
+      if (fmtFix.changed) {
+        origText = fmtFix.text;
+        preChanged = true;
+        fixes.push(...fmtFix.fixes);
+      }
+    }
 
     // 00B. FIX-TSCN-03: Repair TOML-style bare [node] blocks (devstral) & class-as-header [Camera3D name=...] (qwen3)
     {

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 import { analyzePngVisualSanity, computePngDiffFraction } from './png_sanity.mjs';
 import { runAssetHygieneChecks } from './asset_hygiene.mjs';
+import { runV21ProjectChecks } from '../float-check/checks/v21_guards.mjs';
 
 const VENDOR_JS_RX = /(?:^|\/)(?:vendor|vendors|lib|libs|third_party|third-party|external)\/|\.min\.js$/i;
 
@@ -233,6 +234,10 @@ export function runWebStaticChecks(projectDir) {
   // Universal PNG/WAV asset hygiene checks (4096px max dim + 4.19 MP WebGL texture area budget allows 2D sprite strips)
   const hygiene = runAssetHygieneChecks(absDir, { engine: 'web_game', maxTexDim: 4096, maxTexPixels: 2048 * 2048 });
   for (const hf of hygiene.findings) findings.push(hf);
+
+  // v2.1 Clean-Room, Spatial & Publishing Safety Guards (voxel_survival blueprints, YouTube/Metastream safety, dist/ devleaks)
+  const v21 = runV21ProjectChecks(absDir);
+  for (const vf of v21.findings) findings.push(vf);
 
   if (!hasCanvas) {
     add('error', 'FC-WEB-CANVAS', entry.entryRel, 'web game defines no <canvas> element and creates no WebGL/Canvas renderer');

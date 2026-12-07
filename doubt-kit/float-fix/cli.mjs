@@ -10,6 +10,7 @@ import { fixScenesInProject } from './fixers/scene_fixer.mjs';
 import { fixGdscriptsInProject } from './fixers/gdscript_fixer.mjs';
 import { fixBakedRecipeInProject } from './fixers/recipe_fixer.mjs';
 import { fixGlbsInProject } from './fixers/glb_fixer.mjs';
+import { fixVoxelBlueprintsInProject } from '../float-check/checks/v21_guards.mjs';
 
 export function runFloatFix(projectDir, opts = {}) {
   const absDir = resolve(projectDir);
@@ -21,6 +22,8 @@ export function runFloatFix(projectDir, opts = {}) {
     const checkTier = opts.browserPath ? 'full' : 'fast';
     const before = runFloatCheck(absDir, { tier: checkTier, engine: 'web_game', browserPath: opts.browserPath || null });
     const fixRes = runWebAutoFix(absDir, { apply, ensureScrollLock: Boolean(opts.ensureScrollLock) });
+    const voxelFixes = fixVoxelBlueprintsInProject(absDir, apply);
+    const allWebFixes = [...fixRes.fixes, ...voxelFixes];
     const after = apply
       ? runFloatCheck(absDir, { tier: checkTier, engine: 'web_game', browserPath: opts.browserPath || null })
       : before;
@@ -29,10 +32,10 @@ export function runFloatFix(projectDir, opts = {}) {
       mode: apply ? 'apply' : 'dry-run',
       projectDir: absDir,
       beforeErrors: before.findings.filter((f) => f.severity !== 'warn').length,
-      fixesPlannedOrApplied: fixRes.fixes.length,
+      fixesPlannedOrApplied: allWebFixes.length,
       afterErrors: after.findings.filter((f) => f.severity !== 'warn').length,
       ok: apply ? after.ok : true,
-      fixes: fixRes.fixes,
+      fixes: allWebFixes,
       remainingFindings: after.findings,
     };
     if (apply) {
@@ -116,8 +119,9 @@ export function runFloatFix(projectDir, opts = {}) {
   const sceneFixes = fixScenesInProject(absDir, groundY, apply, { probeFindings });
   const gdFixes = fixGdscriptsInProject(absDir, apply);
   const recipeFixes = fixBakedRecipeInProject(absDir, apply);
+  const voxelFixes = fixVoxelBlueprintsInProject(absDir, apply);
   const glbFixes = fixGlbsInProject(absDir, apply);
-  const fixes = [...sceneFixes, ...gdFixes, ...recipeFixes, ...glbFixes];
+  const fixes = [...sceneFixes, ...gdFixes, ...recipeFixes, ...voxelFixes, ...glbFixes];
   const after = apply ? runFloatCheck(absDir, { tier: checkTier, godotPath }) : before;
 
   const report = {

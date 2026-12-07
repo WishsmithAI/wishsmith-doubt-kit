@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { runAssetHygieneChecks } from './asset_hygiene.mjs';
+import { runV21ProjectChecks } from '../float-check/checks/v21_guards.mjs';
 
 const SKIP_DIRS = new Set(['Library', 'Temp', 'Logs', 'Obj', 'Build', '.git', 'node_modules', '.wishsmith-cache']);
 const BUILTIN_UNITY_GUID_RE = /^0000000000000000[ef]000000000000000$/i;
@@ -383,6 +384,10 @@ export function runUnityStaticChecks(projectDir) {
   // Universal PNG/WAV asset hygiene checks
   const hygiene = runAssetHygieneChecks(absDir, { engine: 'unity_static', maxTexDim: 4096 });
   for (const hf of hygiene.findings) findings.push(hf);
+
+  // v2.1 Clean-Room, Spatial & Publishing Safety Guards (voxel_survival blueprints, YouTube/Metastream safety, dist/ devleaks)
+  const v21 = runV21ProjectChecks(absDir);
+  for (const vf of v21.findings) findings.push(vf);
 
   return {
     ok: findings.every((f) => f.severity !== 'error'),
