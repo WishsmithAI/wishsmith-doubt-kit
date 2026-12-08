@@ -31,10 +31,11 @@
     "guards:p05": "node ./pipeline/test_p05_3d_controller_guards.mjs",
     "guards:v21": "node ./pipeline/test_v21_voxel_openworld_guards.mjs",
     "formal:stage05": "node ./pipeline/test_stage05_formal_verifiers.mjs",
+    "formal:tr03-tr05": "node pipeline/test_tr03_tr05_datalog_ccd_suite.mjs",
     "wishbench": "node ./bin/wishsmith.mjs wishbench",
     "pages:build": "node ./pipeline/build-pages-site.mjs",
     "release:verify": "node ./pipeline/verify-standalone-release.mjs",
-    "test": "npm run validate:templates && npm run pantry:check && npm run museum:test && npm run mcp:test && npm run handoff:test && npm run chaos:test && node ./pipeline/test_p05_3d_controller_guards.mjs && node ./pipeline/test_v21_voxel_openworld_guards.mjs && node ./pipeline/test_stage05_formal_verifiers.mjs"
+    "test": "npm run validate:templates && npm run pantry:check && npm run museum:test && npm run mcp:test && npm run handoff:test && npm run chaos:test && node ./pipeline/test_p05_3d_controller_guards.mjs && node ./pipeline/test_v21_voxel_openworld_guards.mjs && node ./pipeline/test_stage05_formal_verifiers.mjs && node pipeline/test_tr03_tr05_datalog_ccd_suite.mjs"
   },
   "dependencies": {}
 }
