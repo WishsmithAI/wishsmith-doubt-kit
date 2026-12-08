@@ -36,6 +36,12 @@ import {
   evaluateProject180Ticks,
   validateProjectCompileAndSchema,
 } from '../doubt-kit/physics/mutate_fixup_and_ccd_oracle.mjs';
+import {
+  applyMpatchAtomic,
+  healGdscriptTabsAndIndent,
+  healGodot4TscnSectionOrder,
+  parseSearchReplaceHunks,
+} from './mpatch_and_gdscript_healer.mjs';
 
 const DEFAULT_GODOT = 'C:\\tools\\godot\\Godot_v4.4.1-stable_win64_console.exe';
 const DEFAULT_ENDPOINT = 'http://127.0.0.1:18080/v1/chat/completions';
@@ -672,10 +678,27 @@ function tryReplaceBlock(fileText, rawSearch, rawReplace) {
   return null;
 }
 
-export function applyModelPatchToFiles(origFiles, rawText) {
+export function applyModelPatchToFiles(origFiles, rawText, { useMpatch = false } = {}) {
   const nextFiles = structuredClone(origFiles);
   const cleaned = String(rawText || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   const existingKeys = Object.keys(origFiles);
+  const healIfEnabled = (rel, content) => {
+    const withNl = content.endsWith('\n') ? content : `${content}\n`;
+    if (!useMpatch) return withNl;
+    if (rel.endsWith('.gd')) return healGdscriptTabsAndIndent(withNl);
+    if (rel.endsWith('.tscn')) return healGodot4TscnSectionOrder(withNl);
+    return withNl;
+  };
+
+  if (useMpatch) {
+    const hunks = parseSearchReplaceHunks(cleaned);
+    if (hunks.length > 0) {
+      const mpatchRes = applyMpatchAtomic(nextFiles, hunks, { atomic: false, minSimilarity: 0.70 });
+      if (mpatchRes.appliedCount > 0) {
+        return mpatchRes.files;
+      }
+    }
+  }
 
   // 1. Check for SEARCH/REPLACE blocks (including inside optional code fences or preceded by FILE: headers)
   const srRx = /(?:(?:^|\n)[ \t]*(?:#{1,4}\s*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|json|gdshader))`?[ \t]*\r?\n(?:```[^\n]*\r?\n)?)?<<<<<<<\s*SEARCH\r?\n([\s\S]*?)\r?\n=======\r?\n([\s\S]*?)\r?\n>>>>>>>\s*REPLACE/gi;
@@ -693,7 +716,7 @@ export function applyModelPatchToFiles(origFiles, rawText) {
     for (const k of candidates) {
       const replaced = tryReplaceBlock(nextFiles[k], searchStr, replaceStr);
       if (replaced !== null) {
-        nextFiles[k] = replaced;
+        nextFiles[k] = healIfEnabled(k, replaced);
         appliedSr++;
         break;
       }
@@ -709,7 +732,7 @@ export function applyModelPatchToFiles(origFiles, rawText) {
     const rel = m[1].replace(/^\.\/+/, '').replace(/\\/g, '/').trim();
     if (!rel || rel.includes('..') || rel.startsWith('/')) continue;
     if (m[2].includes('<<<<<<< SEARCH')) continue;
-    nextFiles[rel] = m[2].endsWith('\n') ? m[2] : `${m[2]}\n`;
+    nextFiles[rel] = healIfEnabled(rel, m[2]);
     appliedFile++;
   }
   if (appliedFile > 0) return nextFiles;
@@ -718,7 +741,7 @@ export function applyModelPatchToFiles(origFiles, rawText) {
   if (existingKeys.length === 1) {
     const fence = cleaned.match(/```[^\n]*\r?\n([\s\S]*?)\r?\n[ \t]*```/);
     if (fence && fence[1].trim().length > 5 && !fence[1].includes('<<<<<<< SEARCH')) {
-      nextFiles[existingKeys[0]] = `${fence[1]}\n`;
+      nextFiles[existingKeys[0]] = healIfEnabled(existingKeys[0], fence[1]);
     }
   }
 
@@ -907,9 +930,9 @@ async function main() {
     const patchedA = applyModelPatchToFiles(proj.files, replyA.text);
     const verdictA = verifyPatchedProjectInSieve(proj, patchedA, opts.godot);
 
-    // Condition B (Tonight Stack) — strict --concurrency 1
+    // Condition B (Tonight Stack: Stage 0.5 + 4D trace + romelium/mpatch + GDScript/TSCN healer) — strict --concurrency 1
     const replyB = await callLiveRepairLlm(opts, promptB, proj.engine);
-    const patchedB = applyModelPatchToFiles(proj.files, replyB.text);
+    const patchedB = applyModelPatchToFiles(proj.files, replyB.text, { useMpatch: true });
     const verdictB = verifyPatchedProjectInSieve(proj, patchedB, opts.godot);
 
     totalTokens += replyA.completionTokens + replyB.completionTokens;

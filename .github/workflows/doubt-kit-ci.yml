@@ -50,6 +50,7 @@ jobs:
           node ./pipeline/test_v21_voxel_openworld_guards.mjs
           node ./pipeline/test_stage05_formal_verifiers.mjs
           node pipeline/test_tr03_tr05_datalog_ccd_suite.mjs
+          node wishbench/mpatch_and_gdscript_healer.mjs --self-test
           node wishbench/run_39bug_silent_exit0_ab.mjs --self-test
 
       - name: Run 15-Gate Standalone Release Hygiene, Decoupling & Secret Audit
