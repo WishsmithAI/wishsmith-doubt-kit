@@ -410,7 +410,7 @@ function recoverUnclosedFileFencesInText(rawText) {
   const out = [];
   let inFence = false;
   let seenFile = false;
-  const hdrRx = /^[ \t]*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?:?[ \t]*$/i;
+  const hdrRx = /^[ \t]*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)`?(?:res:\/\/)?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?:?[ \t]*$/i;
   for (const ln of lines) {
     if (!inFence && hdrRx.test(ln)) {
       seenFile = true;
@@ -558,10 +558,10 @@ export function parseModelFileEdits(responseText, allowedDefaultFile = null) {
   const edits = new Map();
   const text = recoverUnclosedFileFencesInText(stripThinkingBlocks(responseText));
 
-  const fileBlockRx = /(?:^|\n)[ \t]*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?:?[ \t]*\r?\n[ \t]*```[^\n]*\r?\n([\s\S]*?)\r?\n[ \t]*```/gi;
+  const fileBlockRx = /(?:^|\n)[ \t]*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)`?(?:res:\/\/)?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?:?[ \t]*\r?\n[ \t]*```[^\n]*\r?\n([\s\S]*?)\r?\n[ \t]*```/gi;
   let m;
   while ((m = fileBlockRx.exec(text)) !== null) {
-    const rel = m[1].replace(/^\.\/+/, '').replace(/\\/g, '/').trim();
+    const rel = m[1].replace(/^res:\/\//i, '').replace(/^\.\/+/, '').replace(/\\/g, '/').trim();
     if (!rel || rel.includes('..') || rel.startsWith('/')) continue;
     edits.set(rel, m[2]);
   }
@@ -1358,19 +1358,19 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     const wPhys = resolveAdaptiveShrinkraySliceLines({ engine: 'godot4', is4dPhysicsMutant: true });
     const wWeb = resolveAdaptiveShrinkraySliceLines({ engine: 'web_game', is4dPhysicsMutant: false });
     const parsedV4 = parseModelFileEdits([
-      'FILE: project.godot',
+      'FILE: res://project.godot',
       '```ini',
       'config_version=5',
       '[application]',
       'config/features=PackedStringArray("4.4", "VisualScripting")',
-      'FILE: scenes/main.tscn',
+      'FILE: res://scenes/main.tscn',
       '```tscn',
       '[gd_scene format=3 uid="uid://bogus999"]',
       '[node name="World" type="Node3D"]',
       '[sub_resource type="BoxMesh" id="B1"]',
     ].join('\n'));
     if (!parsedV4.has('project.godot') || !parsedV4.has('scenes/main.tscn') || parsedV4.get('scenes/main.tscn').includes('uid://bogus999') || parsedV4.get('project.godot').includes('VisualScripting')) {
-      throw new Error('Gate #10 unclosed-fence/uid sanitizer self-test failed');
+      throw new Error('Gate #10 res:// + unclosed-fence/uid sanitizer self-test failed');
     }
     if (s1.temperature !== 0.0 || s1.seed !== 42 || s2.temperature !== 0.20 || s2.seed !== 43 || s3.temperature !== 0.35 || s3.seed !== 44 || wPhys !== 14 || wWeb < 40 || wWeb > 60) {
       throw new Error(`Stepped retry / adaptive slice mismatch: ${JSON.stringify({ s1, s2, s3, wPhys, wWeb })}`);
