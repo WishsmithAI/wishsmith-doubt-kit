@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR CC0-1.0
 extends Node3D
 # Main scene controller compiled by Wishsmith AI recipe compiler.
 

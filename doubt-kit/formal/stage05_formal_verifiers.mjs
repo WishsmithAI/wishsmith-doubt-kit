@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith Doubt-Kit — `<10 ms` CPU Stage 0.5 Formal Verification Gate (`doubt-kit/formal/stage05_formal_verifiers.mjs`)
  *

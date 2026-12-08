@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith AI Doubt Kit — Zero-Dependency stdio MCP Server (JSON-RPC 2.0)
  * Exposes 6 deterministic verification, repair, compilation, web-export, and museum tools

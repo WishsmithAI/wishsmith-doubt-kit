@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith Doubt-Kit — End-to-End 39-Bug Silent `exit-0` Real-LLM Game Repair A/B
  * (`wishbench/run_39bug_silent_exit0_ab.mjs`)

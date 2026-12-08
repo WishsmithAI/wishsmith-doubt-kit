@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith AI — Deterministic HTML5 / WebGL Auto-Fixer (`web_fixer.mjs`)
  * Repairs safe, deterministic web game defects without breaking game logic:

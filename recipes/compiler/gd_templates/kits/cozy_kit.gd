@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR CC0-1.0
 extends Node3D
 # Technique Kit 3: Cozy Village Story Mail Delivery & Reading Nook Unlock (wishsmith.recipe/2)
 # Players pick up physical First/Next/Last story postcards, carry them visibly, deliver to cottage mailboxes, and unlock Reading Nook furniture.

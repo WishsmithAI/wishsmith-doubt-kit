@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith AI — One-Command Closed-Loop Self-Healer (`wishsmith heal`)
  * Pipeline: Check (Before) -> Deterministic Auto-Fix (Godot/Web/Unity) -> Visual Re-Check (After)

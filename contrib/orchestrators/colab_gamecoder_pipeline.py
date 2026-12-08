@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """
 Wishsmith AI — Reproducible Verifier-Guided Multi-Engine RLVR & GameCoder Training Pipeline
 Runs on Google Colab L4 / A100 / H100 GPUs (24 GB+ VRAM).

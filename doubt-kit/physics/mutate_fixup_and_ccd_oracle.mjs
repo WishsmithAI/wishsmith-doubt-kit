@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith Doubt-Kit — Stage 0.5 Structure-Aware Mutate+Fixup Defect Operators,
  * Deterministic `Box3D` Swept-AABB CCD Tunneling Oracle & `<450`-Token 4D Kinematic

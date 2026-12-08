@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """
 Wishsmith AI — Day 1 Colab L4 Frontier LLM 3-Way Ablation Runner (v0.7.0 / FIX-TSCN-02)
 

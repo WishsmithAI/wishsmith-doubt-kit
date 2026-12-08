@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR Apache-2.0
+cff-version: 1.2.0
+message: "If you use or build upon this Wishsmith Open Multimedia & Creative Commons Foundry component, please cite it using the metadata below."
+type: software
+title: "wishsmith-doubt-kit — Stage 0.5 Datalog, 4D Spatiotemporal CCD & Multimodal Execution Verification Sieve"
+abstract: >
+  Part of the Wishsmith General Open Multimedia & Creative Commons Foundry ("The Linux + Blender of
+  Interactive Multimedia") spanning 6 verticals: (1) Living Literature, Bilingual Storybooks & 300-DPI
+  Print Publishing, (2) 3D Visual Art, Smart GLBs & Organic Shaders, (3) Physical-Modeling Audio,
+  Procedural Music & Clean-Room Voice, (4) Virtual Cinema & Deterministic Replay Film ("Metastream"),
+  (5) Adaptive Homeschool, STEM & Clinical Simulations, and (6) Co-Creative 3D Worlds & Games.
+authors:
+  - family-names: "Chandler"
+    given-names: "Nathan"
+    affiliation: "Wishsmith Multimedia Commons"
+license: "MIT OR Apache-2.0"
+version: "2.3.1"
+date-released: "2026-12-08"
+repository-code: "https://github.com/WishsmithAI/wishsmith-doubt-kit"
+keywords:
+  - "open-multimedia-foundry"
+  - "creative-commons"
+  - "defensive-prior-art"
+  - "living-literature"
+  - "procedural-3d-audio-cinema"

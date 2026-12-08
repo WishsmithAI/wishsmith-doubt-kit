@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith Forge — Context-Aware Fuzzy Patch Applier (`romelium/mpatch v1.8.1` Clean-Room)
  * & 40-Line GDScript Tab/Space Indent Healer (`runtime/mpatch_and_gdscript_healer.mjs`)

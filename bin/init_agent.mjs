@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith AI — One-Command Agent Integration Installer (`wishsmith init-agent`)
  * Drops ready-to-use MCP server configs, AI coding-agent QA rules (Claude Code, Cursor,

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR CC0-1.0
 extends CharacterBody3D
 # Grounded third-person player controller with keyboard & gamepad support.
 

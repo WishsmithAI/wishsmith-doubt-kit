@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR CC0-1.0
 extends RefCounted
 # Builds grounded 3D landmarks, curriculum stations, and interior rooms from recipe_baked.json.
 

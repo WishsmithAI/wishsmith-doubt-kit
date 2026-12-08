@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """
 Wishsmith AI — Official Google Colab CLI Remote Hunt Job (`colab run contrib/orchestrators/colab_hunt_job.py`)
 Runs cleanly on an ephemeral Google Colab Linux VM provisioned via `googlecolab/google-colab-cli`:

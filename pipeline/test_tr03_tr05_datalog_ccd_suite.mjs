@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith Doubt-Kit — Stage 0.5 `TR-03` & `TR-05` Single-Variable Causal Ablation,
  * `<1 ms` Datalog/Dead-Wiring, `<0.05 ms` Interval Jump, `Box3D` CCD & `>=95%` Mutant-Kill Suite

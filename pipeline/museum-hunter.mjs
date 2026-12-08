@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith AI — Parallel Multi-Engine Mistake Museum Hunter (`wishsmith hunt`)
  * Zero-dependency async worker-pool scanner that shallow-clones real open-source Godot 4,

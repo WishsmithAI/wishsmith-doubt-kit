@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runGatekeeper } from './evaluator.mjs';

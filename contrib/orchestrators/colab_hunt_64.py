@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """
 Wishsmith AI — Colab Parallel 64-Repo Open-Source Mistake Museum Hunter
 Runs on a Colab CPU (--high-mem) or GPU VM with gigabit bandwidth:

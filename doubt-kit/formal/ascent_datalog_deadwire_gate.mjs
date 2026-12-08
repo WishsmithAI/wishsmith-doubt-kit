@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith Doubt-Kit — Stage 0.5 `<1 ms` Semi-Naive Datalog, 3-Shape Dead-Wiring AST Gate
  * & Outward-Rounded Interval Jump-Arc Kernel (`doubt-kit/formal/ascent_datalog_deadwire_gate.mjs`, `TR-05`)

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """
 Wishsmith AI — Colab Parallel 154-Repo Open-Source Multi-Engine Calibration Hunter
 Runs on a Colab CPU High-RAM VM (~0.08 CU/hr, gigabit fiber):

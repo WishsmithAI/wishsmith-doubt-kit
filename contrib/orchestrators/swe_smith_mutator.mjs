@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith AI — Zero-Dep, 100% Clean-Room CPU SWE-smith Reverse Bug Mutator
  * Generates unlimited verified (broken_game -> exact_doubt_kit_diagnostics -> minimal_verified_fix)

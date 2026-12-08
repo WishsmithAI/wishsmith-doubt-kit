@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith AI — Zero-Dep Clean-Room SPDX License Firewall & PROVENANCE.json Emitter
  * Verifies:
@@ -17,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const KIT_ROOT = resolve(__dirname, '..', '..');
 
-export const ALLOWED_SPDX = new Set(['MIT', 'Apache-2.0', 'CC0-1.0', 'BSD-3-Clause', 'ISC', 'Unlicense']);
+export const ALLOWED_SPDX = new Set(['0BSD', 'MIT', 'Apache-2.0', 'CC0-1.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC', 'Unlicense', 'Unicode-3.0', 'Unicode-DFS-2016', 'MIT OR Apache-2.0', 'MIT OR CC0-1.0']);
 
 // Only scan active dependency/shipping definitions (not comments/research docs describing why a dep is banned)
 export const BLOCKED_SHIPPING_RULES = [

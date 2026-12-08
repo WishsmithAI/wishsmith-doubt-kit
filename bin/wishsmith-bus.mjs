@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith AI — Zero-Dep Cross-Session Blackboard Message Bus (`wishsmith bus`)
  * Enables independent Antigravity / Claude / Codex sessions (e.g. Session 2 QA/Colab,
@@ -260,7 +262,7 @@ export function syncBusWithGit({ busDir, repoUrl = 'https://github.com/Wishsmith
     const dirty = git(['status', '--porcelain', '--', 'channels', 'learnings', 'status'], mirrorDir);
     if (dirty) {
       git(['config', 'user.name', 'Wishsmith AI'], mirrorDir);
-      git(['config', 'user.email', 'wishsmithAI@gmail.com'], mirrorDir);
+      git(['config', 'user.email', 'wishsmith-bot@users.noreply.github.com'], mirrorDir);
       git(['add', 'channels', 'learnings', 'status'], mirrorDir);
       const staged = git(['diff', '--cached', '--name-only'], mirrorDir);
       if (staged) {

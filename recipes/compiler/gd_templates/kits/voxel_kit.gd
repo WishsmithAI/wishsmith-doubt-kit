@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR CC0-1.0
 extends Node3D
 # Technique Kit 1: Live 3D Voxel Fractions & Area Builder (wishsmith.recipe/2)
 # Players walk on a 4x4 grid pad, swap stone pigments (1/2/3), and physically place/break 3D blocks.

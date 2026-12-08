@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR Apache-2.0
 extends RefCounted
 # Real InputEventAction-driven 3D playtest bot (RFC-03).
 # Drives CharacterBody3D exclusively via Input.parse_input_event() — zero direct callback shortcuts.

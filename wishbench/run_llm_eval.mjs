@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith AI — WishBench-QA v2 Real Open-Source LLM Evaluation Harness (Zero Dependencies)
  *
@@ -520,7 +522,24 @@ function formatDoubtKitFeedback(checkRes, healSummary = null, stage05Extra = '')
   return lines.join('\n');
 }
 
-async function callLlmChat({ provider, baseUrl, apiKey, model, messages, temperature = 0.1, maxTokens = 2048, noThink = false }) {
+/**
+ * Stepped Retry Sampling Schedule (`Stage 1b(i)`):
+ *   - Turn 1 (`Blind`):  `temp = 0.0`,  `seed = 42` (preserving `10/24` WishBench-3D v4 P@1 and `8/8` Unity P@1)
+ *   - Turn 2 (`+Diag`):  `temp = 0.20`, `seed = 43` (breaks greedy Turn-1 retry deadlocks)
+ *   - Turn 3 (`+Heal`):  `temp = 0.35`, `seed = 44` (diversifies post-heal structural recovery)
+ */
+export function resolveSteppedTurnSampling(turn, baseTemperature = 0.0, lockFlatTemp = false) {
+  const t1 = baseTemperature !== undefined && baseTemperature !== null ? Number(baseTemperature) : 0.0;
+  if (lockFlatTemp || turn <= 1) {
+    return { temperature: t1, seed: 42 };
+  }
+  if (turn === 2) {
+    return { temperature: Math.max(t1, 0.20), seed: 43 };
+  }
+  return { temperature: Math.max(t1, 0.35), seed: 43 + (turn - 2) };
+}
+
+async function callLlmChat({ provider, baseUrl, apiKey, model, messages, temperature = 0.0, seed = 42, maxTokens = 2048, noThink = false }) {
   const t0 = Date.now();
   if (provider === 'ollama') {
     const url = `${baseUrl.replace(/\/+$/, '')}/api/chat`;
@@ -530,7 +549,7 @@ async function callLlmChat({ provider, baseUrl, apiKey, model, messages, tempera
       stream: true,
       options: {
         temperature,
-        seed: 42,
+        seed,
         num_predict: maxTokens,
         num_ctx: 8192,
       },
@@ -581,7 +600,7 @@ async function callLlmChat({ provider, baseUrl, apiKey, model, messages, tempera
   const url = `${baseUrl.replace(/\/+$/, '')}/v1/chat/completions`;
   const headers = { 'Content-Type': 'application/json', Connection: 'close' };
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-  const reqBody = { model, messages, temperature, seed: 42, max_tokens: maxTokens };
+  const reqBody = { model, messages, temperature, seed, max_tokens: maxTokens };
   if (noThink) reqBody.chat_template_kwargs = { enable_thinking: false };
   let res = null;
   let lastFetchErr = null;
@@ -644,6 +663,7 @@ async function evaluateTaskLoop({
   maxTurns,
   maxTokens,
   temperature,
+  lockFlatTemp = false,
   noThink,
   ablationHeal,
   stage05And4d,
@@ -701,9 +721,20 @@ async function evaluateTaskLoop({
       }
     }
 
+    const turnSampling = resolveSteppedTurnSampling(turn, temperature, lockFlatTemp);
     let reply;
     try {
-      reply = await callLlmChat({ provider, baseUrl, apiKey, model, messages, temperature, maxTokens, noThink });
+      reply = await callLlmChat({
+        provider,
+        baseUrl,
+        apiKey,
+        model,
+        messages,
+        temperature: turnSampling.temperature,
+        seed: turnSampling.seed,
+        maxTokens,
+        noThink,
+      });
       onTokens(reply.tokens, reply.elapsedSec);
     } catch (err) {
       turnHistory.push({ turn, ok: false, error: err.message });
@@ -723,6 +754,8 @@ async function evaluateTaskLoop({
       turn,
       ok: chk.ok,
       written_files: written,
+      temperature: turnSampling.temperature,
+      seed: turnSampling.seed,
       error_codes: errCodes,
       newly_introduced_count: newlyIntroduced.length,
       llm_sec: round2(reply.elapsedSec),
@@ -821,7 +854,8 @@ export async function runLlmBenchmark(opts = {}) {
   const apiKey = opts.apiKey || process.env.OPENAI_API_KEY || null;
   const ablationHeal = opts.ablationHeal !== false;
   const stage05And4d = Boolean(opts.stage05And4d);
-  const temperature = opts.temperature !== undefined && opts.temperature !== null ? Number(opts.temperature) : 0.1;
+  const temperature = opts.temperature !== undefined && opts.temperature !== null ? Number(opts.temperature) : 0.0;
+  const lockFlatTemp = Boolean(opts.lockFlatTemp);
   const noThink = Boolean(opts.noThink);
   const concurrency = Math.max(1, Number(opts.concurrency || (provider === 'ollama' ? 1 : 4)));
   const maxTokensA = Number(opts.maxTokens || (noThink ? 2048 : 2560));
@@ -920,6 +954,7 @@ export async function runLlmBenchmark(opts = {}) {
         maxTurns,
         maxTokens: maxTokensA,
         temperature,
+        lockFlatTemp,
         noThink,
         ablationHeal,
         stage05And4d,
@@ -972,6 +1007,7 @@ export async function runLlmBenchmark(opts = {}) {
         maxTurns,
         maxTokens: maxTokensB,
         temperature,
+        lockFlatTemp,
         noThink,
         ablationHeal,
         stage05And4d,
@@ -1144,6 +1180,16 @@ export async function runLlmBenchmark(opts = {}) {
 
 if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);
+  if (args.includes('--self-test')) {
+    const s1 = resolveSteppedTurnSampling(1, 0.0, false);
+    const s2 = resolveSteppedTurnSampling(2, 0.0, false);
+    const s3 = resolveSteppedTurnSampling(3, 0.0, false);
+    if (s1.temperature !== 0.0 || s1.seed !== 42 || s2.temperature !== 0.20 || s2.seed !== 43 || s3.temperature !== 0.35 || s3.seed !== 44) {
+      throw new Error(`Stepped retry schedule mismatch: ${JSON.stringify({ s1, s2, s3 })}`);
+    }
+    console.log('WISHBENCH_LLM_EVAL_STEPPED_SCHEDULE_SELFTEST_OK', JSON.stringify({ turn1: s1, turn2: s2, turn3: s3 }));
+    process.exit(0);
+  }
   const getArg = (flag) => {
     const i = args.indexOf(flag);
     return i !== -1 && args[i + 1] ? args[i + 1] : null;
@@ -1162,6 +1208,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     maxTurns: Number(getArg('--max-turns') || 3),
     maxTokens: getArg('--max-tokens') ? Number(getArg('--max-tokens')) : undefined,
     temperature: getArg('--temp') !== null ? Number(getArg('--temp')) : undefined,
+    lockFlatTemp: args.includes('--flat-temp'),
     concurrency: getArg('--concurrency') ? Number(getArg('--concurrency')) : undefined,
     noThink: args.includes('--no-think'),
     ablationHeal: !args.includes('--no-heal'),

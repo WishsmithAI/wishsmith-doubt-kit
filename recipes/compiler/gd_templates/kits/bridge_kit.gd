@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR CC0-1.0
 extends Node3D
 # Technique Kit 4: Bridge Engineering & Simple Machines Lab (wishsmith.recipe/2)
 # Players choose structural materials (1/2/3), inspect canyon spans, and press E/A to build physical 3D bridges & verify load stability.

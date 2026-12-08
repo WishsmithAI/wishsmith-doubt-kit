@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR CC0-1.0
 extends Node3D
 # Technique Kit 2: Creature Habitat Encounter & Field Album (wishsmith.recipe/2)
 # Players walk into meadow habitat patches, read ecological clues, pick a token (1/2/3), and toss it (E/A) to befriend wild critters.

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith AI — Self-Contained Offline HTML Diagnostic Studio (`wishsmith report`)
  * Zero external CDNs, zero dependencies, single-file HTML with embedded base64 PNG proof,

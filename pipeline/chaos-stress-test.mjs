@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Adversarial Chaos Mutation Stress Suite for Wishsmith Doubt Kit.
  * Compiles real games into isolated temp directories, injects 6 distinct real-world

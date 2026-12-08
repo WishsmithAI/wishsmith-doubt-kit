@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """
 Wishsmith AI — 24/7 Tailscale SSH Distributed Runner (Python 3.10+ stdlib only).
 Zero cloud hosting, zero API fees, zero external pip packages.

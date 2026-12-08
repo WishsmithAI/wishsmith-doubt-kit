@@ -1,3 +1,52 @@
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons) -->
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
+> **Wishsmith Open Multimedia & Creative Commons Foundry ("The Linux + Blender of Interactive Multimedia")** — `wishsmith-doubt-kit` (Stage 0.5 Datalog, 4D Spatiotemporal CCD & Multimodal Execution Verification Sieve)
+> - **6 Foundry Verticals:** `[1]` Living Literature, Bilingual Storybooks & 300-DPI Print · `[2]` 3D Visual Art, Smart GLBs & Organic Shaders · `[3]` Physical-Modeling Audio, Procedural Music & Clean-Room Voice · `[4]` Virtual Cinema & Deterministic Replay Film (*Metastream*) · `[5]` Adaptive Homeschool, STEM & Clinical Simulations · `[6]` Co-Creative 3D Worlds & Games.
+> - **3-Tier Open-Commons & Patent-Retaliation Licensing:** Core runtime/verifiers dual-licensed `MIT OR Apache-2.0` (Apache-2.0 Section 3 patent grant & defensive termination shield); creator export templates & procedural Smart GLB assets `MIT` / `CC0-1.0` (`0%` royalty forever); `TR-01..TR-09` enabling technical disclosures `CC-BY-4.0` (`35 U.S.C. § 102(a)(1)` prior art & `17 U.S.C. § 1202` provenance).
+
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons) -->
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
+> **Wishsmith Open Multimedia & Creative Commons Foundry ("The Linux + Blender of Interactive Multimedia")** — `wishsmith-doubt-kit` (Stage 0.5 Datalog, 4D Spatiotemporal CCD & Multimodal Execution Verification Sieve)
+> - **6 Foundry Verticals:** `[1]` Living Literature, Bilingual Storybooks & 300-DPI Print · `[2]` 3D Visual Art, Smart GLBs & Organic Shaders · `[3]` Physical-Modeling Audio, Procedural Music & Clean-Room Voice · `[4]` Virtual Cinema & Deterministic Replay Film (*Metastream*) · `[5]` Adaptive Homeschool, STEM & Clinical Simulations · `[6]` Co-Creative 3D Worlds & Games.
+> - **3-Tier Open-Commons & Patent-Retaliation Licensing:** Core runtime/verifiers dual-licensed `MIT OR Apache-2.0` (Apache-2.0 Section 3 patent grant & defensive termination shield); creator export templates & procedural Smart GLB assets `MIT` / `CC0-1.0` (`0%` royalty forever); `TR-01..TR-09` enabling technical disclosures `CC-BY-4.0` (`35 U.S.C. § 102(a)(1)` prior art & `17 U.S.C. § 1202` provenance).
+
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons) -->
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
+> **Wishsmith Open Multimedia & Creative Commons Foundry ("The Linux + Blender of Interactive Multimedia")** — `wishsmith-doubt-kit` (Stage 0.5 Datalog, 4D Spatiotemporal CCD & Multimodal Execution Verification Sieve)
+> - **6 Foundry Verticals:** `[1]` Living Literature, Bilingual Storybooks & 300-DPI Print · `[2]` 3D Visual Art, Smart GLBs & Organic Shaders · `[3]` Physical-Modeling Audio, Procedural Music & Clean-Room Voice · `[4]` Virtual Cinema & Deterministic Replay Film (*Metastream*) · `[5]` Adaptive Homeschool, STEM & Clinical Simulations · `[6]` Co-Creative 3D Worlds & Games.
+> - **3-Tier Open-Commons & Patent-Retaliation Licensing:** Core runtime/verifiers dual-licensed `MIT OR Apache-2.0` (Apache-2.0 Section 3 patent grant & defensive termination shield); creator export templates & procedural Smart GLB assets `MIT` / `CC0-1.0` (`0%` royalty forever); `TR-01..TR-09` enabling technical disclosures `CC-BY-4.0` (`35 U.S.C. § 102(a)(1)` prior art & `17 U.S.C. § 1202` provenance).
+
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons) -->
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
+> **Wishsmith Open Multimedia & Creative Commons Foundry ("The Linux + Blender of Interactive Multimedia")** — `wishsmith-doubt-kit` (Stage 0.5 Datalog, 4D Spatiotemporal CCD & Multimodal Execution Verification Sieve)
+> - **6 Foundry Verticals:** `[1]` Living Literature, Bilingual Storybooks & 300-DPI Print · `[2]` 3D Visual Art, Smart GLBs & Organic Shaders · `[3]` Physical-Modeling Audio, Procedural Music & Clean-Room Voice · `[4]` Virtual Cinema & Deterministic Replay Film (*Metastream*) · `[5]` Adaptive Homeschool, STEM & Clinical Simulations · `[6]` Co-Creative 3D Worlds & Games.
+> - **3-Tier Open-Commons & Patent-Retaliation Licensing:** Core runtime/verifiers dual-licensed `MIT OR Apache-2.0` (Apache-2.0 Section 3 patent grant & defensive termination shield); creator export templates & procedural Smart GLB assets `MIT` / `CC0-1.0` (`0%` royalty forever); `TR-01..TR-09` enabling technical disclosures `CC-BY-4.0` (`35 U.S.C. § 102(a)(1)` prior art & `17 U.S.C. § 1202` provenance).
+
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons) -->
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
+> **Wishsmith Open Multimedia & Creative Commons Foundry ("The Linux + Blender of Interactive Multimedia")** — `wishsmith-doubt-kit` (Stage 0.5 Datalog, 4D Spatiotemporal CCD & Multimodal Execution Verification Sieve)
+> - **6 Foundry Verticals:** `[1]` Living Literature, Bilingual Storybooks & 300-DPI Print · `[2]` 3D Visual Art, Smart GLBs & Organic Shaders · `[3]` Physical-Modeling Audio, Procedural Music & Clean-Room Voice · `[4]` Virtual Cinema & Deterministic Replay Film (*Metastream*) · `[5]` Adaptive Homeschool, STEM & Clinical Simulations · `[6]` Co-Creative 3D Worlds & Games.
+> - **3-Tier Open-Commons & Patent-Retaliation Licensing:** Core runtime/verifiers dual-licensed `MIT OR Apache-2.0` (Apache-2.0 Section 3 patent grant & defensive termination shield); creator export templates & procedural Smart GLB assets `MIT` / `CC0-1.0` (`0%` royalty forever); `TR-01..TR-09` enabling technical disclosures `CC-BY-4.0` (`35 U.S.C. § 102(a)(1)` prior art & `17 U.S.C. § 1202` provenance).
+
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons) -->
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
+> **Wishsmith Open Multimedia & Creative Commons Foundry ("The Linux + Blender of Interactive Multimedia")** — `wishsmith-doubt-kit` (Stage 0.5 Datalog, 4D Spatiotemporal CCD & Multimodal Execution Verification Sieve)
+> - **6 Foundry Verticals:** `[1]` Living Literature, Bilingual Storybooks & 300-DPI Print · `[2]` 3D Visual Art, Smart GLBs & Organic Shaders · `[3]` Physical-Modeling Audio, Procedural Music & Clean-Room Voice · `[4]` Virtual Cinema & Deterministic Replay Film (*Metastream*) · `[5]` Adaptive Homeschool, STEM & Clinical Simulations · `[6]` Co-Creative 3D Worlds & Games.
+> - **3-Tier Open-Commons & Patent-Retaliation Licensing:** Core runtime/verifiers dual-licensed `MIT OR Apache-2.0` (Apache-2.0 Section 3 patent grant & defensive termination shield); creator export templates & procedural Smart GLB assets `MIT` / `CC0-1.0` (`0%` royalty forever); `TR-01..TR-09` enabling technical disclosures `CC-BY-4.0` (`35 U.S.C. § 102(a)(1)` prior art & `17 U.S.C. § 1202` provenance).
+
+<!-- SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons) -->
+<!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
+
+> **Wishsmith Open Multimedia & Creative Commons Foundry ("The Linux + Blender of Interactive Multimedia")** — `wishsmith-doubt-kit` (Stage 0.5 Datalog, 4D Spatiotemporal CCD & Multimodal Execution Verification Sieve)
+> - **6 Foundry Verticals:** `[1]` Living Literature, Bilingual Storybooks & 300-DPI Print · `[2]` 3D Visual Art, Smart GLBs & Organic Shaders · `[3]` Physical-Modeling Audio, Procedural Music & Clean-Room Voice · `[4]` Virtual Cinema & Deterministic Replay Film (*Metastream*) · `[5]` Adaptive Homeschool, STEM & Clinical Simulations · `[6]` Co-Creative 3D Worlds & Games.
+> - **3-Tier Open-Commons & Patent-Retaliation Licensing:** Core runtime/verifiers dual-licensed `MIT OR Apache-2.0` (Apache-2.0 Section 3 patent grant & defensive termination shield); creator export templates & procedural Smart GLB assets `MIT` / `CC0-1.0` (`0%` royalty forever); `TR-01..TR-09` enabling technical disclosures `CC-BY-4.0` (`35 U.S.C. § 102(a)(1)` prior art & `17 U.S.C. § 1202` provenance).
+
 # Wishsmith AI — Multi-Engine Doubt Kit, 3D Wishsmith Studio, VLM Visual Judge & Self-Healing QA (`v0.12.0`)
 
 **Wishsmith AI** (`wishsmithai.ai` · `WishsmithAI/wishsmith-doubt-kit` · [Launch Live 3D Wishsmith Studio](https://wishsmithai.github.io/wishsmith-doubt-kit/studio/index.html) · [23-Model GPU Leaderboard](https://wishsmithai.github.io/wishsmith-doubt-kit/)) is a 100% clean-room `Apache-2.0`, offline, zero-fee, zero-login, zero-npm-dependency open-source **Multi-Engine Game QA & Auto-Repair Suite**, **Interactive 3D Wishsmith Studio** (6 instant 3D worlds + **Xbox Gamepad** + **36 `Apache-2.0` Kokoro+misaki Opus voices** + **Dual-Physics `KHR+OMI` browser `.GLB` Inspector** + live AI Co-Player + auto-backups), **Stage-2 Motion & VLM Visual Playtest Judge**, **Dual-Physics Smart GLB Stamper (`KHR_physics_*` + `OMI_physics_*`)**, **`WishGraph v1` Deterministic Spatial Solver**, **SPDX License Firewall (`licenses.yaml` + `PROVENANCE.json`)**, **12-tool stdio MCP server + Standalone Agent Skill**, **`200`-check Mistake Museum (`41` live closed-loop autofixes)**, and **Dual-Target Recipe Compiler**.

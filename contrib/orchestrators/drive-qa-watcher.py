@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR Apache-2.0
 """
 Wishsmith AI — Local Google Drive QA Batch Watcher (Python 3.10+ stdlib only).
 Monitors a locally synced Google Drive drop directory (zero OAuth/API tokens required)

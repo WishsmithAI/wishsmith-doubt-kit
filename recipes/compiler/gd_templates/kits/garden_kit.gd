@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR CC0-1.0
 extends Node3D
 # Technique Kit 5: Botany & Plant Growth Greenhouse (wishsmith.recipe/2)
 # Players choose gardening tools (1: Water, 2: Sun Mirror, 3: Rich Compost) and grow 3D plants through Seed -> Sprout -> Full Bloom.
