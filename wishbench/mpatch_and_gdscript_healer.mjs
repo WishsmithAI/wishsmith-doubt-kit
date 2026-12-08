@@ -94,6 +94,21 @@ export function detectDominantGdscriptIndentUnit(gdSource) {
   return tabLines >= spaceLines ? '\t' : '    ';
 }
 
+export function hasMixedGdscriptTabsAndSpaces(gdSource) {
+  let hasTabIndent = false;
+  let hasSpaceIndent = false;
+  for (const ln of String(gdSource || '').split(/\r?\n/)) {
+    if (!ln.trim()) continue;
+    const ws = leadingWhitespace(ln);
+    if (!ws) continue;
+    if (ws.includes('\t') && ws.includes(' ')) return true;
+    if (ws.startsWith('\t')) hasTabIndent = true;
+    else if (ws.startsWith(' ')) hasSpaceIndent = true;
+    if (hasTabIndent && hasSpaceIndent) return true;
+  }
+  return false;
+}
+
 /**
  * 40-Line GDScript Tab/Space Normalizer & Block-Colon Indent Healer (`healGdscriptTabsAndIndent`).
  * Prevents Godot 4.4.1 `Mixed tabs and spaces in indentation` and off-by-one spliced hunk indents.
@@ -133,7 +148,9 @@ export function healGdscriptTabsAndIndent(gdSource, preferredUnit = null) {
     out.push(unit.repeat(level) + trimmed);
     const strippedComment = trimmed.replace(/#.*$/, '').trimEnd();
     if (!trimmed.startsWith('#')) {
-      prevWasColonBlock = strippedComment.endsWith(':');
+      prevWasColonBlock =
+        strippedComment.endsWith(':') &&
+        /^(?:static\s+func\b|func\b|if\b|elif\b|else\s*:|for\b|while\b|match\b|class\b)/.test(strippedComment);
       prevLevel = level;
     }
   }
@@ -188,6 +205,7 @@ export function healGodot4TscnSectionOrder(tscnSource) {
         currentBucket = 'node';
         if (!seenRootNode) {
           seenRootNode = true;
+          headerLn = headerLn.replace(/\s+parent="[^"]*"/g, '');
         } else if (!/\bparent=/.test(headerLn)) {
           headerLn = `${headerLn.slice(0, -1)} parent="."]`;
         }

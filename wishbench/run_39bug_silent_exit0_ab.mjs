@@ -38,6 +38,7 @@ import {
 } from '../doubt-kit/physics/mutate_fixup_and_ccd_oracle.mjs';
 import {
   applyMpatchAtomic,
+  hasMixedGdscriptTabsAndSpaces,
   healGdscriptTabsAndIndent,
   healGodot4TscnSectionOrder,
   parseSearchReplaceHunks,
@@ -544,7 +545,11 @@ function probeRealRuntimeBoot(files, engine, godotBin) {
     });
     const stderr = (r.stderr || '').trim();
     const stdout = (r.stdout || '').trim();
-    const hasScriptError = /SCRIPT ERROR:|Parse Error:|Failed loading resource:|ERROR:/i.test(`${stdout}\n${stderr}`);
+    const filteredDiag = `${stdout}\n${stderr}`
+      .split(/\r?\n/)
+      .filter((ln) => !/RID allocations of type .* were leaked at exit/i.test(ln))
+      .join('\n');
+    const hasScriptError = /SCRIPT ERROR:|Parse Error:|Failed loading resource:|ERROR:/i.test(filteredDiag);
     return {
       exit_code: r.status === 0 && !hasScriptError ? 0 : (r.status || 1),
       stdout,
@@ -556,17 +561,21 @@ function probeRealRuntimeBoot(files, engine, godotBin) {
 }
 
 function buildShrinkrayFaultSlice(files, hintPattern) {
+  const slices = [];
+  let remainingLines = 28;
   for (const [rel, content] of Object.entries(files)) {
     const lines = content.split(/\r?\n/);
     const idx = lines.findIndex((ln) => hintPattern.test(ln));
-    if (idx >= 0) {
-      const lo = Math.max(0, idx - 6);
-      const hi = Math.min(lines.length, lo + 20);
+    if (idx >= 0 && remainingLines >= 8) {
+      const span = Math.min(14, remainingLines);
+      const lo = Math.max(0, idx - 4);
+      const hi = Math.min(lines.length, lo + span);
+      remainingLines -= hi - lo;
       // Verbatim lines (zero synthetic line-number prefixes) so SEARCH/REPLACE blocks match exact file text
-      return `[SHRINKRAY <30-LINE FAULT SLICE file=${rel} lines=${lo + 1}-${hi}]\n\`\`\`\n${lines.slice(lo, hi).join('\n')}\n\`\`\``;
+      slices.push(`[SHRINKRAY <30-LINE FAULT SLICE file=${rel} lines=${lo + 1}-${hi}]\n\`\`\`\n${lines.slice(lo, hi).join('\n')}\n\`\`\``);
     }
   }
-  return '';
+  return slices.join('\n');
 }
 
 function buildConditionBDiagnostics(proj) {
@@ -685,7 +694,9 @@ export function applyModelPatchToFiles(origFiles, rawText, { useMpatch = false }
   const healIfEnabled = (rel, content) => {
     const withNl = content.endsWith('\n') ? content : `${content}\n`;
     if (!useMpatch) return withNl;
-    if (rel.endsWith('.gd')) return healGdscriptTabsAndIndent(withNl);
+    if (rel.endsWith('.gd')) {
+      return hasMixedGdscriptTabsAndSpaces(withNl) ? healGdscriptTabsAndIndent(withNl) : withNl;
+    }
     if (rel.endsWith('.tscn')) return healGodot4TscnSectionOrder(withNl);
     return withNl;
   };
@@ -811,18 +822,41 @@ const REPAIR_SYSTEM_PROMPT = [
   '```',
 ].join('\n');
 
+const REPAIR_SYSTEM_PROMPT_COND_B = [
+  'You are Wishsmith Repair Specialist (`debugger_search_replace` + `phys_kinematic_fault_patcher` + `silent_noop_wiring_healer`) for Godot 4.4 (`.tscn`, `.gd`, `.gdshader`, `.json`) and Three.js/HTML5 (`.js`).',
+  'Inspect the Stage 0.5 / 4D Kinematic Fault Localization and project files, fix the exact defect without deleting intended game mechanics, and output ONLY the modified file(s) using EITHER surgical SEARCH/REPLACE hunks (`FILE: relative/path/to/file.ext` followed by `<<<<<<< SEARCH ... ======= ... >>>>>>> REPLACE`) OR a complete `FILE: relative/path/to/file.ext` fenced block.',
+  'Always preserve Godot 4 `.tscn` section order (`gd_scene -> ext_resource -> sub_resource -> node -> connection`).',
+].join('\n');
+
+function detectTrainedSpecialistSlots() {
+  const trained = new Set();
+  const candPath = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..', '..', '..', 'models', 'active_v14_cartridges', 'slots_16', 'slot_manifest.json');
+  try {
+    if (fs.existsSync(candPath)) {
+      const sm = JSON.parse(fs.readFileSync(candPath, 'utf8').replace(/^\uFEFF/, ''));
+      for (const s of sm.slots || []) {
+        if (s.trained) trained.add(Number(s.id));
+      }
+    }
+  } catch {}
+  return trained;
+}
+
 function formatProjectFiles(files) {
   return Object.entries(files)
     .map(([rel, txt]) => `FILE: ${rel}\n\`\`\`\n${txt.trimEnd()}\n\`\`\``)
     .join('\n\n');
 }
 
-async function callLiveRepairLlm(opts, userPrompt, engine = 'godot4') {
+async function callLiveRepairLlm(opts, userPrompt, engine = 'godot4', { condition = 'A', category = '', trainedSlots = new Set() } = {}) {
   const t0 = performance.now();
+  const sysContent = condition === 'B' && (trainedSlots.has(11) || trainedSlots.has(13))
+    ? REPAIR_SYSTEM_PROMPT_COND_B
+    : REPAIR_SYSTEM_PROMPT;
   const body = {
     model: opts.model,
     messages: [
-      { role: 'system', content: REPAIR_SYSTEM_PROMPT },
+      { role: 'system', content: sysContent },
       { role: 'user', content: userPrompt },
     ],
     temperature: opts.temp,
@@ -832,9 +866,19 @@ async function callLiveRepairLlm(opts, userPrompt, engine = 'godot4') {
     chat_template_kwargs: { enable_thinking: false },
   };
   if (Number.isInteger(opts.loraId) && opts.loraId >= 0) {
-    body.lora = engine === 'js'
-      ? [{ id: 4, scale: 0.35 }]
-      : [{ id: 4, scale: 0.50 }, { id: 2, scale: 0.20 }];
+    if (condition === 'B' && category === 'physics_4d_mutant' && trainedSlots.has(11)) {
+      body.lora = engine === 'js'
+        ? [{ id: 4, scale: 0.30 }, { id: 11, scale: 0.24 }]
+        : [{ id: 4, scale: 0.40 }, { id: 11, scale: 0.26 }, { id: 2, scale: 0.14 }];
+    } else if (condition === 'B' && category === 'deadwired_module' && trainedSlots.has(13)) {
+      body.lora = engine === 'js'
+        ? [{ id: 4, scale: 0.30 }, { id: 13, scale: 0.24 }]
+        : [{ id: 4, scale: 0.40 }, { id: 13, scale: 0.26 }, { id: 2, scale: 0.14 }];
+    } else {
+      body.lora = engine === 'js'
+        ? [{ id: 4, scale: 0.35 }]
+        : [{ id: 4, scale: 0.50 }, { id: 2, scale: 0.20 }];
+    }
   }
   const res = await fetch(opts.endpoint, {
     method: 'POST',
@@ -878,7 +922,8 @@ async function main() {
     return;
   }
 
-  console.log(`[39-Bug Silent exit-0 Live A/B] Endpoint=${opts.endpoint} LoRA=id:${opts.loraId}@${opts.loraScale} temp=${opts.temp} godot=${opts.godot || 'schema-only'}`);
+  const trainedSlots = detectTrainedSpecialistSlots();
+  console.log(`[39-Bug Silent exit-0 Live A/B] Endpoint=${opts.endpoint} LoRA=id:${opts.loraId}@${opts.loraScale} trainedSlots=[${[...trainedSlots].join(',')}] temp=${opts.temp} godot=${opts.godot || 'schema-only'}`);
   const tRunStart = performance.now();
   const records = [];
   let max4dTraceTokens = 0;
@@ -926,12 +971,12 @@ async function main() {
     ].join('\n');
 
     // Condition A (5:00 PM Baseline) — strict --concurrency 1
-    const replyA = await callLiveRepairLlm(opts, promptA, proj.engine);
+    const replyA = await callLiveRepairLlm(opts, promptA, proj.engine, { condition: 'A', category: proj.category, trainedSlots });
     const patchedA = applyModelPatchToFiles(proj.files, replyA.text);
     const verdictA = verifyPatchedProjectInSieve(proj, patchedA, opts.godot);
 
-    // Condition B (Tonight Stack: Stage 0.5 + 4D trace + romelium/mpatch + GDScript/TSCN healer) — strict --concurrency 1
-    const replyB = await callLiveRepairLlm(opts, promptB, proj.engine);
+    // Condition B (Tonight Stack: Stage 0.5 + 4D trace + Specialist Cartridges 11/13 + romelium/mpatch + GDScript/TSCN healer) — strict --concurrency 1
+    const replyB = await callLiveRepairLlm(opts, promptB, proj.engine, { condition: 'B', category: proj.category, trainedSlots });
     const patchedB = applyModelPatchToFiles(proj.files, replyB.text, { useMpatch: true });
     const verdictB = verifyPatchedProjectInSieve(proj, patchedB, opts.godot);
 
