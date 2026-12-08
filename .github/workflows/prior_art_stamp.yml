@@ -1,0 +1,52 @@
+﻿# SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+# SPDX-License-Identifier: MIT OR Apache-2.0
+name: Defensive Prior-Art & Sigstore Provenance Stamp (Manual Only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Prior-art release tag (e.g., v2.4.0)'
+        required: true
+        default: 'v2.4.0'
+        type: string
+      confirm_owner_signoff:
+        description: 'Explicit owner sign-off confirmed'
+        required: true
+        default: false
+        type: boolean
+      enable_live_swhid_ping:
+        description: 'Trigger Software Heritage Save Code Now (<= 1 req/hr per origin)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+jobs:
+  prior-art-attest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Enforce Explicit Owner Sign-Off
+        if: ${{ !inputs.confirm_owner_signoff }}
+        run: exit 1
+      - uses: actions/checkout@v4
+      - name: Verify Metadata (.zenodo.json, CITATION.cff, PROVENANCE.json)
+        run: |
+          test -f .zenodo.json
+          test -f CITATION.cff
+          test -f PROVENANCE.json
+          sha256sum .zenodo.json CITATION.cff PROVENANCE.json > SHA256SUMS_PRIOR_ART.txt
+      - name: GitHub Sigstore Rekor Build Provenance Attestation
+        if: ${{ github.event.repository.private == false }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: 'SHA256SUMS_PRIOR_ART.txt'
+      - name: Optional Software Heritage Save Code Now (SWHID)
+        if: ${{ inputs.confirm_owner_signoff && inputs.enable_live_swhid_ping }}
+        run: |
+          curl -fsSL -X POST "https://archive.softwareheritage.org/api/1/origin/save/git/url/https://github.com/${GITHUB_REPOSITORY}/"

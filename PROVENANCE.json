@@ -54,6 +54,7 @@
       ".github/workflows/doubt-kit-ci.yml": "b9e9c25df8df7c8a3be5b32a78895d6ba40978e363af66c5bf4c5babffadb83a",
       ".github/workflows/export-web.yml": "f9bf8c23c2b1e493520c522ddc80e59205026060ee2d85fb53f2ddc55f239b48",
       ".github/workflows/museum-hunter.yml": "fc42a1a7ef2831d69619c23e1848c6cdafaa3689675b9edf896fca6c002c759a",
+      ".github/workflows/prior_art_stamp.yml": "68889cd2df848d388096f56ead6350f23782265861f3e89d61caa314bceac5f8",
       ".zenodo.json": "360d345a79b8da8fbfa83165dafbceb9faac8e5642b6f1dfaf905dcddbed22d3",
       "assets/pantry/index.json": "a07d7535dddab8fc9997a8b2ee1a4c2370637a039edafc4208dba1988c6d25de",
       "bin/init_agent.mjs": "3c15876c00095bb6c283b320e398709759e48226b51b8a5ef89d21a845d7a36c",
@@ -112,14 +113,13 @@
       "pipeline/build-pages-site.mjs": "54f35eac4b38533e4be60199a6f0948029ed3c7c96537da70d1b97a8fe567689",
       "pipeline/chaos-stress-test.mjs": "173756aad0d3a4c6339f9aab8962bf93db04bd477f8dc880d16eaf6ada0afe56",
       "pipeline/museum-hunter.mjs": "f1b4d1c5fae672a0125e2209ee61ae58a650f742e138e9699e805bd177e0c773",
-      "pipeline/test_p05_3d_controller_guards.mjs": "cd622b248dd9a733a0cbaa560a0e67d6dbf1f28bbdbbc2b24545d515ec821602",
-      "pipeline/test_stage05_formal_verifiers.mjs": "5000fe407d46e745d9a439109a7b284178edc4151e82cc9b9312b8452301c581"
+      "pipeline/test_p05_3d_controller_guards.mjs": "cd622b248dd9a733a0cbaa560a0e67d6dbf1f28bbdbbc2b24545d515ec821602"
     }
   },
   "ed25519_attestation": {
     "algorithm": "Ed25519",
-    "claim_sha256": "1fbcf9a342efb9ff76fd6f581cd98eebddffe759c057a4fd41a2640beaa7f3f7",
+    "claim_sha256": "11d6bd6f2fad78ea7918f19394b456b3af1f469954af58cadc3266715d00f891",
     "public_key_spki_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA06Ow4umu8yGs59xPqRSHzUkjS+q1tCsxL6BbowDrERI=\n-----END PUBLIC KEY-----",
-    "signature_hex": "54c570a1e86a6882a5a0c88f9ed9c9a189d5247ba1428d01b8f90c62e2938d7d91d3ccdfa17fdc15bccd7d8955e31883a27e016c0a02f62523384a0398190a05"
+    "signature_hex": "417b6cd75122a4da2d1e27bd79df31ed2c4ae1688a1eb9e618b3a763e0f185f1574e498eb932e4083c38fd02884b88e796fd45ac931f9a139185bc7416594000"
   }
 }

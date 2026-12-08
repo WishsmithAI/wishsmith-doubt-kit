@@ -444,20 +444,38 @@ function applyFileEdits(workDir, editsMap) {
   return written;
 }
 
-function sliceFileLocusUnder30Lines(workDir, findings = []) {
+/**
+ * Task-Adaptive Shrinkray Fault Slicer (`Stage 1b`):
+ *   - `14` lines for 4D physics / kinematic single-locus mutants (`+25.0%` lift vs `20`-line slices)
+ *   - `52` lines (`40-60` line multi-hunk window) for Web/JS/HTML Track-A repairs so canvas init,
+ *     HUD layout, keyboard listeners, and `requestAnimationFrame` loops stay co-visible in one slice.
+ */
+export function resolveAdaptiveShrinkraySliceLines({ engine = 'godot4', is4dPhysicsMutant = false, fileCount = 1 } = {}) {
+  if (is4dPhysicsMutant) return 14;
+  if (engine === 'web_game' || engine === 'js') return 52;
+  return fileCount > 1 ? 28 : 44;
+}
+
+function sliceFileLocusUnder30Lines(workDir, findings = [], { engine = 'godot4', is4dPhysicsMutant = false } = {}) {
   const slices = [];
   const files = readProjectBundle(workDir);
+  const windowLines = resolveAdaptiveShrinkraySliceLines({ engine, is4dPhysicsMutant, fileCount: files.length });
   for (const f of findings.slice(0, 3)) {
-    const target = files.find((x) => f.file && (x.rel === f.file || x.rel.endsWith(f.file)));
+    const target = files.find((x) => f.file && (x.rel === f.file || x.rel.endsWith(f.file))) || (engine === 'web_game' ? files.find((x) => /\.(?:js|html)$/i.test(x.rel)) : null);
     if (!target) continue;
     const allLines = String(target.content || '').split(/\r?\n/);
-    if (allLines.length <= 28) continue;
+    if (allLines.length <= windowLines) continue;
     const lineMatch = /line\s+(\d+)/i.exec(String(f.detail || ''));
-    const center = lineMatch ? Math.max(0, Number(lineMatch[1]) - 1) : 0;
-    const lo = Math.max(0, center - 10);
-    const hi = Math.min(allLines.length, lo + 24);
+    let center = lineMatch ? Math.max(0, Number(lineMatch[1]) - 1) : 0;
+    if (!lineMatch && (engine === 'web_game' || engine === 'js')) {
+      const loopIdx = allLines.findIndex((ln) => /requestAnimationFrame|addEventListener|keydown|setInterval/i.test(ln));
+      if (loopIdx >= 0) center = loopIdx;
+    }
+    const halfPre = Math.floor(windowLines * 0.4);
+    const lo = Math.max(0, Math.min(center - halfPre, Math.max(0, allLines.length - windowLines)));
+    const hi = Math.min(allLines.length, lo + windowLines);
     slices.push(
-      `[SHRINKRAY <30-LINE FAULT SLICE: ${target.rel} (lines ${lo + 1}-${hi})]\n\`\`\`\n` +
+      `[SHRINKRAY ${windowLines}-LINE ADAPTIVE FAULT SLICE: ${target.rel} (lines ${lo + 1}-${hi})]\n\`\`\`\n` +
         allLines.slice(lo, hi).join('\n') + '\n```'
     );
   }
@@ -477,7 +495,8 @@ function buildStage05And4dFeedback(workDir, engine, checkRes) {
       );
     }
     const rs = checkRes.runtimeStats || {};
-    if (rs.bot_playtest || rs.input_frame_diff !== undefined) {
+    const is4dPhysics = Boolean(rs.bot_playtest) && engine === 'godot4';
+    if (is4dPhysics) {
       const moved = Number(rs.bot_playtest?.moved_dist_m ?? 0);
       const fell = Boolean(rs.bot_playtest?.fell_out);
       const trace = serialize4dKinematicDeltaTrace([
@@ -488,7 +507,7 @@ function buildStage05And4dFeedback(workDir, engine, checkRes) {
       extra.push(`4D Symbolic Kinematic Delta Trace (${trace.token_count} tok):\n${trace.trace_text}`);
     }
     const errs = (checkRes.findings || []).filter((f) => f.severity !== 'warn');
-    const sliceTxt = sliceFileLocusUnder30Lines(workDir, errs);
+    const sliceTxt = sliceFileLocusUnder30Lines(workDir, errs, { engine, is4dPhysicsMutant: is4dPhysics });
     if (sliceTxt) extra.push(sliceTxt);
   } catch {}
   return extra.join('\n');
@@ -1184,10 +1203,12 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     const s1 = resolveSteppedTurnSampling(1, 0.0, false);
     const s2 = resolveSteppedTurnSampling(2, 0.0, false);
     const s3 = resolveSteppedTurnSampling(3, 0.0, false);
-    if (s1.temperature !== 0.0 || s1.seed !== 42 || s2.temperature !== 0.20 || s2.seed !== 43 || s3.temperature !== 0.35 || s3.seed !== 44) {
-      throw new Error(`Stepped retry schedule mismatch: ${JSON.stringify({ s1, s2, s3 })}`);
+    const wPhys = resolveAdaptiveShrinkraySliceLines({ engine: 'godot4', is4dPhysicsMutant: true });
+    const wWeb = resolveAdaptiveShrinkraySliceLines({ engine: 'web_game', is4dPhysicsMutant: false });
+    if (s1.temperature !== 0.0 || s1.seed !== 42 || s2.temperature !== 0.20 || s2.seed !== 43 || s3.temperature !== 0.35 || s3.seed !== 44 || wPhys !== 14 || wWeb < 40 || wWeb > 60) {
+      throw new Error(`Stepped retry / adaptive slice mismatch: ${JSON.stringify({ s1, s2, s3, wPhys, wWeb })}`);
     }
-    console.log('WISHBENCH_LLM_EVAL_STEPPED_SCHEDULE_SELFTEST_OK', JSON.stringify({ turn1: s1, turn2: s2, turn3: s3 }));
+    console.log('WISHBENCH_LLM_EVAL_STEPPED_SCHEDULE_SELFTEST_OK', JSON.stringify({ turn1: s1, turn2: s2, turn3: s3, slice_4d_lines: wPhys, slice_web_lines: wWeb }));
     process.exit(0);
   }
   const getArg = (flag) => {

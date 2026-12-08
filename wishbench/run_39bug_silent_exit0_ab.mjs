@@ -849,11 +849,30 @@ function formatProjectFiles(files) {
     .join('\n\n');
 }
 
-async function callLiveRepairLlm(opts, userPrompt, engine = 'godot4', { condition = 'A', category = '', trainedSlots = new Set() } = {}) {
+async function callLiveRepairLlm(opts, userPrompt, engine = 'godot4', { condition = 'A', category = '', projId = '', trainedSlots = new Set() } = {}) {
   const t0 = performance.now();
-  const sysContent = condition === 'B' && (trainedSlots.has(11) || trainedSlots.has(13))
+  const baseSysContent = condition === 'B' && (trainedSlots.has(11) || trainedSlots.has(13))
     ? REPAIR_SYSTEM_PROMPT_COND_B
     : REPAIR_SYSTEM_PROMPT;
+  let loraBlend = [];
+  if (Number.isInteger(opts.loraId) && opts.loraId >= 0) {
+    if (condition === 'B' && category === 'physics_4d_mutant' && trainedSlots.has(11)) {
+      loraBlend = engine === 'js'
+        ? [{ id: 4, scale: 0.30 }, { id: 11, scale: 0.24 }]
+        : [{ id: 4, scale: 0.40 }, { id: 11, scale: 0.26 }, { id: 2, scale: 0.14 }];
+    } else if (condition === 'B' && category === 'deadwired_module' && trainedSlots.has(13)) {
+      loraBlend = engine === 'js'
+        ? [{ id: 4, scale: 0.30 }, { id: 13, scale: 0.24 }]
+        : [{ id: 4, scale: 0.40 }, { id: 13, scale: 0.26 }, { id: 2, scale: 0.14 }];
+    } else {
+      loraBlend = engine === 'js'
+        ? [{ id: 4, scale: 0.35 }]
+        : [{ id: 4, scale: 0.50 }, { id: 2, scale: 0.20 }];
+    }
+  }
+  // Token-0 active-LoRA signature isolates Gated-DeltaNet recurrent slot state across every A<->B LoRA blend swap
+  const loraSig = loraBlend.map((a) => `${a.id}:${a.scale.toFixed(2)}`).join(',') || 'base';
+  const sysContent = `[lora=${loraSig}]\n${baseSysContent}`;
   const body = {
     model: opts.model,
     messages: [
@@ -866,20 +885,8 @@ async function callLiveRepairLlm(opts, userPrompt, engine = 'godot4', { conditio
     cache_prompt: false,
     chat_template_kwargs: { enable_thinking: false },
   };
-  if (Number.isInteger(opts.loraId) && opts.loraId >= 0) {
-    if (condition === 'B' && category === 'physics_4d_mutant' && trainedSlots.has(11)) {
-      body.lora = engine === 'js'
-        ? [{ id: 4, scale: 0.30 }, { id: 11, scale: 0.24 }]
-        : [{ id: 4, scale: 0.40 }, { id: 11, scale: 0.26 }, { id: 2, scale: 0.14 }];
-    } else if (condition === 'B' && category === 'deadwired_module' && trainedSlots.has(13)) {
-      body.lora = engine === 'js'
-        ? [{ id: 4, scale: 0.30 }, { id: 13, scale: 0.24 }]
-        : [{ id: 4, scale: 0.40 }, { id: 13, scale: 0.26 }, { id: 2, scale: 0.14 }];
-    } else {
-      body.lora = engine === 'js'
-        ? [{ id: 4, scale: 0.35 }]
-        : [{ id: 4, scale: 0.50 }, { id: 2, scale: 0.20 }];
-    }
+  if (loraBlend.length > 0) {
+    body.lora = loraBlend;
   }
   const res = await fetch(opts.endpoint, {
     method: 'POST',
@@ -972,12 +979,12 @@ async function main() {
     ].join('\n');
 
     // Condition A (5:00 PM Baseline) — strict --concurrency 1
-    const replyA = await callLiveRepairLlm(opts, promptA, proj.engine, { condition: 'A', category: proj.category, trainedSlots });
+    const replyA = await callLiveRepairLlm(opts, promptA, proj.engine, { condition: 'A', category: proj.category, projId: `${proj.id}_A`, trainedSlots });
     const patchedA = applyModelPatchToFiles(proj.files, replyA.text);
     const verdictA = verifyPatchedProjectInSieve(proj, patchedA, opts.godot);
 
     // Condition B (Tonight Stack: Stage 0.5 + 4D trace + Specialist Cartridges 11/13 + romelium/mpatch + GDScript/TSCN healer) — strict --concurrency 1
-    const replyB = await callLiveRepairLlm(opts, promptB, proj.engine, { condition: 'B', category: proj.category, trainedSlots });
+    const replyB = await callLiveRepairLlm(opts, promptB, proj.engine, { condition: 'B', category: proj.category, projId: `${proj.id}_B`, trainedSlots });
     const patchedB = applyModelPatchToFiles(proj.files, replyB.text, { useMpatch: true });
     const verdictB = verifyPatchedProjectInSieve(proj, patchedB, opts.godot);
 
