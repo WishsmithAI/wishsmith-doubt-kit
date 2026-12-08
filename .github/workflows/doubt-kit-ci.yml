@@ -56,6 +56,9 @@ jobs:
       - name: Run 15-Gate Standalone Release Hygiene, Decoupling & Secret Audit
         run: npm run release:verify
 
+      - name: Verify DCO & Clean-Room Contributor Gate
+        run: node ./scripts/verify_dco_and_cleanroom.mjs
+
   godot-and-web-runtime-gate:
     name: Godot 4.4.1 Visual + Chrome CDP + 132-Check Museum Gate
     runs-on: ubuntu-latest
