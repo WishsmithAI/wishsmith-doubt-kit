@@ -1362,7 +1362,7 @@ def stage_train(base_model, out_name, epochs_sft=2, epochs_dpo=1, max_seq_len=25
     merged_dir = os.path.join(run_dir, "merged_fp16")
     os.makedirs(run_dir, exist_ok=True)
 
-    tokenizer = AutoTokenizer.from_pretrained(base_model, trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained(base_model, trust_remote_code=False)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
@@ -1384,7 +1384,7 @@ def stage_train(base_model, out_name, epochs_sft=2, epochs_dpo=1, max_seq_len=25
         device_map="auto",
         torch_dtype=compute_dt,
         attn_implementation="sdpa",
-        trust_remote_code=True,
+        trust_remote_code=False,
     )
     model.config.use_cache = False
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
@@ -1798,7 +1798,7 @@ def stage_online_rlvr(base_model, out_name, max_seq_len=4096):
     from trl import DPOConfig, DPOTrainer
 
     torch.cuda.empty_cache()
-    tokenizer = AutoTokenizer.from_pretrained(base_model, trust_remote_code=True)
+    tokenizer = AutoTokenizer.from_pretrained(base_model, trust_remote_code=False)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
     tokenizer.padding_side = "right"
@@ -1817,7 +1817,7 @@ def stage_online_rlvr(base_model, out_name, max_seq_len=4096):
     use_bf16 = cc_major >= 8
     compute_dt = torch.bfloat16 if use_bf16 else torch.float16
     bnb_cfg = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=compute_dt)
-    base_m = AutoModelForCausalLM.from_pretrained(base_model, quantization_config=bnb_cfg, device_map="auto", torch_dtype=compute_dt, attn_implementation="sdpa", trust_remote_code=True)
+    base_m = AutoModelForCausalLM.from_pretrained(base_model, quantization_config=bnb_cfg, device_map="auto", torch_dtype=compute_dt, attn_implementation="sdpa", trust_remote_code=False)
     base_m.config.use_cache = False
     base_m = prepare_model_for_kbit_training(base_m, use_gradient_checkpointing=True)
     pol_m = PeftModel.from_pretrained(base_m, prev_lora, is_trainable=True)

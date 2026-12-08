@@ -29,7 +29,39 @@ export const BLOCKED_SHIPPING_RULES = [
   { id: 'lgpl_mergekit', rx: /(?:"|'|pip install [^\n]*|import )mergekit\b/i, reason: 'LGPL-3.0 copyleft (mergekit)' },
   { id: 'non_commercial_flux_dev_or_9b', rx: /black-forest-labs\/FLUX\.(?:1-dev|2-klein-9B)/i, reason: 'Non-Commercial FLUX license' },
   { id: 'gpl_gltf_physics_blender', rx: /glTF_Physics_Blender_Exporter/i, reason: 'GPL-3.0 Blender exporter' },
+  // Lanes 76-85 117-Rule Clean-Room Additions:
+  { id: 'tii_falcon_h1_aup_rider', rx: new RegExp(['tiiuae\\/', 'Falcon-H1'].join(''), 'i'), reason: 'Custom TII Falcon License mandatory AUP flow-down + attribution rider' },
+  { id: 'amd_instella_rail_ms', rx: new RegExp(['amd\\/', 'Instella-3B'].join(''), 'i'), reason: 'RESEARCH-ONLY RAIL-MS license' },
+  { id: 'granite_3_3_gemma_notice', rx: new RegExp(['ibm-granite\\/', 'granite-3\\.3'].join(''), 'i'), reason: 'Gemma 2/3 Terms notice in companion repo (use clean granite-4.0)' },
+  { id: 'whitecircle_halo_supplemental', rx: new RegExp(['whitecircle\\/', 'halo'].join(''), 'i'), reason: 'Modified Apache-2.0 + $20M Supplemental rider' },
+  { id: 'lgpl_agpl_unsloth', rx: new RegExp(['(?:^|\\s)(?:import|from)\\s+un', 'sloth(?:_zoo)?\\b|un', 'slothai\\/(?:un', 'sloth|un', 'sloth-zoo|notebooks)|un', 'sloth_zoo'].join(''), 'i'), reason: 'LGPL-3.0 / AGPL-3.0 unsloth/unsloth-zoo forbidden in Wishsmith repos' },
+  { id: 'r_zero_404_license', rx: new RegExp(['Chengsong-Huang\\/', 'R-Zero'].join(''), 'i'), reason: '404 root LICENSE' },
+  { id: 'coding_agent_zsc_404_license', rx: new RegExp(['shshnkreddy\\/', 'coding-agent-zsc'].join(''), 'i'), reason: '404 root LICENSE' },
+  { id: 'gdn_beta_gate_404_weights', rx: new RegExp(['Avifenesh\\/', 'gdn-beta-gate'].join(''), 'i'), reason: '404 root LICENSE on HF weights' },
+  { id: 'hermes_evomal_404_license', rx: new RegExp(['vyacheslav-startsev\\/', 'hermes-evomal'].join(''), 'i'), reason: '404 root LICENSE' },
+  { id: 'malrule_eedi_stusim_pedagogicalrl', rx: new RegExp(['sonkar-lab\\/', 'malrulelib|eth-lre\\/', 'PedagogicalRL|StuSim-', 'Faithfulness|Eedi[-_ ]', 'dataset'].join(''), 'i'), reason: 'Non-Commercial / 404 root LICENSE educational corpus' },
+  { id: 'facebookresearch_r3d_cc_by_nc', rx: new RegExp(['facebookresearch\\/', 'r3d'].join(''), 'i'), reason: 'CC BY-NC 4.0 (Non-Commercial)' },
 ];
+
+export const APPROVED_4FAMILY_ARENA_MODELS = Object.freeze({
+  'Qwen/Qwen3.5-2B': { hf_yaml_license: 'apache-2.0', companion_repo: 'QwenLM/Qwen3.5', word_diff_canonical: true, aup_riders: 0, gemma_2_3_notice: false, proprietary_distillation: false },
+  'HuggingFaceTB/SmolLM3-3B': { hf_yaml_license: 'apache-2.0', companion_repo: 'huggingface/smollm', word_diff_canonical: true, aup_riders: 0, gemma_2_3_notice: false, proprietary_distillation: false },
+  'ibm-granite/granite-4.0-h-1b': { hf_yaml_license: 'apache-2.0', companion_repo: 'ibm-granite/granite-4.0-language-models', word_diff_canonical: true, aup_riders: 0, gemma_2_3_notice: false, proprietary_distillation: false },
+  'ibm-granite/granite-4.0-micro': { hf_yaml_license: 'apache-2.0', companion_repo: 'ibm-granite/granite-4.0-language-models', word_diff_canonical: true, aup_riders: 0, gemma_2_3_notice: false, proprietary_distillation: false },
+  'google/gemma-4-E4B-it': { hf_yaml_license: 'apache-2.0', companion_repo: 'ai.google.dev/gemma/docs/gemma_4_license', word_diff_canonical: true, aup_riders: 0, gemma_2_3_notice: false, proprietary_distillation: false },
+  'allenai/OLMo-2-0425-1B': { hf_yaml_license: 'apache-2.0', companion_repo: 'allenai/OLMo', word_diff_canonical: true, aup_riders: 0, gemma_2_3_notice: false, proprietary_distillation: false },
+});
+
+export function validateCompanionRepoWordDiffRule(entry = {}) {
+  const lic = String(entry?.hf_yaml_license || '').trim().toLowerCase();
+  const ok =
+    (lic === 'apache-2.0' || lic === 'mit') &&
+    entry?.word_diff_canonical === true &&
+    Number(entry?.aup_riders ?? 1) === 0 &&
+    entry?.gemma_2_3_notice === false &&
+    entry?.proprietary_distillation === false;
+  return { ok, spdx: ok ? (lic === 'apache-2.0' ? 'Apache-2.0' : 'MIT') : 'BLOCKED' };
+}
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.wishsmith-cache', '.godot', 'dist', 'dist-pages', 'build', 'build-web', '__pycache__']);
 
@@ -95,6 +127,7 @@ export function auditRepoProvenance(repoDir = KIT_ROOT, { writeProvenance = fals
     const rel = relative(absRepo, f).replace(/\\/g, '/');
     if (
       rel.endsWith('license_firewall.mjs') ||
+      rel.endsWith('spdx_gate_19.mjs') ||
       rel.endsWith('verify_gamecoder_repo.mjs') ||
       rel.endsWith('verify-standalone-release.mjs')
     ) {
