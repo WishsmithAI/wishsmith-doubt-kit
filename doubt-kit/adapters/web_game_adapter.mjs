@@ -328,6 +328,10 @@ export async function runWebRuntimeCheckAsync(projectDir, opts = {}) {
   const cdpPort = tmpProbeServer.address().port;
   await new Promise((r) => tmpProbeServer.close(r));
 
+  const angleBackend =
+    opts.angleBackend ||
+    process.env.WISHSMITH_CDP_ANGLE ||
+    (process.env.CI === 'true' ? 'swiftshader' : 'gl');
   const userDataDir = mkdtempSync(join(tmpdir(), 'ws-cdp-profile-'));
   const browserArgs = [
     '--headless=new',
@@ -343,7 +347,7 @@ export async function runWebRuntimeCheckAsync(projectDir, opts = {}) {
     '--enable-webgl',
     '--ignore-gpu-blocklist',
     '--use-gl=angle',
-    '--use-angle=swiftshader',
+    `--use-angle=${angleBackend}`,
     'about:blank',
   ];
 

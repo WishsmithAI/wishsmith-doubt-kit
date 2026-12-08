@@ -36,6 +36,23 @@ function checkPngValidAndNonBlank(pngPath) {
 
 export function runGodotRuntimeCheck(projectDir, opts = {}) {
   const absDir = resolve(projectDir);
+  if (!existsSync(join(absDir, 'project.godot'))) {
+    return {
+      ok: false,
+      findings: [
+        {
+          severity: 'error',
+          code: 'FC-RT-LOAD',
+          file: 'project.godot',
+          detail: 'cannot launch Godot runtime check: project.godot is missing in project root',
+          autoFixable: false,
+        },
+      ],
+      stats: {},
+      stdout: '',
+      stderr: '',
+    };
+  }
   const tier = opts.tier || 'full';
   const godotBin = opts.godotPath || process.env.GODOT || 'godot';
   const cacheRoot = resolve(opts.cacheDir || join(absDir, '.wishsmith-cache'));

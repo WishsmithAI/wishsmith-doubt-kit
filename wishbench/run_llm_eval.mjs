@@ -22,6 +22,8 @@ import { fileURLToPath } from 'node:url';
 
 import { runFloatCheck } from '../doubt-kit/float-check/cli.mjs';
 import { runFloatFix } from '../doubt-kit/float-fix/cli.mjs';
+import { auditThreeShapeDeadWiring } from '../doubt-kit/formal/ascent_datalog_deadwire_gate.mjs';
+import { serialize4dKinematicDeltaTrace } from '../doubt-kit/physics/mutate_fixup_and_ccd_oracle.mjs';
 import { computeTrackAScore, computeTrackBScore, generateLeaderboardHtml } from './run_wishbench.mjs';
 import { V4_3D_TASKS } from './v4_tasks.mjs';
 
@@ -440,7 +442,57 @@ function applyFileEdits(workDir, editsMap) {
   return written;
 }
 
-function formatDoubtKitFeedback(checkRes, healSummary = null) {
+function sliceFileLocusUnder30Lines(workDir, findings = []) {
+  const slices = [];
+  const files = readProjectBundle(workDir);
+  for (const f of findings.slice(0, 3)) {
+    const target = files.find((x) => f.file && (x.rel === f.file || x.rel.endsWith(f.file)));
+    if (!target) continue;
+    const allLines = String(target.content || '').split(/\r?\n/);
+    if (allLines.length <= 28) continue;
+    const lineMatch = /line\s+(\d+)/i.exec(String(f.detail || ''));
+    const center = lineMatch ? Math.max(0, Number(lineMatch[1]) - 1) : 0;
+    const lo = Math.max(0, center - 10);
+    const hi = Math.min(allLines.length, lo + 24);
+    slices.push(
+      `[SHRINKRAY <30-LINE FAULT SLICE: ${target.rel} (lines ${lo + 1}-${hi})]\n\`\`\`\n` +
+        allLines.slice(lo, hi).join('\n') + '\n```'
+    );
+  }
+  return slices.join('\n\n');
+}
+
+function buildStage05And4dFeedback(workDir, engine, checkRes) {
+  const extra = [];
+  try {
+    const bundle = readProjectBundle(workDir);
+    const filesMap = Object.fromEntries(bundle.map((b) => [b.rel, b.content]));
+    const dw = auditThreeShapeDeadWiring(filesMap, { engine });
+    if (dw && Array.isArray(dw.findings) && dw.findings.length > 0) {
+      extra.push(
+        `Stage 0.5 Pre-Inference Dead-Wiring Audit (${dw.findings.length} signal/state wiring issue(s)):`,
+        ...dw.findings.slice(0, 4).map((d) => `- [${d.shape || d.code || 'DEADWIRE'}] ${d.file || ''}: ${d.detail || d.symbol || ''}`)
+      );
+    }
+    const rs = checkRes.runtimeStats || {};
+    if (rs.bot_playtest || rs.input_frame_diff !== undefined) {
+      const moved = Number(rs.bot_playtest?.moved_dist_m ?? 0);
+      const fell = Boolean(rs.bot_playtest?.fell_out);
+      const trace = serialize4dKinematicDeltaTrace([
+        { tick: 0, x: 0, y: 1.0, z: 0, vx: 0, vy: 0, vz: 0, grounded: !fell, collisions: [] },
+        { tick: 90, x: moved * 0.5, y: fell ? -8.0 : 1.0, z: 0, vx: moved > 0.05 ? 3.0 : 0, vy: fell ? -9.8 : 0, vz: 0, grounded: !fell, collisions: fell ? [] : ['Floor'] },
+        { tick: 180, x: moved, y: fell ? -24.0 : 1.0, z: 0, vx: moved > 0.05 ? 3.0 : 0, vy: fell ? -19.6 : 0, vz: 0, grounded: !fell, collisions: fell ? [] : ['Floor'] },
+      ], { faultTick: fell || moved < 0.2 ? 90 : 180, faultCode: fell ? 'C1_FLOOR_FALLTHROUGH' : (moved < 0.2 ? 'AT_TRAVERSAL_LOW' : 'LIVENESS_CHECK') });
+      extra.push(`4D Symbolic Kinematic Delta Trace (${trace.token_count} tok):\n${trace.trace_text}`);
+    }
+    const errs = (checkRes.findings || []).filter((f) => f.severity !== 'warn');
+    const sliceTxt = sliceFileLocusUnder30Lines(workDir, errs);
+    if (sliceTxt) extra.push(sliceTxt);
+  } catch {}
+  return extra.join('\n');
+}
+
+function formatDoubtKitFeedback(checkRes, healSummary = null, stage05Extra = '') {
   const errs = (checkRes.findings || []).filter((f) => f.severity !== 'warn');
   const lines = [];
   if (healSummary) {
@@ -461,6 +513,9 @@ function formatDoubtKitFeedback(checkRes, healSummary = null) {
   }
   if (rs.bot_playtest) {
     lines.push(`Godot Bot Probe: moved_dist_m=${rs.bot_playtest.moved_dist_m ?? 0}, fell_out=${rs.bot_playtest.fell_out ?? false}`);
+  }
+  if (stage05Extra) {
+    lines.push(stage05Extra);
   }
   return lines.join('\n');
 }
@@ -524,15 +579,27 @@ async function callLlmChat({ provider, baseUrl, apiKey, model, messages, tempera
   }
 
   const url = `${baseUrl.replace(/\/+$/, '')}/v1/chat/completions`;
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = { 'Content-Type': 'application/json', Connection: 'close' };
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
   const reqBody = { model, messages, temperature, seed: 42, max_tokens: maxTokens };
   if (noThink) reqBody.chat_template_kwargs = { enable_thinking: false };
-  const res = await fetch(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(reqBody),
-  });
+  let res = null;
+  let lastFetchErr = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(reqBody),
+      });
+      lastFetchErr = null;
+      break;
+    } catch (err) {
+      lastFetchErr = err;
+      await new Promise((r) => setTimeout(r, 150 * attempt));
+    }
+  }
+  if (lastFetchErr) throw lastFetchErr;
   if (!res.ok) {
     const errTxt = await res.text().catch(() => '');
     throw new Error(`OpenAI-compat HTTP ${res.status}: ${errTxt.slice(0, 300)}`);
@@ -576,8 +643,10 @@ async function evaluateTaskLoop({
   browserPath,
   maxTurns,
   maxTokens,
+  temperature,
   noThink,
   ablationHeal,
+  stage05And4d,
   discoveredMistakes,
   onTokens,
 }) {
@@ -634,7 +703,7 @@ async function evaluateTaskLoop({
 
     let reply;
     try {
-      reply = await callLlmChat({ provider, baseUrl, apiKey, model, messages, maxTokens, noThink });
+      reply = await callLlmChat({ provider, baseUrl, apiKey, model, messages, temperature, maxTokens, noThink });
       onTokens(reply.tokens, reply.elapsedSec);
     } catch (err) {
       turnHistory.push({ turn, ok: false, error: err.message });
@@ -713,7 +782,8 @@ async function evaluateTaskLoop({
     });
 
     if (turn < maxTurns) {
-      const feedback = formatDoubtKitFeedback(chk);
+      const stage05Extra = stage05And4d ? buildStage05And4dFeedback(workDir, task.engine, chk) : '';
+      const feedback = formatDoubtKitFeedback(chk, null, stage05Extra);
       messages.push({ role: 'assistant', content: reply.text });
       messages.push({
         role: 'user',
@@ -750,6 +820,8 @@ export async function runLlmBenchmark(opts = {}) {
   const baseUrl = opts.baseUrl || (provider === 'ollama' ? 'http://127.0.0.1:11434' : 'http://127.0.0.1:8000');
   const apiKey = opts.apiKey || process.env.OPENAI_API_KEY || null;
   const ablationHeal = opts.ablationHeal !== false;
+  const stage05And4d = Boolean(opts.stage05And4d);
+  const temperature = opts.temperature !== undefined && opts.temperature !== null ? Number(opts.temperature) : 0.1;
   const noThink = Boolean(opts.noThink);
   const concurrency = Math.max(1, Number(opts.concurrency || (provider === 'ollama' ? 1 : 4)));
   const maxTokensA = Number(opts.maxTokens || (noThink ? 2048 : 2560));
@@ -847,8 +919,10 @@ export async function runLlmBenchmark(opts = {}) {
         browserPath,
         maxTurns,
         maxTokens: maxTokensA,
+        temperature,
         noThink,
         ablationHeal,
+        stage05And4d,
         discoveredMistakes,
         onTokens,
       });
@@ -897,8 +971,10 @@ export async function runLlmBenchmark(opts = {}) {
         browserPath,
         maxTurns,
         maxTokens: maxTokensB,
+        temperature,
         noThink,
         ablationHeal,
+        stage05And4d,
         discoveredMistakes,
         onTokens,
       });
@@ -1085,9 +1161,11 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     browserPath: getArg('--browser') || process.env.WISHSMITH_BROWSER || null,
     maxTurns: Number(getArg('--max-turns') || 3),
     maxTokens: getArg('--max-tokens') ? Number(getArg('--max-tokens')) : undefined,
+    temperature: getArg('--temp') !== null ? Number(getArg('--temp')) : undefined,
     concurrency: getArg('--concurrency') ? Number(getArg('--concurrency')) : undefined,
     noThink: args.includes('--no-think'),
     ablationHeal: !args.includes('--no-heal'),
+    stage05And4d: args.includes('--stage05-4d'),
     suite: getArg('--suite') || 'v2',
     outDir: getArg('--out-dir') || undefined,
     commitSha: getArg('--commit') || undefined,
