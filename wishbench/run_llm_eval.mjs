@@ -405,9 +405,158 @@ export function stripThinkingBlocks(rawText) {
   return s.trim();
 }
 
+function recoverUnclosedFileFencesInText(rawText) {
+  const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+  const out = [];
+  let inFence = false;
+  let seenFile = false;
+  const hdrRx = /^[ \t]*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?:?[ \t]*$/i;
+  for (const ln of lines) {
+    if (!inFence && hdrRx.test(ln)) {
+      seenFile = true;
+      out.push(ln);
+      continue;
+    }
+    if (inFence && hdrRx.test(ln)) {
+      out.push('```');
+      out.push('');
+      inFence = false;
+      seenFile = true;
+      out.push(ln);
+      continue;
+    }
+    if (/^[ \t]*```/.test(ln)) {
+      inFence = !inFence;
+      out.push(ln);
+      continue;
+    }
+    out.push(ln);
+  }
+  if (inFence && seenFile) out.push('```');
+  return out.join('\n');
+}
+
+function canonicalizeTscnSectionOrder(tscnSource) {
+  const lines = String(tscnSource || '').replace(/\r\n/g, '\n').split('\n');
+  if (!lines.some((l) => /^\[gd_scene\b/.test(l.trim()))) return tscnSource;
+  const buckets = { header: [], ext_resource: [], sub_resource: [], node: [], tail: [] };
+  let cur = 'header';
+  let block = [];
+  let seenRoot = false;
+  const flush = () => {
+    if (!block.length) return;
+    while (block.length > 1 && block[block.length - 1].trim() === '') block.pop();
+    buckets[cur].push(block.join('\n'));
+    block = [];
+  };
+  for (const rawLn of lines) {
+    const t = rawLn.trim();
+    const sec = /^\[(gd_scene|ext_resource|sub_resource|node|connection|editable)\b[^\]]*\]/.exec(t);
+    if (sec) {
+      flush();
+      const k = sec[1];
+      let h = t;
+      if (k === 'gd_scene') cur = 'header';
+      else if (k === 'ext_resource') cur = 'ext_resource';
+      else if (k === 'sub_resource') cur = 'sub_resource';
+      else if (k === 'node') {
+        cur = 'node';
+        if (!seenRoot) {
+          seenRoot = true;
+          h = h.replace(/\s+parent="[^"]*"/g, '');
+        } else if (!/\bparent=/.test(h)) {
+          h = `${h.slice(0, -1)} parent="."]`;
+        }
+      } else cur = 'tail';
+      block.push(h);
+    } else {
+      block.push(rawLn);
+    }
+  }
+  flush();
+  return `${[...buckets.header, ...buckets.ext_resource, ...buckets.sub_resource, ...buckets.node, ...buckets.tail].filter((b) => b.trim()).join('\n\n')}\n`;
+}
+
+function sanitizeGodot4EditsMap(editsMap) {
+  const keys = [...editsMap.keys()];
+  const tscnKeys = keys.filter((k) => k.endsWith('.tscn'));
+  const hasGodot = editsMap.has('project.godot') || tscnKeys.length > 0 || keys.some((k) => k.endsWith('.gd'));
+  if (!hasGodot) return editsMap;
+
+  const knownUids = new Set();
+  for (const [k, v] of editsMap.entries()) {
+    if (k.endsWith('.uid')) {
+      const m = /uid:\/\/[A-Za-z0-9_]+/.exec(String(v || ''));
+      if (m) knownUids.add(m[0]);
+    }
+  }
+
+  if (editsMap.has('project.godot')) {
+    let proj = String(editsMap.get('project.godot') || '').replace(/\r\n/g, '\n');
+    proj = proj.replace(/^\s*application\s*\{[\s\S]*?\}\s*$/gm, '');
+    proj = proj.replace(/^\s*\[\s*"(?:Node3D|3\.0|VisualScripting)[^]*?\]\s*$/gm, '');
+    const kept = [];
+    let inBogus = false;
+    for (const ln of proj.split('\n')) {
+      const t = ln.trim();
+      if (/^\{|\bVisualScripting\b/.test(t)) {
+        inBogus = t.startsWith('{') && !t.includes('}');
+        continue;
+      }
+      if (inBogus) {
+        if (t.includes('}')) inBogus = false;
+        continue;
+      }
+      if (/^config\/features\s*=/.test(t)) {
+        kept.push('config/features=PackedStringArray("4.4")');
+        continue;
+      }
+      kept.push(ln);
+    }
+    let clean = kept.join('\n').trim();
+    if (!/config_version\s*=\s*5/.test(clean)) clean = `config_version=5\n\n${clean}`;
+    if (!/\[application\]/.test(clean)) clean += '\n\n[application]\nconfig/name="WishsmithScene"\n';
+    const pref = tscnKeys.find((k) => /main\.tscn$/i.test(k)) || tscnKeys[0] || null;
+    if (pref) {
+      const mm = clean.match(/run\/main_scene\s*=\s*"res:\/\/([^"]+)"/);
+      if (!mm) clean = clean.replace(/\[application\]/, `[application]\nrun/main_scene="res://${pref}"`);
+      else if (!editsMap.has(mm[1])) clean = clean.replace(mm[0], `run/main_scene="res://${pref}"`);
+    }
+    editsMap.set('project.godot', `${clean.replace(/\n{3,}/g, '\n\n').trim()}\n`);
+  }
+
+  for (const rel of tscnKeys) {
+    let body = String(editsMap.get(rel) || '').replace(/\r\n/g, '\n');
+    body = body.replace(/\s+uid="(uid:\/\/[^"]+)"/g, (full, uidVal) => (knownUids.has(uidVal) ? full : ''));
+    body = body.split('\n').filter((ln) => !/^\s*(?:child_nodes\s*:|node_name\s*=|script_type\s*=)/.test(ln)).join('\n');
+    if (/^\s*\[gd_scene\b/m.test(body)) {
+      if (!/\[gd_scene\b[^\]]*\bformat=3\b/.test(body)) body = body.replace(/\[gd_scene([^\]]*)\]/, '[gd_scene$1 format=3]');
+      body = canonicalizeTscnSectionOrder(body);
+    }
+    editsMap.set(rel, body);
+  }
+
+  for (const rel of keys.filter((k) => k.endsWith('.gd'))) {
+    let gd = String(editsMap.get(rel) || '').replace(/\r\n/g, '\n');
+    if (/^\s*extends\s+CharacterBody3D\b/m.test(gd)) {
+      gd = gd.replace(/^[ \t]*var\s+velocity(?:\s*:\s*Vector3)?\s*(?:=\s*[^\n]+)?\n/gm, '');
+      gd = gd.replace(/\bmove_and_slide\s*\(\s*[^)\s][^)]*\)/g, 'move_and_slide()');
+    }
+    // Normalize mixed leading spaces/tabs to tabs when mixed
+    const gdLines = gd.split('\n');
+    const hasTabs = gdLines.some((l) => /^\t/.test(l));
+    const hasSp = gdLines.some((l) => /^  +/.test(l));
+    if (hasTabs && hasSp) {
+      gd = gdLines.map((l) => l.replace(/^( +)/, (sp) => '\t'.repeat(Math.max(1, Math.round(sp.length / 4))))).join('\n');
+    }
+    editsMap.set(rel, gd);
+  }
+  return editsMap;
+}
+
 export function parseModelFileEdits(responseText, allowedDefaultFile = null) {
   const edits = new Map();
-  const text = stripThinkingBlocks(responseText);
+  const text = recoverUnclosedFileFencesInText(stripThinkingBlocks(responseText));
 
   const fileBlockRx = /(?:^|\n)[ \t]*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|css|json|cs|unity|prefab|meta|gdshader|txt))`?(?:\*\*)?:?[ \t]*\r?\n[ \t]*```[^\n]*\r?\n([\s\S]*?)\r?\n[ \t]*```/gi;
   let m;
@@ -429,7 +578,7 @@ export function parseModelFileEdits(responseText, allowedDefaultFile = null) {
       edits.set(allowedDefaultFile, blocks[0]);
     }
   }
-  return edits;
+  return sanitizeGodot4EditsMap(edits);
 }
 
 function applyFileEdits(workDir, editsMap) {
@@ -912,9 +1061,12 @@ export async function runLlmBenchmark(opts = {}) {
   };
 
   const suiteMode = opts.suite || 'v2';
-  const activeTrackA = suiteMode === 'v3-heldout' || suiteMode === 'v4' ? [] : TRACK_A_TASKS;
-  const activeTrackB =
+  const taskFilter = opts.taskFilter ? String(opts.taskFilter) : null;
+  const rawTrackA = suiteMode === 'v3-heldout' || suiteMode === 'v4' ? [] : TRACK_A_TASKS;
+  const rawTrackB =
     suiteMode === 'v3-heldout' ? V3_HELDOUT_TASKS : suiteMode === 'v4' ? V4_3D_TASKS : TRACK_B_TASKS;
+  const activeTrackA = taskFilter ? rawTrackA.filter((t) => t.id.includes(taskFilter)) : rawTrackA;
+  const activeTrackB = taskFilter ? rawTrackB.filter((t) => t.id.includes(taskFilter)) : rawTrackB;
   const suiteVersionStr =
     suiteMode === 'v3-heldout'
       ? 'wishbench-v3-heldout-12tasks'
@@ -1205,10 +1357,25 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     const s3 = resolveSteppedTurnSampling(3, 0.0, false);
     const wPhys = resolveAdaptiveShrinkraySliceLines({ engine: 'godot4', is4dPhysicsMutant: true });
     const wWeb = resolveAdaptiveShrinkraySliceLines({ engine: 'web_game', is4dPhysicsMutant: false });
+    const parsedV4 = parseModelFileEdits([
+      'FILE: project.godot',
+      '```ini',
+      'config_version=5',
+      '[application]',
+      'config/features=PackedStringArray("4.4", "VisualScripting")',
+      'FILE: scenes/main.tscn',
+      '```tscn',
+      '[gd_scene format=3 uid="uid://bogus999"]',
+      '[node name="World" type="Node3D"]',
+      '[sub_resource type="BoxMesh" id="B1"]',
+    ].join('\n'));
+    if (!parsedV4.has('project.godot') || !parsedV4.has('scenes/main.tscn') || parsedV4.get('scenes/main.tscn').includes('uid://bogus999') || parsedV4.get('project.godot').includes('VisualScripting')) {
+      throw new Error('Gate #10 unclosed-fence/uid sanitizer self-test failed');
+    }
     if (s1.temperature !== 0.0 || s1.seed !== 42 || s2.temperature !== 0.20 || s2.seed !== 43 || s3.temperature !== 0.35 || s3.seed !== 44 || wPhys !== 14 || wWeb < 40 || wWeb > 60) {
       throw new Error(`Stepped retry / adaptive slice mismatch: ${JSON.stringify({ s1, s2, s3, wPhys, wWeb })}`);
     }
-    console.log('WISHBENCH_LLM_EVAL_STEPPED_SCHEDULE_SELFTEST_OK', JSON.stringify({ turn1: s1, turn2: s2, turn3: s3, slice_4d_lines: wPhys, slice_web_lines: wWeb }));
+    console.log('WISHBENCH_LLM_EVAL_STEPPED_SCHEDULE_SELFTEST_OK', JSON.stringify({ turn1: s1, turn2: s2, turn3: s3, slice_4d_lines: wPhys, slice_web_lines: wWeb, gate10_healer_ok: true }));
     process.exit(0);
   }
   const getArg = (flag) => {
@@ -1235,6 +1402,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     ablationHeal: !args.includes('--no-heal'),
     stage05And4d: args.includes('--stage05-4d'),
     suite: getArg('--suite') || 'v2',
+    taskFilter: getArg('--filter') || null,
     outDir: getArg('--out-dir') || undefined,
     commitSha: getArg('--commit') || undefined,
   })
