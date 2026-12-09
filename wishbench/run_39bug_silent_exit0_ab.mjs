@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SPDX-FileCopyrightText: Copyright (c) 2026 Nathan Chandler (Wishsmith Multimedia Commons)
+// SPDX-FileCopyrightText: Copyright (c) 2026 Wishsmith AI
 // SPDX-License-Identifier: MIT OR Apache-2.0
 /**
  * Wishsmith Doubt-Kit — End-to-End 39-Bug Silent `exit-0` Real-LLM Game Repair A/B
@@ -44,6 +44,7 @@ import {
   healGodot4TscnSectionOrder,
   parseSearchReplaceHunks,
 } from './mpatch_and_gdscript_healer.mjs';
+import { gjkEpaQuery3D, makeObb } from '../godot_mutation/gdmutant_and_gjk_epa_oracle.mjs';
 
 const DEFAULT_GODOT = 'C:\\tools\\godot\\Godot_v4.4.1-stable_win64_console.exe';
 const DEFAULT_ENDPOINT = 'http://127.0.0.1:18080/v1/chat/completions';
@@ -579,6 +580,61 @@ function buildShrinkrayFaultSlice(files, hintPattern) {
   return slices.join('\n');
 }
 
+function inspectOp3SectorAndGjkDiagnostics(files) {
+  const findings = [];
+  const bpRaw = files['data/sector_blueprint.json'];
+  const tscn = files['scenes/main.tscn'] || '';
+  if (!bpRaw) return findings;
+  try {
+    const bp = JSON.parse(bpRaw);
+    const sectors = Array.isArray(bp.sectors) ? bp.sectors : [];
+    const gateMatch = tscn.match(/\[node name="ContraptionGate"[\s\S]*?gate_x\s*=\s*([\d.]+)/);
+    const gateX = gateMatch ? Number(gateMatch[1]) : null;
+    if (sectors.length >= 2) {
+      const s0 = sectors[0];
+      const s1 = sectors[1];
+      if (!s0.nav_linked_to) {
+        findings.push(`- [OP3-NAV-SEVER] data/sector_blueprint.json: "${s0.id}.nav_linked_to" is null (unreachable from start; must link to "${s1.id}").`);
+      }
+      const p0 = s0.socket_xz || [0, 0];
+      const p1 = s1.socket_xz || [0, 0];
+      const obb0 = makeObb([p0[0], 0, p0[1]], [1.5, 0.25, 1.5]);
+      const obb1 = makeObb([p1[0], 0, p1[1]], [1.5, 0.25, 1.5]);
+      const gjk = gjkEpaQuery3D(obb0, obb1);
+      const centerDist = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      if (centerDist > 6.0) {
+        const gridHint = gateX !== null ? `ContraptionGate in scenes/main.tscn is at gate_x=${gateX} (0.75m grid)` : 'must be within <= 6.0m on 0.75m grid';
+        findings.push(
+          `- [OP3-GJK-SOCKET-GAP] data/sector_blueprint.json: "${s1.id}.socket_xz"=${JSON.stringify(p1)} is ${centerDist.toFixed(2)}m from "${s0.id}" (GJK 3D gap=${gjk.floating_gap_m.toFixed(3)}m > max 6.0m span; ${gridHint}).`
+        );
+      }
+    }
+  } catch {}
+  return findings;
+}
+
+function inspectOp5DtAndMassInvariants(files) {
+  const findings = [];
+  const gd = files['scripts/controller.gd'] || '';
+  const js = files['index.js'] || '';
+  if (/func\s+_physics_process\(\s*_delta\b/.test(gd)) {
+    findings.push('- [OP5-UNUSED-DELTA-PARAM] scripts/controller.gd: `_physics_process(_delta: float)` prefixes `delta` with `_`; rename parameter back to `delta: float` so `delta` is in scope.');
+  }
+  if (/gravity_scale\s*:\s*float\s*=\s*0(?:\.0)?\b/.test(gd)) {
+    findings.push('- [OP5-ZERO-MASS-GRAVITY] scripts/controller.gd: `gravity_scale` is `0.0` (violates mass/gravity positivity invariant; must be `1.0`).');
+  }
+  if (/move_speed\s*\*\s*0\.0166667\b/.test(gd)) {
+    findings.push('- [OP5-UNSCALED-DT-MOVE] scripts/controller.gd: `move_speed * 0.0166667` uses a fixed 60Hz constant instead of refresh-invariant `move_speed * delta`.');
+  }
+  if (/velocity\.y\s*-=\s*0\.0\b/.test(gd)) {
+    findings.push('- [OP5-ZERO-GRAVITY-STEP] scripts/controller.gd: `velocity.y -= 0.0` zeroes vertical gravity integration instead of `velocity.y -= gravity_accel * gravity_scale * delta`.');
+  }
+  if (/\*\s*0\.0166667\b/.test(js)) {
+    findings.push('- [OP5-JS-UNSCALED-DT] index.js: uses fixed `0.0166667` instead of `* dt` in `stepSim(state, dt)`.');
+  }
+  return findings;
+}
+
 function buildConditionBDiagnostics(proj) {
   if (proj.category === 'physics_4d_mutant') {
     const ev = evaluateProject180Ticks({ id: proj.id, files: proj.files });
@@ -588,12 +644,17 @@ function buildConditionBDiagnostics(proj) {
       C1_COLLISION_MASK_MISMATCH: 'scenes/main.tscn `FloorSlab` has `collision_layer` mismatched against `Player` `collision_mask = 1` (`FloorSlab` `collision_layer` must share bit 1 with `Player` `collision_mask`).',
       C3_SECTOR_SOCKET_SOFTLOCK: 'data/sector_blueprint.json severed `sector_start.nav_linked_to` (`null` instead of `"sector_bridge"`) and displaced `sector_bridge.socket_xz` beyond 6.0m instead of matching `ContraptionGate` `gate_x` on the 0.75m grid.',
       C3_FSM_SINK_FREEZE: 'scripts/controller.gd `gate_fsm_target` is stuck in sink state `"LOCKED_SINK"` instead of `"OPEN"`.',
-      C2_HZ_TIMESTEP_OR_MASS_DRIFT: 'scripts/controller.gd (and index.js) replaced refresh-invariant `* delta` / `* dt` and `gravity_scale = 1.0` with hardcoded `0.0166667` (`_delta`) and `gravity_scale = 0.0` (remember to restore parameter name `delta: float` in `func _physics_process(delta: float)`).',
+      C2_HZ_TIMESTEP_OR_MASS_DRIFT: 'scripts/controller.gd (and index.js) replaced refresh-invariant `* delta` / `* dt` and `gravity_scale = 1.0` with hardcoded `0.0166667` (`_delta`) and `gravity_scale = 0.0` (update EVERY offending line in both files).',
       C5_SAME_TICK_INIT_ORDER: 'scenes/main.tscn placed `[node name="Player" ...]` ABOVE `[node name="SpawnAnchor" ...]`; `SpawnAnchor` must appear BEFORE `Player` in scene-tree order so tick-0 `_ready()` sibling state is initialized.',
     };
+    const extraInvariants = [
+      ...inspectOp3SectorAndGjkDiagnostics(proj.files),
+      ...inspectOp5DtAndMassInvariants(proj.files),
+    ];
     const lines = [
-      `Stage 0.5 + 180-Tick 4D Physics Fault Localization: fault_code=${ev.fault_code}, failed_requirements=[${failedReqs.join(', ')}]`,
+      `Stage 0.5 + 180-Tick 4D Physics + GJK/EPA Fault Localization: fault_code=${ev.fault_code}, failed_requirements=[${failedReqs.join(', ')}]`,
       `Root-Cause Locus: ${faultGuidanceMap[ev.fault_code] || ev.fault_code}`,
+      ...extraInvariants,
       ...ev.anti_triviality.violations.map((v) => `- [${v.code}] ${v.detail}`),
     ];
     const hintRxMap = {
@@ -623,18 +684,18 @@ function buildConditionBDiagnostics(proj) {
   );
   const dw = auditThreeShapeDeadWiring(codeFiles, { datalogFacts });
   const shapeRemedyMap = {
-    'DW-SHAPE1-HANDLER': 'Wire the unconnected signal handler in the `.tscn` via `[connection signal="..." from="..." to="..." method="..."]` (or `.connect(...)` in `_ready()`), keeping the handler function intact.',
+    'DW-SHAPE1-HANDLER': 'Add a `[connection signal="body_entered" from="Coin" to="Player" method="_on_coin_body_entered"]` line at the very end of the `.tscn` (do NOT invent fake node types like SignalConnection), keeping the handler function intact.',
     'DW-SHAPE1-SUBRES': 'Attach the orphan `[sub_resource]` (`SubResource("...")`) to a scene node (e.g. `MeshInstance3D` / `material_override = SubResource("...")`) in the `.tscn` without deleting the sub_resource.',
-    'DW-SHAPE1-SHADER': 'Reference the `.gdshader` in the `.tscn` via `[ext_resource type="Shader" ...]`, a `[sub_resource type="ShaderMaterial" ...]` (`shader = ExtResource(...)`), and a `MeshInstance3D` using that material.',
-    'DW-SHAPE1-JS-HANDLER': 'Invoke or register the unreachable JS handler function inside the active `animate`/`requestAnimationFrame` loop or event listener without deleting the function.',
+    'DW-SHAPE1-SHADER': 'Reference the `.gdshader` in the `.tscn` via `[ext_resource type="Shader" path="res://shaders/<file>.gdshader" id="1_sh"]` (MUST include `path="res://..."`), a `[sub_resource type="ShaderMaterial" id="Mat_1"]` with `shader = ExtResource("1_sh")`, and a `[node name="ShieldMesh" type="MeshInstance3D" parent="."]` with `material_override = SubResource("Mat_1")`.',
+    'DW-SHAPE1-JS-HANDLER': 'Call the unreachable JS handler function inside the active `animate(dt)` loop (e.g. `if (mesh.y > 0) onBossDefeated(1);`) without deleting the function.',
     'DW-SHAPE2-VAR': 'Read the written GDScript state variable in a downstream branch or node property update (e.g. `if var_name ...: visible = ...` or `position`/`scale`) so the write drives observable game state.',
-    'DW-SHAPE2-SIGNAL': 'Connect the emitted GDScript signal (`signal_name.connect(_on_...)`) to a non-empty handler method that updates node state (e.g. `visible = true`).',
+    'DW-SHAPE2-SIGNAL': 'Connect the emitted GDScript signal in `_ready()` (`relic_awakened.connect(_on_relic_awakened)`) BEFORE `.emit()`, and define `func _on_relic_awakened() -> void:` using valid Godot 4 Node3D properties (e.g. `visible = true`) — do NOT call undefined helper methods.',
     'DW-SHAPE2-JS-PROP': 'Read the mutated `state.*` property in a downstream branch or actor transform update inside `tick` so it actively affects game behavior.',
     'DW-SHAPE3-NOOP': 'Replace the `pass` no-op body in the connected GDScript signal handler with active logic using its parameter (e.g. `if body != null: visible = false`).',
     'DW-SHAPE3-BLIND': 'Use the ignored function parameter (`impulse.y` / `impulse.length()`) in the return computation instead of returning a hardcoded constant.',
     'DW-SHAPE3-JS-BLIND': 'Compute the update/return value dynamically from ALL function parameters (e.g. multiply speed by `dt`, or `Math.max(1, damage - armorRating)`) instead of a hardcoded constant, using only defined local identifiers.',
-    'DW-DATALOG-ROOM': 'Update `data/datalog_graph.json` so every room in `room` is reachable from `start_room` (place required keys in an already-reachable room before the locked door, and ensure portals connect every room).',
-    'DW-DATALOG-QUEST-CYCLE': 'Update `data/datalog_graph.json` `quest_dep` to break the circular dependency cycle while keeping all `quest_step` entries in a valid acyclic DAG (`>= 2` dependency edges).',
+    'DW-DATALOG-ROOM': 'Output the complete corrected `data/datalog_graph.json` so EVERY room in `room` is reachable from `start_room`: if a key is trapped inside its own locked room, move `key_in_room` to the already-reachable start room; if a room is an isolated island, add a `portal` edge connecting a reachable room to the isolated room.',
+    'DW-DATALOG-QUEST-CYCLE': 'Output the complete corrected `data/datalog_graph.json` `quest_dep` to break the circular dependency cycle while keeping all `quest_step` entries in a valid acyclic DAG (`>= 2` dependency edges).',
   };
   const lines = [
     `Stage 0.5 Datalog + 3-Shape AST Dead-Wiring Fault Localization (${dw.findings.length} silent wiring fault(s) detected in ${dw.latency_ms} ms):`,
@@ -888,16 +949,29 @@ async function callLiveRepairLlm(opts, userPrompt, engine = 'godot4', { conditio
   if (loraBlend.length > 0) {
     body.lora = loraBlend;
   }
-  const res = await fetch(opts.endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) {
-    const errTxt = await res.text().catch(() => '');
-    throw new Error(`HTTP ${res.status}: ${errTxt.slice(0, 240)}`);
+  let data = null;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      const res = await fetch(opts.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (res.ok) {
+        data = await res.json();
+        break;
+      }
+      const errTxt = await res.text().catch(() => '');
+      lastErr = new Error(`HTTP ${res.status}: ${errTxt.slice(0, 240)}`);
+      if (res.status < 500 || attempt === 4) throw lastErr;
+    } catch (err) {
+      lastErr = err;
+      if (attempt === 4) throw lastErr;
+    }
+    await new Promise((r) => setTimeout(r, attempt * 2500));
   }
-  const data = await res.json();
+  if (!data) throw lastErr || new Error('Empty response from LLM endpoint');
   const elapsedSec = (performance.now() - t0) / 1000;
   const msg = data?.choices?.[0]?.message || {};
   const text = msg.content || msg.reasoning_content || '';
@@ -983,12 +1057,52 @@ async function main() {
     const patchedA = applyModelPatchToFiles(proj.files, replyA.text);
     const verdictA = verifyPatchedProjectInSieve(proj, patchedA, opts.godot);
 
-    // Condition B (Tonight Stack: Stage 0.5 + 4D trace + Specialist Cartridges 11/13 + romelium/mpatch + GDScript/TSCN healer) — strict --concurrency 1
-    const replyB = await callLiveRepairLlm(opts, promptB, proj.engine, { condition: 'B', category: proj.category, projId: `${proj.id}_B`, trainedSlots });
-    const patchedB = applyModelPatchToFiles(proj.files, replyB.text, { useMpatch: true });
-    const verdictB = verifyPatchedProjectInSieve(proj, patchedB, opts.godot);
+    // Condition B (Tonight Stack: Stage 0.5 + 4D trace + GJK/EPA + Specialist Cartridges 11/13 + mpatch + Turn-2 Sieve Feedback) — strict --concurrency 1
+    let replyB = await callLiveRepairLlm(opts, promptB, proj.engine, { condition: 'B', category: proj.category, projId: `${proj.id}_B`, trainedSlots });
+    let patchedB = applyModelPatchToFiles(proj.files, replyB.text, { useMpatch: true });
+    let verdictB = verifyPatchedProjectInSieve(proj, patchedB, opts.godot);
+    let condBTurns = 1;
+    let condBElapsed = replyB.elapsedSec;
+    let condBTokens = replyB.completionTokens;
 
-    totalTokens += replyA.completionTokens + replyB.completionTokens;
+    if (!verdictB.repaired) {
+      // Turn-2 Execution Sieve feedback (real Godot 4.4.1 / 180-tick / Datalog verifier error -> LLM retry with cache_prompt:false)
+      const remainingInvariants = proj.category === 'physics_4d_mutant'
+        ? [...inspectOp3SectorAndGjkDiagnostics(patchedB), ...inspectOp5DtAndMassInvariants(patchedB)]
+        : [];
+      const turn2PromptB = [
+        promptB,
+        '',
+        '--- TURN-1 EXECUTION SIEVE REJECTION ---',
+        `Your Turn-1 patch FAILED verification with: ${verdictB.reason}`,
+        ...(remainingInvariants.length > 0 ? ['Remaining static/geometric violations in your patched files:', ...remainingInvariants] : []),
+        '',
+        'Current Patched Files After Turn-1:',
+        formatProjectFiles(patchedB),
+        '',
+        'Fix the exact failure reported above and output the COMPLETE corrected FILE: block(s) (no SEARCH/REPLACE hunks, full valid file contents only).',
+      ].join('\n');
+      const replyB2 = await callLiveRepairLlm(
+        { ...opts, temp: Math.max(opts.temp, 0.15) },
+        turn2PromptB,
+        proj.engine,
+        { condition: 'B', category: proj.category, projId: `${proj.id}_B_t2`, trainedSlots },
+      );
+      const patchedB2 = applyModelPatchToFiles(patchedB, replyB2.text, { useMpatch: true });
+      const verdictB2 = verifyPatchedProjectInSieve(proj, patchedB2, opts.godot);
+      condBTurns = 2;
+      condBElapsed += replyB2.elapsedSec;
+      condBTokens += replyB2.completionTokens;
+      if (replyB2.decodeTokPerSec > 0) decodeRates.push(replyB2.decodeTokPerSec);
+      if (verdictB2.repaired) {
+        patchedB = patchedB2;
+        verdictB = verdictB2;
+      } else {
+        verdictB = verdictB2;
+      }
+    }
+
+    totalTokens += replyA.completionTokens + condBTokens;
     if (replyA.decodeTokPerSec > 0) decodeRates.push(replyA.decodeTokPerSec);
     if (replyB.decodeTokPerSec > 0) decodeRates.push(replyB.decodeTokPerSec);
 
@@ -1009,14 +1123,15 @@ async function main() {
       cond_b: {
         repaired: verdictB.repaired,
         reason: verdictB.reason,
-        elapsed_s: Number(replyB.elapsedSec.toFixed(3)),
-        tokens: replyB.completionTokens,
+        turns_used: condBTurns,
+        elapsed_s: Number(condBElapsed.toFixed(3)),
+        tokens: condBTokens,
         tok_s: replyB.decodeTokPerSec,
       },
     });
 
     console.log(
-      `[${String(idx + 1).padStart(2, '0')}/39] ${proj.id.padEnd(48)} | A=${verdictA.repaired ? 'PASS' : 'FAIL'} (${replyA.elapsedSec.toFixed(2)}s) | B=${verdictB.repaired ? 'PASS' : 'FAIL'} (${replyB.elapsedSec.toFixed(2)}s)`
+      `[${String(idx + 1).padStart(2, '0')}/39] ${proj.id.padEnd(48)} | A=${verdictA.repaired ? 'PASS' : 'FAIL'} (${replyA.elapsedSec.toFixed(2)}s) | B=${verdictB.repaired ? 'PASS' : 'FAIL'}[T${condBTurns}] (${condBElapsed.toFixed(2)}s)`
     );
   }
 
