@@ -14,19 +14,280 @@
  * HTML files in ~/.wishsmith/hq_render/ for top-level `gdrive mutate update`.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BUS_SCRIPT = resolve(__dirname, 'wishsmith-bus.mjs');
+const DEFAULT_FORGE_LOGS_DIR = resolve(__dirname, '..', '..', 'wishsmith-forge', 'logs');
+const DEFAULT_ORCH_LOGS_DIR = resolve(__dirname, '..', '..', '..', 'logs');
 const STATE_DIR = join(homedir(), '.wishsmith');
 const DEFAULT_CONFIG_PATH = join(STATE_DIR, 'hq_bridge.json');
 const DEFAULT_STATE_PATH = join(STATE_DIR, 'hq_state.json');
 const TMP_RENDER_DIR = join(STATE_DIR, 'hq_render');
 const OUTBOX_EXPORT_DIR = join(TMP_RENDER_DIR, 'outbox');
+
+const PII_AND_PATH_PATTERNS = [
+  { id: 'win_user_path', rx: /[A-Za-z]:\\Users\\[^\s"'<>|]+/gi, replacement: '<REDACTED_LOCAL_PATH>' },
+  { id: 'win_user_path_fwd', rx: /[A-Za-z]:\/Users\/[^\s"'<>|]+/gi, replacement: '<REDACTED_LOCAL_PATH>' },
+  { id: 'wsl_user_path', rx: /\/mnt\/[a-z]\/Users\/[^\s"'<>|]+/gi, replacement: '<REDACTED_LOCAL_PATH>' },
+  { id: 'posix_user_path', rx: /(?:\/Users|\/home)\/[^/\s"'<>|]+(?:\/[^\s"'<>|]*)?/g, replacement: '<REDACTED_LOCAL_PATH>' },
+  { id: 'email_address', rx: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, replacement: '<REDACTED_EMAIL>' },
+  { id: 'phone_number', rx: /(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g, replacement: '<REDACTED_PHONE>' },
+  { id: 'api_secret_token', rx: /\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{20,})\b/g, replacement: '<REDACTED_SECRET>' },
+  { id: 'private_key_block', rx: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, replacement: '<REDACTED_PRIVATE_KEY>' },
+];
+
+export function detectPiiOrPersonalPaths(text) {
+  const src = String(text ?? '');
+  const hits = [];
+  for (const pat of PII_AND_PATH_PATTERNS) {
+    const rx = new RegExp(pat.rx.source, pat.rx.flags);
+    let m;
+    while ((m = rx.exec(src)) !== null) {
+      hits.push({ id: pat.id, match_len: m[0].length, index: m.index });
+    }
+  }
+  return { clean: hits.length === 0, hits };
+}
+
+export function scrubPiiAndPersonalPaths(text) {
+  let out = String(text ?? '');
+  for (const pat of PII_AND_PATH_PATTERNS) {
+    out = out.replace(new RegExp(pat.rx.source, pat.rx.flags), pat.replacement);
+  }
+  return out;
+}
+
+export function checkReceiptFreshness(isoTimestamp, { nowMs = Date.now(), maxAgeHours = 12 } = {}) {
+  const parsed = Date.parse(String(isoTimestamp || ''));
+  if (!Number.isFinite(parsed)) {
+    return { fresh: false, age_hours: null, max_age_hours: maxAgeHours, ts: isoTimestamp || null, reason: 'missing_or_invalid_ts' };
+  }
+  const ageHours = (nowMs - parsed) / 3_600_000;
+  const fresh = ageHours >= -0.25 && ageHours < maxAgeHours;
+  return {
+    fresh,
+    age_hours: Number(ageHours.toFixed(2)),
+    max_age_hours: maxAgeHours,
+    ts: new Date(parsed).toISOString(),
+    reason: fresh ? 'within_12h_sla' : (ageHours >= maxAgeHours ? 'stale_over_12h' : 'future_clock_skew'),
+  };
+}
+
+function formatNumber(n, decimals = 0) {
+  if (!Number.isFinite(Number(n))) return '?';
+  return Number(n).toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+
+function resolveReceiptFile(filename, searchDirs) {
+  for (const dir of searchDirs) {
+    if (!dir) continue;
+    const candidate = join(dir, filename);
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
+}
+
+export function collectV300Receipts({
+  receiptsDir = '',
+  extraDirs = [],
+  nowMs = Date.now(),
+  maxAgeHours = 12,
+} = {}) {
+  const searchDirs = [
+    receiptsDir ? resolve(receiptsDir) : '',
+    ...extraDirs.map((d) => resolve(d)),
+    DEFAULT_FORGE_LOGS_DIR,
+    DEFAULT_ORCH_LOGS_DIR,
+  ].filter(Boolean);
+
+  const launchPath = resolveReceiptFile('v300_47cartridge_launch_audit_receipt.json', searchDirs);
+  const overnightPath = resolveReceiptFile('tab03_overnight_47cartridge_receipt.json', searchDirs);
+  const hero60Path = resolveReceiptFile('spot64_hero60_master_receipt.json', searchDirs);
+
+  const launch = launchPath ? loadJsonSafe(launchPath, null) : null;
+  const overnight = overnightPath ? loadJsonSafe(overnightPath, null) : null;
+  const hero60 = hero60Path ? loadJsonSafe(hero60Path, null) : null;
+
+  const wsh1Verified = launch?.gguf_audit?.wsh1_verified ?? overnight?.wsh1_signed_locally_windows ?? null;
+  const wsh1Total = launch?.gguf_audit?.total_audited ?? overnight?.certified_cartridges ?? null;
+  const dualLoraPass = overnight?.dual_lora_passing_cells ?? null;
+  const dualLoraTotal = overnight?.dual_lora_total_cells ?? null;
+  const pantryGlbs = hero60?.pack_1060?.total_assets ?? hero60?.index_16511?.total_assets ?? null;
+  const heroR2Verified = hero60?.hero60_glbs_verified ?? hero60?.hero60_tar_zst?.count ?? null;
+  const heroR2Total = hero60?.hero60_godot_verified ?? heroR2Verified ?? null;
+  const colabBalanceCu = overnight?.colab_cu_balance_after ?? null;
+  const gcpHourlyUsd = (overnight?.zero_burn_confirmed === true || Number(overnight?.active_assignments ?? 0) === 0)
+    ? 0
+    : null;
+
+  const receipts = {
+    v300_47cartridge_launch_audit: {
+      found: Boolean(launch),
+      freshness: checkReceiptFreshness(launch?.completed_ts || launch?.ts, { nowMs, maxAgeHours }),
+    },
+    tab03_overnight_47cartridge: {
+      found: Boolean(overnight),
+      freshness: checkReceiptFreshness(overnight?.ts || overnight?.completed_ts, { nowMs, maxAgeHours }),
+    },
+    spot64_hero60_master: {
+      found: Boolean(hero60),
+      freshness: checkReceiptFreshness(hero60?.completed_ts || hero60?.ts, { nowMs, maxAgeHours }),
+    },
+  };
+
+  const foundEntries = Object.entries(receipts).filter(([, r]) => r.found);
+  const staleReceipts = foundEntries.filter(([, r]) => !r.freshness.fresh).map(([k, r]) => ({
+    receipt: k,
+    age_hours: r.freshness.age_hours,
+    reason: r.freshness.reason,
+  }));
+  const validAges = foundEntries
+    .map(([, r]) => r.freshness.age_hours)
+    .filter((a) => typeof a === 'number' && Number.isFinite(a));
+  const freshestAgeHours = validAges.length > 0 ? Math.min(...validAges) : null;
+  const primaryFresh = Boolean(
+    (receipts.v300_47cartridge_launch_audit.freshness.fresh || receipts.tab03_overnight_47cartridge.freshness.fresh)
+  );
+  const allFresh = foundEntries.length === 3 && staleReceipts.length === 0;
+
+  return {
+    generated_utc: new Date(nowMs).toISOString(),
+    max_age_hours: maxAgeHours,
+    primary_fresh_lt_12h: primaryFresh,
+    all_receipts_fresh_lt_12h: allFresh,
+    freshest_receipt_age_hours: freshestAgeHours,
+    stale_receipts: staleReceipts,
+    receipts,
+    metrics: {
+      wsh1_verified: wsh1Verified,
+      wsh1_total: wsh1Total,
+      wsh1_label: wsh1Verified != null && wsh1Total != null ? `${wsh1Verified}/${wsh1Total}` : 'n/a',
+      dual_lora_pass: dualLoraPass,
+      dual_lora_total: dualLoraTotal,
+      dual_lora_label: dualLoraPass != null && dualLoraTotal != null ? `${dualLoraPass}/${dualLoraTotal}` : 'n/a',
+      pantry_glbs: pantryGlbs,
+      pantry_glbs_label: pantryGlbs != null ? formatNumber(pantryGlbs, 0) : 'n/a',
+      hero_r2_verified: heroR2Verified,
+      hero_r2_total: heroR2Total,
+      hero_r2_label: heroR2Verified != null && heroR2Total != null ? `${heroR2Verified}/${heroR2Total}` : 'n/a',
+      colab_cu: colabBalanceCu,
+      colab_cu_label: colabBalanceCu != null ? `${formatNumber(colabBalanceCu, 2)} CU` : 'n/a',
+      gcp_hourly_usd: gcpHourlyUsd,
+      gcp_hourly_label: gcpHourlyUsd != null ? `$${gcpHourlyUsd.toFixed(2)}/hr` : 'unknown',
+    },
+  };
+}
+
+export function buildV300DigestOutputs(digest) {
+  const m = digest.metrics;
+  const freshBadge = digest.all_receipts_fresh_lt_12h
+    ? 'ALL RECEIPTS < 12h FRESH'
+    : (digest.primary_fresh_lt_12h
+      ? `PRIMARY < 12h FRESH (${digest.stale_receipts.length} archived receipt > 12h)`
+      : 'STALE (> 12h)');
+
+  const rawMd = [
+    '# Wishsmith v300 Live Status Digest',
+    '',
+    `- **Generated UTC:** ${digest.generated_utc}`,
+    `- **Freshness (< 12h SLA):** ${freshBadge} (freshest: ${digest.freshest_receipt_age_hours ?? '?'}h)`,
+    `- **WSH1 Certified Cartridges:** ${m.wsh1_label} WSH1 (Ed25519 + ML-DSA-65)`,
+    `- **Dual-LoRA Matrix:** ${m.dual_lora_label} Dual-LoRA`,
+    `- **Pantry Smart GLBs:** ${m.pantry_glbs_label} Pantry GLBs`,
+    `- **Hero R2 GLBs:** ${m.hero_r2_label} Hero R2 GLBs`,
+    `- **Colab Pro+ Balance:** ${m.colab_cu_label}`,
+    `- **GCP Compute Burn:** ${m.gcp_hourly_label} GCP`,
+    '',
+    '## Receipt Freshness Ledger',
+    ...Object.entries(digest.receipts).map(
+      ([name, info]) => `- \`${name}\`: found=${info.found} fresh_lt_12h=${info.freshness.fresh} age_hours=${info.freshness.age_hours ?? 'n/a'} ts=${info.freshness.ts ?? 'n/a'}`
+    ),
+    '',
+  ].join('\n');
+
+  const rawHtml = `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"/><title>Wishsmith v300 Live Status Digest</title></head>
+<body style="font-family:Arial,Helvetica,sans-serif;line-height:1.45;color:#111;">
+<h1>Wishsmith v300 Live Status Digest</h1>
+<p><b>Generated UTC:</b> ${escapeHtml(digest.generated_utc)} | <b>Freshness (&lt; 12h SLA):</b> ${escapeHtml(freshBadge)} | <b>PII Scrubber:</b> ENFORCED</p>
+<ul>
+  <li><b>WSH1 Cartridges:</b> ${escapeHtml(m.wsh1_label)} WSH1</li>
+  <li><b>Dual-LoRA Orthogonal Matrix:</b> ${escapeHtml(m.dual_lora_label)} Dual-LoRA</li>
+  <li><b>Pantry Asset Catalog:</b> ${escapeHtml(m.pantry_glbs_label)} Pantry GLBs</li>
+  <li><b>Hero 3D Pipeline:</b> ${escapeHtml(m.hero_r2_label)} Hero R2 GLBs</li>
+  <li><b>Colab Balance:</b> ${escapeHtml(m.colab_cu_label)}</li>
+  <li><b>GCP Spend Rate:</b> ${escapeHtml(m.gcp_hourly_label)} GCP</li>
+</ul>
+</body>
+</html>`;
+
+  const markdown = scrubPiiAndPersonalPaths(rawMd);
+  const html = scrubPiiAndPersonalPaths(rawHtml);
+  const mdCheck = detectPiiOrPersonalPaths(markdown);
+  const htmlCheck = detectPiiOrPersonalPaths(html);
+  if (!mdCheck.clean || !htmlCheck.clean) {
+    throw new Error(`PII_SCRUBBER_ABORT: residual PII/personal path detected (md=${mdCheck.hits.length}, html=${htmlCheck.hits.length})`);
+  }
+  return { markdown, html, pii_clean: true };
+}
+
+export function runRefreshV300(args = []) {
+  const receiptsDirIdx = args.indexOf('--receipts-dir');
+  const receiptsDir = receiptsDirIdx !== -1 && args[receiptsDirIdx + 1] ? args[receiptsDirIdx + 1] : '';
+  const outDirIdx = args.indexOf('--out-dir');
+  const outDir = outDirIdx !== -1 && args[outDirIdx + 1] ? resolve(args[outDirIdx + 1]) : TMP_RENDER_DIR;
+  const strictAllFresh = args.includes('--strict-all-fresh');
+
+  const digest = collectV300Receipts({ receiptsDir, maxAgeHours: 12 });
+  const rendered = buildV300DigestOutputs(digest);
+
+  mkdirSync(outDir, { recursive: true });
+  const htmlPath = join(outDir, 'WISHSMITH_00_STATUS_V300.html');
+  const mdPath = join(outDir, 'WISHSMITH_00_STATUS_V300.md');
+  const jsonPath = join(outDir, 'v300_digest_summary.json');
+
+  writeFileSync(htmlPath, rendered.html, 'utf8');
+  writeFileSync(mdPath, rendered.markdown, 'utf8');
+  saveJson(jsonPath, digest);
+
+  const freshnessOk = strictAllFresh ? digest.all_receipts_fresh_lt_12h : digest.primary_fresh_lt_12h;
+  const summary = {
+    ok: freshnessOk && rendered.pii_clean,
+    freshness_ok: freshnessOk,
+    primary_fresh_lt_12h: digest.primary_fresh_lt_12h,
+    all_receipts_fresh_lt_12h: digest.all_receipts_fresh_lt_12h,
+    freshest_receipt_age_hours: digest.freshest_receipt_age_hours,
+    stale_receipts: digest.stale_receipts,
+    pii_clean: rendered.pii_clean,
+    metrics: digest.metrics,
+    outputs: {
+      html: basename(htmlPath),
+      markdown: basename(mdPath),
+      json: basename(jsonPath),
+    },
+  };
+
+  if (args.includes('--json')) {
+    console.log(JSON.stringify(summary, null, 2));
+  } else {
+    const m = digest.metrics;
+    console.log(
+      `HQ_REFRESH_V300 ok=${summary.ok} fresh_lt_12h=${summary.primary_fresh_lt_12h} all_fresh=${summary.all_receipts_fresh_lt_12h} ` +
+      `wsh1=${m.wsh1_label} dual_lora=${m.dual_lora_label} pantry_glbs=${m.pantry_glbs_label} ` +
+      `hero_r2=${m.hero_r2_label} colab=${m.colab_cu_label} gcp=${m.gcp_hourly_label} pii_clean=${summary.pii_clean}`
+    );
+  }
+  return summary;
+}
 
 export const EMPTY_BRIDGE_TEMPLATE = {
   version: '2.0',
@@ -540,25 +801,111 @@ Owner Reply: Wait until Friday
     totalOutboxSeen: 0,
     watchdogAction: 'idle_ok',
   });
+
+  // Verify PII & personal-path scrubber
+  const dirtyText = 'Owner test@example.com at C:\\Users\\sampleuser\\secret\\repo and /home/alice/key.txt ghp_123456789012345678901234567890';
+  const beforeScrub = detectPiiOrPersonalPaths(dirtyText);
+  const scrubbedText = scrubPiiAndPersonalPaths(dirtyText);
+  const afterScrub = detectPiiOrPersonalPaths(scrubbedText);
+
+  // Verify v300 live digest collector + < 12h freshness gate (both fresh and stale fixtures)
+  const tmpFixtureDir = mkdtempSync(join(tmpdir(), 'wishsmith_hq_v300_'));
+  let v300FreshOk = false;
+  let v300StaleRejected = false;
+  let v300MetricsOk = false;
+  try {
+    const fixedNow = Date.parse('2026-12-09T12:00:00Z');
+    const freshTs = '2026-12-09T10:30:00Z';  // 1.5h old (< 12h)
+    const staleTs = '2026-12-08T20:00:00Z';  // 16h old (> 12h)
+    writeFileSync(join(tmpFixtureDir, 'v300_47cartridge_launch_audit_receipt.json'), JSON.stringify({
+      completed_ts: freshTs,
+      gguf_audit: { total_audited: 47, wsh1_verified: 47 },
+    }));
+    writeFileSync(join(tmpFixtureDir, 'tab03_overnight_47cartridge_receipt.json'), JSON.stringify({
+      ts: freshTs,
+      certified_cartridges: 47,
+      wsh1_signed_locally_windows: 47,
+      dual_lora_passing_cells: 320,
+      dual_lora_total_cells: 320,
+      colab_cu_balance_after: 2849.58,
+      zero_burn_confirmed: true,
+      active_assignments: 0,
+    }));
+    writeFileSync(join(tmpFixtureDir, 'spot64_hero60_master_receipt.json'), JSON.stringify({
+      completed_ts: freshTs,
+      hero60_glbs_verified: 60,
+      hero60_godot_verified: 60,
+      pack_1060: { total_assets: 1060 },
+    }));
+
+    const freshDigest = collectV300Receipts({ receiptsDir: tmpFixtureDir, nowMs: fixedNow, maxAgeHours: 12 });
+    const freshOut = buildV300DigestOutputs(freshDigest);
+    v300FreshOk = freshDigest.all_receipts_fresh_lt_12h === true && freshOut.pii_clean === true;
+    v300MetricsOk = freshDigest.metrics.wsh1_label === '47/47'
+      && freshDigest.metrics.dual_lora_label === '320/320'
+      && freshDigest.metrics.pantry_glbs_label === '1,060'
+      && freshDigest.metrics.hero_r2_label === '60/60'
+      && freshDigest.metrics.colab_cu_label === '2,849.58 CU'
+      && freshDigest.metrics.gcp_hourly_label === '$0.00/hr'
+      && freshOut.markdown.includes('47/47 WSH1')
+      && freshOut.markdown.includes('320/320 Dual-LoRA')
+      && freshOut.markdown.includes('1,060 Pantry GLBs')
+      && freshOut.markdown.includes('60/60 Hero R2 GLBs')
+      && freshOut.markdown.includes('2,849.58 CU')
+      && freshOut.markdown.includes('$0.00/hr GCP');
+
+    // Now test stale (> 12h) detection
+    writeFileSync(join(tmpFixtureDir, 'v300_47cartridge_launch_audit_receipt.json'), JSON.stringify({
+      completed_ts: staleTs,
+      gguf_audit: { total_audited: 47, wsh1_verified: 47 },
+    }));
+    writeFileSync(join(tmpFixtureDir, 'tab03_overnight_47cartridge_receipt.json'), JSON.stringify({
+      ts: staleTs,
+      certified_cartridges: 47,
+      dual_lora_passing_cells: 320,
+      dual_lora_total_cells: 320,
+      colab_cu_balance_after: 2849.58,
+      zero_burn_confirmed: true,
+    }));
+    const staleDigest = collectV300Receipts({ receiptsDir: tmpFixtureDir, nowMs: fixedNow, maxAgeHours: 12 });
+    v300StaleRejected = staleDigest.primary_fresh_lt_12h === false && staleDigest.stale_receipts.length >= 2;
+  } finally {
+    rmSync(tmpFixtureDir, { recursive: true, force: true });
+  }
+
   const ok = parsed.length === 3
     && parsed[0].decision === 'YES'
     && parsed[1].decision === 'PENDING'
     && parsed[2].decision === 'SKIP'
     && col.balance_cu === 2932.37
     && col.active_assignments === 0
-    && html.includes('Wishsmith HQ — Live Couch Dashboard');
-  console.log(`HQ_SELFTEST ok=${ok} decisions=${parsed.length} colab_cu=${col.balance_cu}`);
+    && html.includes('Wishsmith HQ — Live Couch Dashboard')
+    && beforeScrub.clean === false
+    && beforeScrub.hits.length >= 4
+    && afterScrub.clean === true
+    && v300FreshOk
+    && v300MetricsOk
+    && v300StaleRejected;
+  console.log(
+    `HQ_SELFTEST ok=${ok} decisions=${parsed.length} colab_cu=${col.balance_cu} ` +
+    `pii_scrubber_ok=${!beforeScrub.clean && afterScrub.clean} v300_fresh_ok=${v300FreshOk} ` +
+    `v300_metrics_ok=${v300MetricsOk} v300_stale_rejected=${v300StaleRejected}`
+  );
   process.exit(ok ? 0 : 1);
 }
 
 const [, , sub, ...rest] = process.argv;
 if (sub === '--self-test' || rest.includes('--self-test')) {
   runSelfTest();
+} else if (sub === '--refresh-v300' || rest.includes('--refresh-v300')) {
+  const res = runRefreshV300([sub, ...rest].filter((a) => a && a !== '--refresh-v300'));
+  process.exit(res.ok ? 0 : 1);
 } else if (sub === 'render' || sub === 'sync') {
   runRender(rest);
 } else {
   console.log(`wishsmith hq — Generic Couch-Mode HQ Renderer, Decision/Outbox Parser & Watchdog
 Usage:
   wishsmith hq render [--auto-stop-idle] [--config <path>] [--json]
+  wishsmith hq --refresh-v300 [--receipts-dir <dir>] [--out-dir <dir>] [--strict-all-fresh] [--json]
   wishsmith hq --self-test`);
 }

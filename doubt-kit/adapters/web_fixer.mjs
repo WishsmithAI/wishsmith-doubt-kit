@@ -10,6 +10,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import { autofixThreeR187Source } from '../gatekeeper/godot47_and_three187_gates.mjs';
 
 const TRACKER_SCRIPT_RX =
   /<script\b[^>]*src=["'][^"']*(?:google-analytics|googletagmanager|mixpanel|segment\.io|facebook\.net|doubleclick|amplitude\.com)[^"']*["'][^>]*>\s*<\/script>\s*/gi;
@@ -169,6 +170,12 @@ export function runWebAutoFix(projectDir, opts = {}) {
         });
         return `(window.__WISHSMITH_STUDIO_API__ ? fetch(${q}${apiPath}${q}) : Promise.resolve(new Response('{}', { status: 200 })))`;
       });
+    }
+    // 7. THREE-R187-AUTOFIX: Deterministic Three.js r186 -> r187 migration rewrites
+    const threeRes = autofixThreeR187Source(next, relFile);
+    if (threeRes.changed) {
+      next = threeRes.text;
+      fixes.push(...threeRes.fixes);
     }
     return next;
   };

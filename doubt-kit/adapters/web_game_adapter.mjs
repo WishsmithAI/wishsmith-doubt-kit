@@ -10,6 +10,7 @@ import { Script } from 'node:vm';
 import { analyzePngVisualSanity, computePngDiffFraction } from './png_sanity.mjs';
 import { runAssetHygieneChecks } from './asset_hygiene.mjs';
 import { runV21ProjectChecks } from '../float-check/checks/v21_guards.mjs';
+import { detectThreeR187Deprecations } from '../gatekeeper/godot47_and_three187_gates.mjs';
 
 const VENDOR_JS_RX = /(?:^|\/)(?:vendor|vendors|lib|libs|third_party|third-party|external)\/|\.min\.js$/i;
 
@@ -155,6 +156,9 @@ export function runWebStaticChecks(projectDir) {
   if (/\beval\s*\(/.test(html) || /\bnew\s+Function\s*\(/.test(html)) {
     add('error', 'FC-GD-02', entry.entryRel, 'unsafe eval() / new Function() detected in HTML');
   }
+  for (const tf of detectThreeR187Deprecations(html, entry.entryRel)) {
+    findings.push(tf);
+  }
 
   const allFiles = walkWebFiles(absDir);
   let jsFilesChecked = 0;
@@ -206,6 +210,11 @@ export function runWebStaticChecks(projectDir) {
         add('error', 'FC-WEB-SYNTAX', rel, syntaxErr);
       }
 
+      if (!isVendor) {
+        for (const tf of detectThreeR187Deprecations(src, rel)) {
+          findings.push(tf);
+        }
+      }
       const lines = src.split(/\r?\n/);
       lines.forEach((line, i) => {
         const trimmed = line.trim();

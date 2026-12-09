@@ -6,7 +6,7 @@ Wishsmith AI — Forge v2 (Colab A100): Living Rigged & Animated 3D Assets + VLM
 
 Upgrades static TripoSR meshes into production-ready, animated Godot 4.4 + Three.js `.glb` assets:
   Stage 1: Fast native `shuttleai/shuttle-3.1-aesthetic` (Apache-2.0, BF16 direct on A100 ~4s/asset)
-  Stage 2: High-detail 3D generation (`tencent/Hunyuan3D-2` if available -> high-res `TripoSR` mc_res=320 fallback)
+  Stage 2: High-detail 3D generation (`microsoft/TRELLIS.2-4B` MIT -> high-res `TripoSR` MIT mc_res=320 fallback)
   Stage 3: Blender 4.2 Headless Normalization + Mathematical Smooth-Skin Armature Rigging +
            Baked Named glTF Animations (`idle`, `walk`, `run`/`wave`, `jump` or `idle`/`activate`),
            4-Angle 3D Turntable Proof Renders (front/side/back/3-4), and Godot 4.4.1 `EXT_texture_webp` patch.

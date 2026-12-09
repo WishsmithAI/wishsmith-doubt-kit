@@ -5,6 +5,15 @@ import { join, resolve } from 'node:path';
 import { validateRecipe, validateRecipeFile } from '../../recipes/schema/validator.mjs';
 import { runFloatCheck } from '../float-check/cli.mjs';
 import { computeScores } from './scoring.mjs';
+export {
+  autofixThreeR187InProject,
+  autofixThreeR187Source,
+  checkHud960x540NonOverlap,
+  detectThreeR187Deprecations,
+  isValidGodot47SceneHeader,
+  runGodot47AndThree187Gates,
+  runGodot47Gates,
+} from './godot47_and_three187_gates.mjs';
 
 export function runGatekeeper(projectDir, opts = {}) {
   const absDir = resolve(projectDir);

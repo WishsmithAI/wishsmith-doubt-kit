@@ -4,6 +4,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { runAssetHygieneChecks } from '../../adapters/asset_hygiene.mjs';
 import {
+  checkHud960x540NonOverlap,
+  isValidGodot47SceneHeader,
+  runGodot47Gates,
+} from '../../gatekeeper/godot47_and_three187_gates.mjs';
+import {
   VOXEL_GRID_M,
   autofixTscnFormatText,
   checkIndieDevLeak,
@@ -39,6 +44,9 @@ export {
   normalizeGodotResPath,
   runV21ProjectChecks,
   snap750mm,
+  checkHud960x540NonOverlap,
+  isValidGodot47SceneHeader,
+  runGodot47Gates,
 };
 
 export function walkFiles(dir, out = []) {
@@ -1128,6 +1136,10 @@ export function runStaticChecks(projectDir) {
   // v2.1 Clean-Room, Spatial & Publishing Safety Guards (voxel_survival blueprints, YouTube/Metastream safety, dist/ devleaks)
   const v21 = runV21ProjectChecks(absDir);
   for (const vf of v21.findings) findings.push(vf);
+
+  // Godot 4.5–4.7 hardening gates (FC-SOFTBODY-THREAD, FC-NEG-COLLIDER-SCALE, FC-ALLOW-FLOAT-COLLIDER, FC-HEADLESS-VIEWPORT-GUARD, FC-GODOT47-MIGRATION)
+  const g47 = runGodot47Gates(absDir);
+  for (const gf of g47.findings) findings.push(gf);
 
   return {
     ok: findings.every((f) => f.severity !== 'error'),
