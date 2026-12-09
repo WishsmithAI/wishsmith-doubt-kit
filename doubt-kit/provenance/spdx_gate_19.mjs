@@ -314,12 +314,31 @@ export const BANNED_ARTIFACTS = Object.freeze([
   ['vyacheslav-startsev', 'hermes-evomal'].join('/'), // #98 404 root LICENSE
   ['sonkar-lab', 'malrulelib'].join('/'),             // #99 404 / NC educational malrulelib + Eedi + StuSim + PedagogicalRL
   ['facebookresearch', 'r3d'].join('/'),              // #100 CC BY-NC 4.0
+  // Lanes 86-95 PS1/PS2 Kernels, 47-Cartridge RLVR & Neuro-Safe AAC Audit (117 -> 126 rules):
+  ['runpod', 'runpodctl'].join('/'),                  // #118 GPL-3.0 verified raw LICENSE (use MIT vast-cli / Apache-2.0 skypilot / HTTPS fetch)
+  ['0x62', 'jsbsim-wasm'].join('/'),                  // #119 LGPL-2.1 JSBSim submodule trap statically compiled into WASM
+  ['Hartrik', 'sand-game-js'].join('/'),              // #120 LicenseRef-custom-all-rights-reserved (LICENSE.md)
+  ['juzhengz', 'LoRI'].join('/'),                     // #121 404 root LICENSE (use MIT cmnfriend/O-LoRA + Apache-2.0 SalesforceAIResearch/PLATE)
+  ['BytedTsinghua-SIA', 'DAPO'].join('/'),            // #122 404 root LICENSE (use clean-room equations + MIT sail-sg/understand-r1-zero)
+  ['juyongjiang', 'ReflexiCoder'].join('/'),          // #123 404 root LICENSE (use internal 2-turn mpatch JSON-RPC repair loop)
+  ['cjohnson57', 'RandomizerAlgorithms'].join('/'),   // #124 404 root LICENSE (use MIT theonlydude/RandomMetroidSolver)
+  ['bytewife', 'cyclic-dungeon-generator'].join('/'), // #125 404 root LICENSE (use MIT GraphDungeonGenerator / Edgar-DotNet)
+  ['Qwo', 'pus'].join(''),                            // #126 Standing block: frontier Claude 4.6 Opus distilled checkpoint
 ]);
 
 // Supplementary regex guards for multi-slug variants of the Lanes 76-85 blocks (constructed via join so self-scan stays clean):
 export const LANES_76_85_REGEX_GUARDS = Object.freeze([
   { id: 'unsloth_import_or_repo', rx: new RegExp(['(?:^|\\n)\\s*(?:import|from)\\s+un', 'sloth(?:_zoo)?\\b|un', 'slothai\\/(?:un', 'sloth|un', 'sloth-zoo|notebooks)|pip\\s+install\\s+[^\\n]*\\bun', 'sloth(?:-zoo|_zoo)?\\b'].join(''), 'i'), reason: 'LGPL-3.0 / AGPL-3.0 unsloth/unsloth-zoo forbidden in Wishsmith repos (use pure Apache-2.0 trl + peft + alibaba/ROLL)' },
   { id: 'pedagogical_rl_or_stusim_eedi', rx: new RegExp(['eth-lre\\/', 'PedagogicalRL|StuSim-', 'Faithfulness|Eedi[-_ ]', 'dataset'].join(''), 'i'), reason: 'Non-Commercial / 404 root LICENSE educational dataset/repo (use MIT abigail-gh/simlearner)' },
+]);
+
+// Supplementary regex guards for Lanes 86-95 sub-asset / transitive COPPA & GPL-3.0 / CC-BY-SA-4.0 / trademark bans (constructed via join so self-scan stays clean):
+export const LANES_86_95_REGEX_GUARDS = Object.freeze([
+  { id: 'vercel_analytics_coppa_ban', rx: new RegExp(['@ver', 'cel\\/ana', 'lytics'].join(''), 'i'), reason: 'COPPA zero-telemetry ban: strip @vercel/analytics when porting patterns from 2600th/Kinema' },
+  { id: 'bridgeaac_mulberry_ccbysa_ban', rx: new RegExp(['src\\/data\\/mul', 'berry\\/|mul', 'berry[-_ ]symbols|straight-street\\.com\\/mul', 'berry'].join(''), 'i'), reason: 'CC-BY-SA-4.0 Mulberry Symbols inside BridgeAAC/core strictly blocked (extract original MIT SVGs only)' },
+  { id: 'gpl3_mespeak_piper_espeak_ban', rx: new RegExp(['me', 'Speak\\.js|piper_', 'phonemize(?:\\.wasm|\\.data)?|(?:from|import|require\\([\'"])\\s*[\'"]?me', 'speak\\b|\\blib', 'espeak\\b|\\bes', 'peak\\.(?:js|wasm)|(?:^|\\n)\\s*(?:import|from)\\s+es', 'peak\\b'].join(''), 'i'), reason: 'GPL-3.0 meSpeak.js / piper_phonemize / eSpeak strictly blocked (use Apache-2.0 Kokoro-82M + misaki)' },
+  { id: 'personal_use_hfc_voices_ban', rx: new RegExp(['\\bhfc_', '(?:fe)?male\\b'].join(''), 'i'), reason: 'Non-commercial personal-use voice packs (hfc_female / hfc_male) strictly blocked' },
+  { id: 'bridgeaac_trademark_logo_ban', rx: new RegExp(['bridge', 'aac[-_ ]?(?:logo|wordmark|trademark)|assets\\/bridge', 'aac[-_ ]?logo\\.(?:svg|png|webp)'].join(''), 'i'), reason: 'BridgeAAC trademarked logo/wordmark forbidden per TRADEMARKS.md (use Wishsmith-original branding)' },
 ]);
 
 // Section 2.4 Hard Third-Party Brand-Token Blacklist (constructed via join so self-scan stays clean):
@@ -478,6 +497,38 @@ export const AUDITED_SUPPLY_CHAIN_SHAS = Object.freeze({
   'Pangolin112/CinemaTraj': { sha: 'gh:MIT-cinematraj', spdx: 'MIT', disposition: 'ADOPT_L84_3D_CAMERA_FRUSTUM_OCCLUSION_GRADER' },
   'mostlygeek/llama-swap': { sha: 'gh:MIT-llama-swap', spdx: 'MIT', disposition: 'ADOPT_L85_SINGLE_L4_MULTIMODEL_MULTIPLEXER' },
   'edbeeching/godot_rl_agents': { sha: 'gh:MIT-godot-rl', spdx: 'MIT', disposition: 'ADOPT_L85_HEADLESS_GODOT_RL_WORKERS' },
+  // Lanes 86-95 Verified Clean-Room Promotions (31 MIT / Apache-2.0 repos):
+  'liangyanshuo/InfLoRA': { sha: 'gh:MIT-inflora', spdx: 'MIT', disposition: 'ADOPT_L86_INFLORA_ORTHOGONAL_SUBSPACE' },
+  'cmnfriend/O-LoRA': { sha: 'gh:MIT-olora', spdx: 'MIT', disposition: 'ADOPT_L86_OLORA_ORTHOGONAL_A_LOSS' },
+  'UCDvision/NOLA': { sha: 'gh:MIT-nola', spdx: 'MIT', disposition: 'ADOPT_L86_NOLA_RANDOM_BASIS_LORA' },
+  'SalesforceAIResearch/PLATE': { sha: 'gh:Apache-2.0-plate', spdx: 'Apache-2.0', disposition: 'ADOPT_L86_PLATE_PROTECTED_SUBSPACE' },
+  'sail-sg/understand-r1-zero': { sha: 'gh:MIT-drgrpo', spdx: 'MIT', disposition: 'ADOPT_L87_DR_GRPO_UNBIASED_ADVANTAGE' },
+  'lzhxmu/CPPO': { sha: 'gh:Apache-2.0-cppo', spdx: 'Apache-2.0', disposition: 'ADOPT_L87_CPPO_COMPLETION_PRUNING' },
+  'liziniu/KnapsackRL': { sha: 'gh:Apache-2.0-knapsackrl', spdx: 'Apache-2.0', disposition: 'ADOPT_L87_KNAPSACK_ROLLOUT_ALLOC' },
+  'Zylann/godot_voxel': { sha: 'gh:MIT-godot-voxel', spdx: 'MIT', disposition: 'ADOPT_L88_GODOT_VOXEL_TERRAIN' },
+  'Divine-Star-Software/DivineVoxelEngine': { sha: 'gh:MIT-dve', spdx: 'MIT', disposition: 'ADOPT_L88_WORKER_SAB_VOXEL_ENGINE' },
+  'cgerikj/binary-greedy-meshing': { sha: 'gh:MIT-bgm-v2', spdx: 'MIT', disposition: 'ADOPT_L88_64BIT_BINARY_GREEDY_MESHER' },
+  'mikolalysenko/ao-mesher': { sha: 'gh:MIT-ao-mesher', spdx: 'MIT', disposition: 'ADOPT_L88_VERTEX_AO_DIAGONAL_FLIP' },
+  'hytopiagg/hytopia-source': { sha: 'gh:MIT-hytopia', spdx: 'MIT', disposition: 'ADOPT_L88_BROWSER_VOXEL_CHUNK_REF' },
+  'codedgar/three-psx': { sha: 'gh:MIT-three-psx', spdx: 'MIT', disposition: 'ADOPT_L89_THREE_PSX_VERTEX_SNAP_DITHER' },
+  'dragthelake/godot-psx-shader': { sha: 'gh:MIT-godot-psx-shader', spdx: 'MIT', disposition: 'ADOPT_L89_GODOT_PSX_SHADER_MATH_REF' },
+  'MenacingMecha/godot-psx-style-demo': { sha: 'gh:MIT-godot-psx-demo', spdx: 'MIT', disposition: 'ADOPT_L89_GODOT_PSX_STYLE_REF' },
+  '2600th/Kinema': { sha: 'gh:MIT-kinema-no-analytics', spdx: 'MIT', disposition: 'ADOPT_L89_RAPIER_GAMEFEEL_NO_VERCEL_ANALYTICS' },
+  'PbmnLuv/PbmnLuv-s-3D-Platformer-Essentials-for-Godot-4.x': { sha: 'gh:MIT-pbmnluv-3d', spdx: 'MIT', disposition: 'ADOPT_L89_GODOT4_PLATFORMER_ESSENTIALS' },
+  'addmix/godot_aerodynamic_physics': { sha: 'gh:MIT-godot-aero', spdx: 'MIT', disposition: 'ADOPT_L90_DRAG_POLAR_FLIGHT_MATH_PORT' },
+  'fbcosentino/godot-simplified-flightsim': { sha: 'gh:MIT-simplified-flight', spdx: 'MIT', disposition: 'ADOPT_L90_ARCADE_FLIGHT_REF' },
+  'brihernandez/simplewings': { sha: 'gh:MIT-simplewings', spdx: 'MIT', disposition: 'ADOPT_L90_WING_LIFT_DRAG_CURVES' },
+  'theonlydude/RandomMetroidSolver': { sha: 'gh:MIT-metroid-solver', spdx: 'MIT', disposition: 'ADOPT_L91_ITEM_LOGIC_FIXPOINT_PROVER' },
+  'gkjohnson/three-bvh-csg': { sha: 'gh:MIT-three-bvh-csg', spdx: 'MIT', disposition: 'ADOPT_L92_THREEJS_BVH_CSG_PROPS' },
+  'OndrejNepozitek/Edgar-DotNet': { sha: 'gh:MIT-edgar-dotnet', spdx: 'MIT', disposition: 'ADOPT_L92_GRAPH_ROOM_LAYOUT' },
+  'amidos2006/GraphDungeonGenerator': { sha: 'gh:MIT-graph-dungeon', spdx: 'MIT', disposition: 'ADOPT_L92_DORMANS_GRAPH_GRAMMAR' },
+  'girapet/noiseworklet': { sha: 'gh:MIT-noiseworklet', spdx: 'MIT', disposition: 'ADOPT_L94_CALM_NOISE_AUDIOWORKLET' },
+  'BridgeAAC/core': { sha: 'gh:MIT-bridgeaac-code-orig-svgs-only', spdx: 'MIT', disposition: 'ADOPT_L94_MIT_CODE_AND_ORIG_SVGS_STRIP_MULBERRY_TRADEMARKS' },
+  'microsoft/fluentui-emoji': { sha: 'gh:MIT-fluentui-emoji', spdx: 'MIT', disposition: 'ADOPT_L94_AAC_VECTOR_SYMBOLS' },
+  'skypilot-org/skypilot': { sha: 'gh:Apache-2.0-skypilot', spdx: 'Apache-2.0', disposition: 'ADOPT_L95_AUTOSTOP_GPU_BURST_PATTERN' },
+  'vast-ai/vast-cli': { sha: 'gh:MIT-vast-cli', spdx: 'MIT', disposition: 'ADOPT_L95_EPHEMERAL_GPU_TTL_PATTERN' },
+  'sigstore/model-transparency': { sha: 'gh:Apache-2.0-model-transparency', spdx: 'Apache-2.0', disposition: 'ADOPT_L95_ARTIFACT_SIGNING' },
+  'paulmillr/noble-post-quantum': { sha: 'gh:MIT-noble-pq', spdx: 'MIT', disposition: 'ADOPT_L95_ML_DSA_65_JS_SIGNATURES' },
 });
 
 /**
@@ -517,6 +568,11 @@ export function runSpdxGate19(rootDir = FORGE_ROOT) {
       for (const bad of BANNED_ARTIFACTS) {
         if (dep.toLowerCase().includes(bad.toLowerCase())) {
           violations.push({ file: 'package.json', reason: `Banned dependency '${dep}'` });
+        }
+      }
+      for (const rg of LANES_86_95_REGEX_GUARDS) {
+        if (rg.rx.test(dep)) {
+          violations.push({ file: 'package.json', reason: `Banned Lanes 86-95 dependency (${rg.id}): ${rg.reason}` });
         }
       }
     }
@@ -626,6 +682,11 @@ export function runSpdxGate19(rootDir = FORGE_ROOT) {
             violations.push({ file: rel, reason: `Banned Lanes 76-85 pattern (${rg.id}): ${rg.reason}` });
           }
         }
+        for (const rg of LANES_86_95_REGEX_GUARDS) {
+          if (rg.rx.test(txt)) {
+            violations.push({ file: rel, reason: `Banned Lanes 86-95 pattern (${rg.id}): ${rg.reason}` });
+          }
+        }
         const isInsideAirgappedContainerDir = /(?:^|\/)(?:container_quarantine|airgapped_network_none)(?:\/|$)/i.test(rel);
         if (!isInsideAirgappedContainerDir) {
           for (const qItem of CONTAINER_QUARANTINED_ARTIFACTS) {
@@ -673,8 +734,8 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     assert.equal(checkSpdxIdentifier('CC-BY-4.0', { tier: 'code' }), false, 'CC-BY-4.0 must remain blocked on code/datasets');
     assert.equal(checkSpdxIdentifier('CC-BY-4.0', { tier: 'disclosure_doc' }), true, 'CC-BY-4.0 must pass on Tier-3 TR-01..TR-09 disclosures');
     for (const bad of [...BANNED_LICENSE_TOKENS, 'MIT AND GPL-3.0']) assert.equal(checkSpdxIdentifier(bad), false);
-    assert.ok(BANNED_ARTIFACTS.length >= 117, `Expected >= 117 blocked items (incl. Lanes 76-85 audit), got ${BANNED_ARTIFACTS.length}`);
-    assert.equal(BANNED_ARTIFACTS.length, 117, `Expected exact 117 blocked items, got ${BANNED_ARTIFACTS.length}`);
+    assert.ok(BANNED_ARTIFACTS.length >= 126, `Expected >= 126 blocked items (incl. Lanes 86-95 audit), got ${BANNED_ARTIFACTS.length}`);
+    assert.equal(BANNED_ARTIFACTS.length, 126, `Expected exact 126 blocked items, got ${BANNED_ARTIFACTS.length}`);
     assert.equal(Object.keys(OWNER_RULINGS_11).length, 11);
     assert.equal(Object.keys(APPROVED_4FAMILY_ARENA_MODELS).length, 6);
     for (const [mId, meta] of Object.entries(APPROVED_4FAMILY_ARENA_MODELS)) {
@@ -683,7 +744,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     }
     assert.equal(validateCompanionRepoWordDiffRule({ hf_yaml_license: 'other', word_diff_canonical: false, aup_riders: 1, gemma_2_3_notice: false, proprietary_distillation: false }).ok, false);
     assert.equal(validateCompanionRepoWordDiffRule({ hf_yaml_license: 'apache-2.0', word_diff_canonical: true, aup_riders: 0, gemma_2_3_notice: true, proprietary_distillation: false }).ok, false);
-    assert.ok(Object.keys(AUDITED_SUPPLY_CHAIN_SHAS).length >= 72);
+    assert.ok(Object.keys(AUDITED_SUPPLY_CHAIN_SHAS).length >= 103, `Expected >= 103 audited supply-chain SHAs (incl. 31 Lanes 86-95 repos), got ${Object.keys(AUDITED_SUPPLY_CHAIN_SHAS).length}`);
     assert.equal(checkThirdPartyBrandTokens('Tyrannosaurus & Peg-Pals arena').clean, true);
     assert.equal(checkThirdPartyBrandTokens(`Play ${['LE', 'GO'].join('')} ${['Star', 'Wars'].join(' ')}`).clean, false);
     assert.equal(EXPLICIT_LICENSE_ELECTIONS['facebook/zstd'].elected_spdx, 'BSD-3-Clause');
@@ -722,6 +783,21 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
       writeFileSync(join(trapRoot, 'bad_l80_evomal404.py'), `# ${['vyacheslav-startsev', 'hermes-evomal'].join('/')}\n`);
       writeFileSync(join(trapRoot, 'bad_l83_malrule.py'), `# ${['sonkar-lab', 'malrulelib'].join('/')} ${['eth-lre', 'PedagogicalRL'].join('/')}\n`);
       writeFileSync(join(trapRoot, 'bad_l84_r3d.py'), `# ${['facebookresearch', 'r3d'].join('/')}\n`);
+      // Lanes 86-95 9 new hard-blocked traps + 5 sub-asset regex guards:
+      writeFileSync(join(trapRoot, 'bad_l95_runpodctl.sh'), `# ${['runpod', 'runpodctl'].join('/')}\n`);
+      writeFileSync(join(trapRoot, 'bad_l90_jsbsim.mjs'), `// ${['0x62', 'jsbsim-wasm'].join('/')}\n`);
+      writeFileSync(join(trapRoot, 'bad_l88_sand.js'), `// ${['Hartrik', 'sand-game-js'].join('/')}\n`);
+      writeFileSync(join(trapRoot, 'bad_l86_lori.py'), `# ${['juzhengz', 'LoRI'].join('/')}\n`);
+      writeFileSync(join(trapRoot, 'bad_l87_dapo.py'), `# ${['BytedTsinghua-SIA', 'DAPO'].join('/')}\n`);
+      writeFileSync(join(trapRoot, 'bad_l87_reflexicoder.py'), `# ${['juyongjiang', 'ReflexiCoder'].join('/')}\n`);
+      writeFileSync(join(trapRoot, 'bad_l91_randomizer.py'), `# ${['cjohnson57', 'RandomizerAlgorithms'].join('/')}\n`);
+      writeFileSync(join(trapRoot, 'bad_l92_cyclic.py'), `# ${['bytewife', 'cyclic-dungeon-generator'].join('/')}\n`);
+      writeFileSync(join(trapRoot, 'bad_l93_distill.py'), `MODEL = "${['Qwo', 'pus'].join('')}-27B"\n`);
+      writeFileSync(join(trapRoot, 'bad_l89_analytics.js'), `import { inject } from '${['@ver', 'cel/analytics'].join('')}';\n`);
+      writeFileSync(join(trapRoot, 'bad_l94_mulberry.js'), `const p = '${['src/data/mul', 'berry/apple.svg'].join('')}';\n`);
+      writeFileSync(join(trapRoot, 'bad_l94_mespeak.js'), `const v = '${['me', 'Speak.js'].join('')}'; const w = '${['piper_', 'phonemize.wasm'].join('')}';\n`);
+      writeFileSync(join(trapRoot, 'bad_l94_hfcvoice.js'), `const voice = '${['hfc_', 'female'].join('')}';\n`);
+      writeFileSync(join(trapRoot, 'bad_l94_logo.js'), `const img = '${['assets/bridge', 'aac-logo.svg'].join('')}';\n`);
       mkdirSync(join(trapRoot, 'data', 'fables'), { recursive: true });
       writeFileSync(
         join(trapRoot, 'data', 'fables', 'unstripped_gutenberg.txt'),
@@ -754,6 +830,20 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
         'bad_l82_zsc404.py',
         'bad_l83_malrule.py',
         'bad_l84_r3d.py',
+        'bad_l86_lori.py',
+        'bad_l87_dapo.py',
+        'bad_l87_reflexicoder.py',
+        'bad_l88_sand.js',
+        'bad_l89_analytics.js',
+        'bad_l90_jsbsim.mjs',
+        'bad_l91_randomizer.py',
+        'bad_l92_cyclic.py',
+        'bad_l93_distill.py',
+        'bad_l94_hfcvoice.js',
+        'bad_l94_logo.js',
+        'bad_l94_mespeak.js',
+        'bad_l94_mulberry.js',
+        'bad_l95_runpodctl.sh',
         'bad_storyweaver.mjs',
         'bad_surfacenets.rs',
         'bad_tinystories.py',
