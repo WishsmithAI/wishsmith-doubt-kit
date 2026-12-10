@@ -344,7 +344,7 @@ def stage2_trellis_to_glb(items, concepts_dir, raw_dir):
             env["MAX_JOBS"] = "8"
             env["SPCONV_ALGO"] = "native"
             sh("pip install -q ninja pillow imageio imageio-ffmpeg tqdm easydict opencv-python-headless scipy rembg onnxruntime trimesh xatlas pyvista pymeshfix igraph utils3d", check=False, env=env)
-            sh('bash -lc "cd /content/TRELLIS && . ./setup.sh --basic --xformers --flash-attn --diffoctreerast --spconv --mipgaussian --nvdiffrast"', check=False, env=env)
+            sh('bash -lc "cd /content/TRELLIS && . ./setup.sh --basic --xformers --flash-attn --diffoctreerast --spconv --mipgaussian"', check=False, env=env)  # nvdiffrast stripped: CC-BY-NC
 
         os.environ["SPCONV_ALGO"] = "native"
         os.environ["ATTN_BACKEND"] = "xformers"

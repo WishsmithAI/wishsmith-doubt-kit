@@ -204,7 +204,7 @@ export function buildPagesSite(outDir) {
       <a class="card" href="./studio/index.html">
         <span class="pill">NEW: Interactive 3D Studio + AI Co-Player</span>
         <h2>Wishsmith Studio (60s Magic)</h2>
-        <p>Type a wish or play 6 instant 3D worlds with keyboard, mouse, or <strong>Xbox Gamepad</strong> (Mini-Golf, Sky Platformer, Kart Race vs AI Rival, Mansion/Castle/Lighthouse Builder, Animal Sanctuary, Party Arena), <strong>36 Apache-2.0 Kokoro+misaki Opus voices</strong> (zero eSpeak GPL), live AI building, auto-backup snapshots, and a zero-dep <strong>browser .GLB Inspector</strong>.</p>
+        <p>Type a wish or play 6 instant 3D worlds with keyboard, mouse, or <strong>USB / Bluetooth Gamepad</strong> (Mini-Golf, Sky Platformer, Kart Race vs AI Rival, Mansion/Castle/Lighthouse Builder, Animal Sanctuary, Party Arena), <strong>36 OS-native Neural Voice / clean-room WebAudio formant synthesis Opus voices</strong>, live AI building, auto-backup snapshots, and a zero-dep <strong>browser .GLB Inspector</strong>.</p>
         <span class="link">Launch Live 3D Studio Now &rarr;</span>
       </a>
       <a class="card" href="./museum/CATALOG.html">

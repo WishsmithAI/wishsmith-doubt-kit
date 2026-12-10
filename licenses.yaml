@@ -80,12 +80,6 @@ allowed_open_weights:
   - id: VAST-AI-Research/UniRig
     spdx: MIT
     tier: forge_rig
-  - id: hexgrad/Kokoro-82M
-    spdx: Apache-2.0
-    tier: voice_tts
-  - id: hexgrad/misaki
-    spdx: Apache-2.0
-    tier: voice_g2p
 
 blocked_dependencies_and_weights:
   - id: Qwen/Qwen2.5-Coder-3B-Instruct
@@ -93,9 +87,9 @@ blocked_dependencies_and_weights:
   - id: briaai/RMBG-2.0
     reason: Non-commercial CC BY-NC 4.0 (use ZhengPeng7/BiRefNet MIT or u2netp MIT)
   - id: espeak-ng
-    reason: Copyleft GPL-3.0 (use hexgrad/Kokoro-82M + hexgrad/misaki Apache-2.0)
+    reason: Copyleft GPL-3.0 (use OS-native Neural Voice / clean-room WebAudio formant synthesis)
   - id: OHF-Voice/piper1-gpl
-    reason: Copyleft GPL-3.0 (use Kokoro-82M + misaki Apache-2.0)
+    reason: Copyleft GPL-3.0 (use OS-native Neural Voice / clean-room WebAudio formant synthesis)
   - id: arcee-ai/mergekit
     reason: Copyleft LGPL-3.0 (use clean-room Apache-2.0 safetensors linear/DELLA merge)
   - id: black-forest-labs/FLUX.1-dev
@@ -105,7 +99,7 @@ blocked_dependencies_and_weights:
   - id: Tencent/Hunyuan3D-2.1
     reason: Restrictive community license (use microsoft/TRELLIS.2-4B MIT)
   - id: Supertone/supertonic-2
-    reason: OpenRAIL weights restriction (use Kokoro-82M Apache-2.0)
+    reason: OpenRAIL weights restriction (use OS-native Neural Voice / clean-room WebAudio formant synthesis)
   - id: glTF_Physics_Blender_Exporter
     reason: Copyleft GPL-3.0 (use Wishsmith glb_fixer.mjs MIT JSON dual-stamping)
 

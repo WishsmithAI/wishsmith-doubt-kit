@@ -1,7 +1,7 @@
 {
   "schema": "wishsmith.voice_bank/1",
   "spdx": "Apache-2.0",
-  "generator": "hexgrad/Kokoro-82M (Apache-2.0) + hexgrad/misaki lexicon G2P (Apache-2.0, zero espeak-ng GPL)",
+  "generator": "OS-native Neural Voice / clean-room WebAudio formant synthesis",
   "codec": "opus (32 kbps mono 24 kHz)",
   "clips": [
     {
