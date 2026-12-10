@@ -635,6 +635,539 @@ function inspectOp5DtAndMassInvariants(files) {
   return findings;
 }
 
+const VALID_GODOT4_NODE_CLASSES = new Set([
+  'Node', 'Node2D', 'Node3D', 'Control', 'CanvasItem', 'CanvasLayer',
+  'CharacterBody2D', 'CharacterBody3D', 'RigidBody2D', 'RigidBody3D',
+  'StaticBody2D', 'StaticBody3D', 'AnimatableBody2D', 'AnimatableBody3D',
+  'PhysicalBone2D', 'PhysicalBone3D', 'Area2D', 'Area3D',
+  'CollisionShape2D', 'CollisionShape3D', 'CollisionPolygon2D', 'CollisionPolygon3D',
+  'MeshInstance2D', 'MeshInstance3D', 'MultiMeshInstance2D', 'MultiMeshInstance3D',
+  'Sprite2D', 'Sprite3D', 'AnimatedSprite2D', 'AnimatedSprite3D',
+  'Camera2D', 'Camera3D', 'DirectionalLight2D', 'DirectionalLight3D',
+  'OmniLight3D', 'SpotLight3D', 'PointLight2D', 'WorldEnvironment',
+  'CSGBox3D', 'CSGSphere3D', 'CSGCylinder3D', 'CSGMesh3D', 'CSGPolygon3D', 'CSGCombiner3D',
+  'AudioStreamPlayer', 'AudioStreamPlayer2D', 'AudioStreamPlayer3D',
+  'Timer', 'AnimationPlayer', 'AnimationTree', 'Marker2D', 'Marker3D',
+  'RayCast2D', 'RayCast3D', 'ShapeCast2D', 'ShapeCast3D',
+  'Path2D', 'Path3D', 'PathFollow2D', 'PathFollow3D',
+  'NavigationAgent2D', 'NavigationAgent3D', 'NavigationRegion2D', 'NavigationRegion3D',
+  'TileMap', 'TileMapLayer', 'GridMap',
+  'GPUParticles2D', 'GPUParticles3D', 'CPUParticles2D', 'CPUParticles3D',
+  'Skeleton2D', 'Skeleton3D', 'BoneAttachment3D',
+  'Label', 'Label3D', 'RichTextLabel', 'Button', 'TextureButton', 'CheckBox',
+  'Panel', 'PanelContainer', 'ProgressBar', 'TextureRect', 'ColorRect',
+  'LineEdit', 'TextEdit', 'VBoxContainer', 'HBoxContainer', 'GridContainer',
+  'MarginContainer', 'CenterContainer', 'ScrollContainer',
+  'SubViewport', 'SubViewportContainer', 'Window', 'HTTPRequest',
+  'Polygon2D', 'Line2D', 'SpringArm3D',
+  'VisibleOnScreenNotifier2D', 'VisibleOnScreenNotifier3D',
+  'RemoteTransform2D', 'RemoteTransform3D',
+]);
+
+function parseBracketAttrs(inner) {
+  const attrs = {};
+  for (const m of inner.matchAll(/([A-Za-z0-9_]+)="([^"]*)"/g)) {
+    attrs[m[1]] = m[2];
+  }
+  return attrs;
+}
+
+function collectTscnNodeTypes(files) {
+  const types = new Set();
+  for (const [rel, raw] of Object.entries(files || {})) {
+    if (!rel.endsWith('.tscn')) continue;
+    for (const ln of String(raw).split(/\r?\n/)) {
+      const m = ln.trim().match(/^\[node\b([^\]]*)\]$/);
+      if (!m) continue;
+      const attrs = parseBracketAttrs(m[1]);
+      if (attrs.type) types.add(attrs.type);
+    }
+  }
+  return types;
+}
+
+function collectGdMethodNames(files) {
+  const methods = new Set();
+  for (const [rel, raw] of Object.entries(files || {})) {
+    if (!rel.endsWith('.gd')) continue;
+    for (const m of String(raw).matchAll(/^\s*(?:static\s+)?func\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/gm)) {
+      methods.add(m[1]);
+    }
+  }
+  return methods;
+}
+
+function inspectTscnDeadwireInvariants(origFiles, patchedFiles, findings) {
+  const origNodeTypes = collectTscnNodeTypes(origFiles);
+  const patchedGdMethods = collectGdMethodNames(patchedFiles);
+  const referencedResPaths = new Set();
+  const builtinNodeMethods = new Set(['queue_free', 'show', 'hide', 'set_process', 'set_physics_process']);
+
+  for (const [rel, rawTxt] of Object.entries(patchedFiles || {})) {
+    if (!rel.endsWith('.tscn')) continue;
+    const raw = String(rawTxt || '');
+    const lines = raw.split(/\r?\n/);
+    const extIds = new Map();
+    const subIds = new Map();
+    const extraSubAttrs = [];
+    let gdSceneLine = null;
+    let extCount = 0;
+    let subCount = 0;
+
+    for (const rawLn of lines) {
+      const line = rawLn.trim();
+      if (!line || line.startsWith(';')) continue;
+
+      if (/^connection\s+(?:signal|from|to|method)\s*=/i.test(line)) {
+        findings.push(
+          `- [TSCN-UNBRACKETED-CONNECTION] ${rel}: \`${line}\` is missing square brackets and belongs outside [node] blocks; use a top-level \`[connection signal="..." from="..." to="..." method="..."]\` section at the end of ${rel}.`,
+        );
+        continue;
+      }
+
+      if (!line.startsWith('[') || !line.endsWith(']')) continue;
+      const inner = line.slice(1, -1);
+      const sp = inner.indexOf(' ');
+      const kind = sp === -1 ? inner : inner.slice(0, sp);
+      const rest = sp === -1 ? '' : inner.slice(sp + 1);
+      const attrs = parseBracketAttrs(rest);
+
+      if (kind === 'gd_scene') {
+        gdSceneLine = line;
+      } else if (kind === 'ext_resource') {
+        extCount++;
+        if (attrs.id) extIds.set(attrs.id, attrs);
+        if (!attrs.path || !attrs.path.startsWith('res://')) {
+          findings.push(
+            `- [TSCN-EXTRES-MISSING-PATH] ${rel}: \`${line}\` is missing valid \`path="res://..."\` on [ext_resource].`,
+          );
+        } else {
+          const targetRel = attrs.path.slice('res://'.length);
+          referencedResPaths.add(targetRel);
+          if (patchedFiles[targetRel] === undefined) {
+            findings.push(
+              `- [TSCN-EXTRES-MISSING-FILE] ${rel}: [ext_resource] references \`${attrs.path}\`, which does not exist in project files.`,
+            );
+          }
+        }
+      } else if (kind === 'sub_resource') {
+        subCount++;
+        if (attrs.id) subIds.set(attrs.id, attrs);
+        for (const k of Object.keys(attrs)) {
+          if (k !== 'type' && k !== 'id') {
+            extraSubAttrs.push({ line, attr: k, id: attrs.id || '?' });
+          }
+        }
+      } else if (kind === 'node') {
+        if (attrs.type && !VALID_GODOT4_NODE_CLASSES.has(attrs.type) && !origNodeTypes.has(attrs.type)) {
+          findings.push(
+            `- [TSCN-INVALID-NODE-CLASS] ${rel}: \`[node name="${attrs.name || '?'}" type="${attrs.type}"]\` uses invented/invalid Godot 4 class \`${attrs.type}\`. Delete that node and use \`[connection signal="..." from="..." to="..." method="..."]\` at the end of ${rel}.`,
+          );
+        }
+      } else if (kind === 'connection') {
+        const hasReq = Boolean(attrs.signal && attrs.from && attrs.to && attrs.method);
+        const hasBadAttr = 'target' in attrs || 'target_method' in attrs;
+        if (!hasReq || hasBadAttr) {
+          findings.push(
+            `- [TSCN-INVALID-CONNECTION] ${rel}: \`${line}\` has invalid syntax (must use \`[connection signal="..." from="..." to="..." method="..."]\`, never \`target=\` or \`target_method=\`).`,
+          );
+        }
+        const connMethod = attrs.method || attrs.target_method;
+        if (
+          connMethod
+          && !builtinNodeMethods.has(connMethod)
+          && (patchedGdMethods.size === 0 || !patchedGdMethods.has(connMethod))
+        ) {
+          findings.push(
+            `- [TSCN-DANGLING-CONNECTION] ${rel}: \`${line}\` targets undefined method \`${connMethod}\`${patchedGdMethods.size === 0 ? ' (no .gd scripts exist in this project — REMOVE this bogus [connection] line completely!)' : ''}.`,
+          );
+        }
+      }
+    }
+
+    for (const ex of extraSubAttrs) {
+      findings.push(
+        `- [TSCN-SUBRES-HEADER-PROP] ${rel}: \`${ex.line}\` placed property \`${ex.attr}=\` inside the [sub_resource] bracket header; move it onto its own property line below [sub_resource] (e.g. \`${ex.attr} = ExtResource("...")\`).`,
+      );
+    }
+
+    if (gdSceneLine) {
+      const lsMatch = gdSceneLine.match(/\bload_steps=(\d+)/);
+      const expectedLoadSteps = extCount + subCount + 1;
+      if (lsMatch && Number(lsMatch[1]) !== expectedLoadSteps) {
+        findings.push(
+          `- [TSCN-LOAD-STEPS-MISMATCH] ${rel}: \`load_steps=${lsMatch[1]}\` does not match ext_resources (${extCount}) + sub_resources (${subCount}) + 1 = ${expectedLoadSteps}.`,
+        );
+      }
+    }
+
+    const usedExtRefs = new Set();
+    for (const m of raw.matchAll(/ExtResource\(\s*"([^"]+)"\s*\)/g)) {
+      usedExtRefs.add(m[1]);
+      if (!extIds.has(m[1])) {
+        findings.push(
+          `- [TSCN-UNDECLARED-EXTRES] ${rel}: \`ExtResource("${m[1]}")\` has no matching \`[ext_resource ... id="${m[1]}"]\` header.`,
+        );
+      }
+    }
+    for (const id of extIds.keys()) {
+      if (!usedExtRefs.has(id)) {
+        findings.push(
+          `- [TSCN-UNUSED-EXTRES] ${rel}: \`[ext_resource ... id="${id}"]\` is never referenced via \`ExtResource("${id}")\` (if assigning a shader, put \`shader = ExtResource("${id}")\` on the line below \`[sub_resource type="ShaderMaterial" id="Mat_1"]\`).`,
+        );
+      }
+    }
+
+    const usedSubRefs = new Set();
+    for (const m of raw.matchAll(/SubResource\(\s*"([^"]+)"\s*\)/g)) {
+      usedSubRefs.add(m[1]);
+      if (!subIds.has(m[1])) {
+        findings.push(
+          `- [TSCN-UNDECLARED-SUBRES] ${rel}: \`SubResource("${m[1]}")\` has no matching \`[sub_resource ... id="${m[1]}"]\` header.`,
+        );
+      }
+    }
+    for (const id of subIds.keys()) {
+      if (!usedSubRefs.has(id)) {
+        findings.push(
+          `- [TSCN-UNUSED-SUBRES] ${rel}: \`[sub_resource ... id="${id}"]\` is never referenced via \`SubResource("${id}")\` on any node (e.g. add \`material_override = SubResource("${id}")\` under a MeshInstance3D node).`,
+        );
+      }
+    }
+  }
+
+  for (const [rel, raw] of Object.entries(patchedFiles || {})) {
+    if (!rel.endsWith('.gd')) continue;
+    for (const m of String(raw || '').matchAll(/(?:preload|load)\(\s*["']res:\/\/([^"']+)["']\s*\)/g)) {
+      referencedResPaths.add(m[1]);
+    }
+  }
+
+  for (const rel of Object.keys(patchedFiles || {})) {
+    if (!rel.endsWith('.gdshader')) continue;
+    const isWired = referencedResPaths.has(rel);
+    const hasTscnIssues = findings.some((f) => f.includes('[TSCN-'));
+    if (!isWired || hasTscnIssues) {
+      const tscnRel = Object.keys(patchedFiles).find((k) => k.endsWith('.tscn')) || 'scenes/arena.tscn';
+      const rootNodeMatch = String(origFiles?.[tscnRel] || patchedFiles?.[tscnRel] || '').match(/^\[node\b[^\]]+\]/m);
+      const rootNodeHdr = rootNodeMatch ? rootNodeMatch[0] : '[node name="Arena" type="Node3D"]';
+      findings.push(
+        `- [SHADER-WIRING-SYNTAX] ${tscnRel} wiring \`${rel}\`: use \`[gd_scene load_steps=3 format=3]\`, \`[ext_resource type="Shader" path="res://${rel}" id="1_sh"]\`, \`[sub_resource type="ShaderMaterial" id="Mat_1"]\` with \`shader = ExtResource("1_sh")\` on its own line below, \`${rootNodeHdr}\`, and \`[node name="ShieldMesh" type="MeshInstance3D" parent="."]\` with \`material_override = SubResource("Mat_1")\` on its own line below.`,
+      );
+    }
+  }
+}
+
+function inspectCodeAndSceneDeletions(origFiles, patchedFiles, findings) {
+  for (const [rel, origRaw] of Object.entries(origFiles || {})) {
+    const orig = String(origRaw || '');
+    const patched = patchedFiles?.[rel];
+    if (patched === undefined) {
+      findings.push(`- [DELETED-FILE] Original file \`${rel}\` is missing; restore it and apply an additive fix.`);
+      continue;
+    }
+
+    if (rel.endsWith('.gd')) {
+      for (const m of orig.matchAll(/^\s*signal\s+([A-Za-z_][A-Za-z0-9_]*)/gm)) {
+        const sigName = m[1];
+        if (!new RegExp(`^\\s*signal\\s+${sigName}\\b`, 'm').test(patched)) {
+          findings.push(
+            `- [DELETED-GD-SIGNAL] ${rel}: original \`signal ${sigName}\` was deleted. Restore \`signal ${sigName}\` and connect a listener instead of removing the signal.`,
+          );
+        }
+      }
+      for (const ln of orig.split(/\r?\n/)) {
+        const emitM = ln.match(/\b([A-Za-z_][A-Za-z0-9_]*)\.emit\s*\(/)
+          || ln.match(/\bemit_signal\s*\(\s*["']([A-Za-z_][A-Za-z0-9_]*)["']/);
+        if (!emitM) continue;
+        const sig = emitM[1];
+        const stillEmits = new RegExp(`(?:\\b${sig}\\.emit\\s*\\(|\\bemit_signal\\s*\\(\\s*["']${sig}["'])`).test(patched);
+        if (!stillEmits) {
+          findings.push(
+            `- [DELETED-GD-EMIT] ${rel}: you DELETED \`${ln.trim()}\` from \`_ready()\`! Keep \`${sig}.connect(_on_${sig})\` inside \`_ready()\` AND restore \`${ln.trim()}\` on the line immediately AFTER \`${sig}.connect(_on_${sig})\` inside \`_ready()\` (with \`func _on_${sig}() -> void:\` setting \`visible = true\`).`,
+          );
+        }
+      }
+      for (const m of orig.matchAll(/^func\s+([A-Za-z_][A-Za-z0-9_]*)\b/gm)) {
+        const fnName = m[1];
+        if (!new RegExp(`^func\\s+${fnName}\\b`, 'm').test(patched)) {
+          findings.push(`- [DELETED-GD-FUNC] ${rel}: original \`func ${fnName}\` was deleted. Restore it and wire it additively.`);
+        }
+      }
+      for (const m of orig.matchAll(/^(?:@export\s+|@onready\s+)*var\s+([A-Za-z_][A-Za-z0-9_]*)\b/gm)) {
+        const varName = m[1];
+        if (!new RegExp(`\\bvar\\s+${varName}\\b`).test(patched)) {
+          findings.push(`- [DELETED-GD-VAR] ${rel}: original state \`var ${varName}\` was deleted. Restore it and read it downstream.`);
+        }
+      }
+    } else if (rel.endsWith('.tscn')) {
+      for (const m of orig.matchAll(/^\[sub_resource\b[^\]]*\bid="([^"]+)"[^\]]*\]/gm)) {
+        if (!new RegExp(`\\[sub_resource\\b[^\\]]*\\bid="${m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(patched)) {
+          findings.push(`- [DELETED-TSCN-SUBRES] ${rel}: original \`sub_resource\` id="${m[1]}" was deleted. Restore it and attach \`SubResource("${m[1]}")\` to a node.`);
+        }
+      }
+      for (const m of orig.matchAll(/^\[node\b[^\]]*\bname="([^"]+)"[^\]]*\]/gm)) {
+        if (!new RegExp(`\\[node\\b[^\\]]*\\bname="${m[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(patched)) {
+          findings.push(`- [DELETED-TSCN-NODE] ${rel}: original node \`${m[1]}\` was deleted. Restore it.`);
+        }
+      }
+    } else if (rel.endsWith('.js') || rel.endsWith('.mjs')) {
+      for (const m of orig.matchAll(/(?:export\s+)?function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(/g)) {
+        if (!new RegExp(`\\bfunction\\s+${m[1]}\\b`).test(patched)) {
+          findings.push(`- [DELETED-JS-FUNC] ${rel}: original function \`${m[1]}\` was deleted. Restore it and call/wire it properly.`);
+        }
+      }
+    }
+  }
+}
+
+function inspectDatalogGraphInvariants(origFiles, patchedFiles, findings) {
+  const datalogKey = 'data/datalog_graph.json';
+  const origRaw = origFiles?.[datalogKey];
+  const patchedRaw = patchedFiles?.[datalogKey];
+  if (!origRaw && !patchedRaw) return;
+  if (!patchedRaw) {
+    findings.push(`- [DATALOG-MISSING] ${datalogKey} is missing. Output the complete valid JSON for ${datalogKey}.`);
+    return;
+  }
+
+  let origFacts = null;
+  try {
+    origFacts = origRaw ? JSON.parse(origRaw) : null;
+  } catch {}
+
+  let patchedFacts;
+  try {
+    patchedFacts = JSON.parse(patchedRaw);
+  } catch (err) {
+    findings.push(`- [DATALOG-INVALID-JSON] ${datalogKey} failed JSON.parse (${err.message}). Output complete valid JSON.`);
+    return;
+  }
+
+  const origRooms = Array.isArray(origFacts?.room)
+    ? origFacts.room.map((r) => (Array.isArray(r) ? r[0] : r)).filter(Boolean)
+    : [];
+  const origRoomSet = new Set(origRooms);
+  const origKeySet = new Set([
+    ...((origFacts?.door_requires_key || []).map((e) => (Array.isArray(e) ? e[1] : null)).filter(Boolean)),
+    ...((origFacts?.key_in_room || []).map((e) => (Array.isArray(e) ? e[0] : null)).filter(Boolean)),
+  ]);
+
+  if (Array.isArray(patchedFacts.room)) {
+    for (const entry of patchedFacts.room) {
+      if (!Array.isArray(entry) || entry.length !== 1 || typeof entry[0] !== 'string') {
+        findings.push(
+          `- [DATALOG-INVALID-ROOM-ENTRY] ${datalogKey}: "room" entry ${JSON.stringify(entry)} must be a 1-element array ["room_id"] (e.g. ["hall"], ["vault"]).`,
+        );
+      }
+    }
+  }
+
+  const validPatchedRooms = new Set(
+    (Array.isArray(patchedFacts.room) ? patchedFacts.room : [])
+      .filter((r) => Array.isArray(r) && r.length === 1 && typeof r[0] === 'string')
+      .map((r) => r[0]),
+  );
+  const deletedRooms = origRooms.filter((r) => !validPatchedRooms.has(r));
+  if (deletedRooms.length > 0) {
+    findings.push(
+      `- [DATALOG-DELETED-ROOM] ${datalogKey}: original room(s) [${deletedRooms.join(', ')}] were deleted or malformed in "room". Restore ALL original rooms: ${JSON.stringify(origFacts.room)}.`,
+    );
+  }
+
+  if (Array.isArray(origFacts?.start_room) && origFacts.start_room.length > 0) {
+    const oStarts = origFacts.start_room.map((r) => (Array.isArray(r) ? r[0] : r)).filter(Boolean);
+    const pStarts = (Array.isArray(patchedFacts.start_room) ? patchedFacts.start_room : [])
+      .map((r) => (Array.isArray(r) ? r[0] : r))
+      .filter(Boolean);
+    if (pStarts.length === 0) {
+      findings.push(`- [DATALOG-DELETED-START-ROOM] ${datalogKey}: "start_room" was deleted. Restore ${JSON.stringify(origFacts.start_room)}.`);
+    } else if (JSON.stringify(oStarts) !== JSON.stringify(pStarts)) {
+      findings.push(
+        `- [DATALOG-CHANGED-START-ROOM] ${datalogKey}: "start_room" was changed from ${JSON.stringify(origFacts.start_room)} to ${JSON.stringify(patchedFacts.start_room)}. Restore "start_room": ${JSON.stringify(origFacts.start_room)} and instead add a "portal" edge from a reachable room to the isolated room.`,
+      );
+    }
+  }
+
+  if (Array.isArray(origFacts?.locked_door)) {
+    const pLocked = Array.isArray(patchedFacts.locked_door) ? patchedFacts.locked_door : [];
+    for (const ld of origFacts.locked_door) {
+      if (!pLocked.some((e) => JSON.stringify(e) === JSON.stringify(ld))) {
+        findings.push(`- [DATALOG-DELETED-LOCKED-DOOR] ${datalogKey}: original "locked_door" entry ${JSON.stringify(ld)} was deleted. Restore it and place the key in a reachable room.`);
+      }
+    }
+  }
+
+  if (Array.isArray(origFacts?.door_requires_key)) {
+    const pDrk = Array.isArray(patchedFacts.door_requires_key) ? patchedFacts.door_requires_key : [];
+    for (const [doorId, keyId] of origFacts.door_requires_key) {
+      if (!pDrk.some((e) => Array.isArray(e) && e[0] === doorId && e[1] === keyId)) {
+        findings.push(
+          `- [DATALOG-DELETED-DOOR-KEY] ${datalogKey}: original locked door constraint ${JSON.stringify([doorId, keyId])} in "door_requires_key" was deleted. Restore it and make the key reachable.`,
+        );
+      }
+    }
+  }
+
+  if (Array.isArray(origFacts?.portal)) {
+    const pPortals = Array.isArray(patchedFacts.portal) ? patchedFacts.portal : [];
+    for (const op of origFacts.portal) {
+      const preserved = op.length >= 3
+        ? pPortals.some((p) => Array.isArray(p) && p[0] === op[0] && p[1] === op[1] && p[2] === op[2])
+        : pPortals.some((p) => Array.isArray(p) && p[0] === op[0] && p[1] === op[1]);
+      if (!preserved) {
+        findings.push(
+          `- [DATALOG-DELETED-PORTAL] ${datalogKey}: original portal ${JSON.stringify(op)} was deleted or altered. Keep ALL original portals intact and apply additive fixes.`,
+        );
+      }
+    }
+  }
+
+  if (Array.isArray(patchedFacts.key_in_room)) {
+    for (const kir of patchedFacts.key_in_room) {
+      if (Array.isArray(kir) && kir.length === 2 && origRoomSet.has(kir[0]) && origKeySet.has(kir[1])) {
+        findings.push(
+          `- [DATALOG-KEY-TUPLE-ORDER] ${datalogKey}: "key_in_room" entry ${JSON.stringify(kir)} has [room, key] SWAPPED! Format MUST be [key_id, room_id], i.e. ${JSON.stringify([kir[1], kir[0]])}.`,
+        );
+      }
+    }
+  }
+  for (const keyId of origKeySet) {
+    const hasKey = (Array.isArray(patchedFacts.key_in_room) ? patchedFacts.key_in_room : [])
+      .some((kir) => Array.isArray(kir) && kir[0] === keyId);
+    if (!hasKey) {
+      findings.push(
+        `- [DATALOG-MISSING-KEY] ${datalogKey}: key "${keyId}" is missing from "key_in_room" (must be [key_id, room_id] in a reachable room).`,
+      );
+    }
+  }
+
+  // BFS reachability check from start_room across portal + edge
+  if (origRooms.length > 0 || validPatchedRooms.size > 0 || Array.isArray(patchedFacts.start_room)) {
+    const patchedStarts = (Array.isArray(patchedFacts.start_room) ? patchedFacts.start_room : [])
+      .map((r) => (Array.isArray(r) ? r[0] : r))
+      .filter(Boolean);
+    const effectiveStarts = patchedStarts.length > 0
+      ? patchedStarts
+      : [...validPatchedRooms].slice(0, 1);
+    const bfsRooms = new Set([...validPatchedRooms, ...effectiveStarts]);
+
+    const doorReqs = new Map();
+    const addDoorReq = (doorId, keyId) => {
+      if (!doorId || !keyId) return;
+      if (!doorReqs.has(doorId)) doorReqs.set(doorId, new Set());
+      doorReqs.get(doorId).add(keyId);
+    };
+    for (const e of Array.isArray(patchedFacts.door_requires_key) ? patchedFacts.door_requires_key : []) {
+      if (!Array.isArray(e)) continue;
+      if (e.length === 2) addDoorReq(e[0], e[1]);
+      else if (e.length >= 3) addDoorReq(`${e[0]}->${e[1]}`, e[2]);
+    }
+    for (const e of Array.isArray(patchedFacts.locked_door) ? patchedFacts.locked_door : []) {
+      if (!Array.isArray(e)) continue;
+      if (e.length === 2) addDoorReq(e[0], e[1]);
+      else if (e.length >= 3) addDoorReq(`${e[0]}->${e[1]}`, e[2]);
+    }
+
+    const edges = [];
+    for (const relName of ['portal', 'edge']) {
+      for (const e of Array.isArray(patchedFacts[relName]) ? patchedFacts[relName] : []) {
+        if (!Array.isArray(e) || e.length < 2) continue;
+        edges.push({ u: e[0], v: e[1], door: e[2] || `${e[0]}->${e[1]}` });
+      }
+    }
+
+    const keysByRoom = new Map();
+    for (const kir of Array.isArray(patchedFacts.key_in_room) ? patchedFacts.key_in_room : []) {
+      if (!Array.isArray(kir) || kir.length < 2) continue;
+      if (!keysByRoom.has(kir[1])) keysByRoom.set(kir[1], []);
+      keysByRoom.get(kir[1]).push(kir[0]);
+    }
+
+    const reachable = new Set(effectiveStarts);
+    const availKeys = new Set();
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const r of reachable) {
+        for (const k of keysByRoom.get(r) || []) {
+          if (!availKeys.has(k)) {
+            availKeys.add(k);
+            changed = true;
+          }
+        }
+      }
+      const q = [...reachable];
+      while (q.length > 0) {
+        const u = q.shift();
+        for (const e of edges) {
+          if (e.u !== u) continue;
+          const reqs = doorReqs.get(e.door);
+          const unlocked = !reqs || [...reqs].every((k) => availKeys.has(k));
+          if (unlocked && !reachable.has(e.v)) {
+            reachable.add(e.v);
+            q.push(e.v);
+            changed = true;
+          }
+        }
+      }
+    }
+
+    const unreachable = [...bfsRooms].filter((r) => !reachable.has(r));
+    if (unreachable.length > 0) {
+      findings.push(
+        `- [DATALOG-BFS-UNREACHABLE] ${datalogKey}: BFS from start_room [${effectiveStarts.join(', ')}] reached [${[...reachable].join(', ')}]; UNREACHABLE room(s): [${unreachable.join(', ')}].`,
+      );
+      for (const kir of Array.isArray(patchedFacts.key_in_room) ? patchedFacts.key_in_room : []) {
+        if (!Array.isArray(kir) || kir.length < 2) continue;
+        const [k, roomId] = kir;
+        if (!reachable.has(roomId) && (origKeySet.has(k) || [...doorReqs.values()].some((s) => s.has(k)))) {
+          findings.push(
+            `- [DATALOG-TRAPPED-KEY] ${datalogKey}: key "${k}" is trapped inside unreachable room "${roomId}". Move it to a reachable room in "key_in_room": [["${k}", "${effectiveStarts[0]}"]].`,
+          );
+        }
+      }
+      const incomingFromReachable = new Set(edges.filter((e) => reachable.has(e.u)).map((e) => e.v));
+      const isolated = unreachable.filter((r) => !incomingFromReachable.has(r));
+      if (isolated.length > 0) {
+        const anchor = [...reachable].slice(-1)[0] || effectiveStarts[0];
+        findings.push(
+          `- [DATALOG-ISOLATED-ROOM] ${datalogKey}: room(s) [${isolated.join(', ')}] have no incoming portal/edge from reachable rooms [${[...reachable].join(', ')}]. Add \`["${anchor}", "${isolated[0]}"]\` to "portal" while keeping all existing rooms and portals.`,
+        );
+      }
+    }
+  }
+}
+
+export function inspectDeadwireTscnAndDatalogInvariants(origFiles, patchedFiles) {
+  const findings = [];
+  inspectTscnDeadwireInvariants(origFiles, patchedFiles, findings);
+  inspectCodeAndSceneDeletions(origFiles, patchedFiles, findings);
+  inspectDatalogGraphInvariants(origFiles, patchedFiles, findings);
+
+  let patchedFacts = null;
+  if (patchedFiles?.['data/datalog_graph.json']) {
+    try {
+      patchedFacts = JSON.parse(patchedFiles['data/datalog_graph.json']);
+    } catch {}
+  }
+  const codeFiles = Object.fromEntries(
+    Object.entries(patchedFiles || {}).filter(([k]) => k !== 'data/datalog_graph.json'),
+  );
+  const dw = auditThreeShapeDeadWiring(codeFiles, { datalogFacts: patchedFacts });
+  const hasTscnUnusedSub = findings.some((line) => line.includes('[TSCN-UNUSED-SUBRES]'));
+  const hasTscnUnusedExt = findings.some((line) => line.includes('[TSCN-UNUSED-EXTRES]'));
+  const hasDatalogReported = findings.some((line) => line.includes('[DATALOG-'));
+  for (const f of dw.findings) {
+    if (f.code === 'DW-DATALOG-ROOM' && hasDatalogReported) continue;
+    if (f.code === 'DW-SHAPE1-SUBRES' && hasTscnUnusedSub) continue;
+    if (f.code === 'DW-SHAPE1-EXTRES' && hasTscnUnusedExt) continue;
+    const targetFile = f.file === 'wishgraph.datalog' ? 'data/datalog_graph.json' : f.file;
+    findings.push(`- [REMAINING-${f.code}] file=${targetFile} symbol=${f.symbol}: ${f.detail}`);
+  }
+  return findings;
+}
+
 function buildConditionBDiagnostics(proj) {
   if (proj.category === 'physics_4d_mutant') {
     const ev = evaluateProject180Ticks({ id: proj.id, files: proj.files });
@@ -809,6 +1342,42 @@ export function applyModelPatchToFiles(origFiles, rawText, { useMpatch = false }
     appliedFile++;
   }
   if (appliedFile > 0) return nextFiles;
+
+  // 2b. Unfenced `FILE: path/to/file.ext` sections (emitted when retries drop code fences)
+  const fileHdrLineRx = /^[ \t]*(?:#{1,4}\s*)?(?:[0-9]+\.\s+|[-*]\s+)?(?:\*\*)?(?:FILE\s*:\s*)?`?([A-Za-z0-9_./-]+\.(?:gd|tscn|godot|html|js|mjs|json|gdshader))`?(?:\*\*)?:?[ \t]*$/i;
+  const rawLines = cleaned.split(/\r?\n/);
+  const unfencedSections = [];
+  let curRel = null;
+  let curBuf = [];
+  const flushUnfenced = () => {
+    if (!curRel) return;
+    while (curBuf.length > 0 && curBuf[curBuf.length - 1].trim() === '') curBuf.pop();
+    const body = curBuf.join('\n');
+    if (body.trim().length > 0 && !body.includes('<<<<<<< SEARCH') && !body.trimStart().startsWith('```')) {
+      unfencedSections.push([curRel, body]);
+    }
+    curRel = null;
+    curBuf = [];
+  };
+  for (const ln of rawLines) {
+    const hm = fileHdrLineRx.exec(ln);
+    if (hm) {
+      flushUnfenced();
+      const rel = hm[1].replace(/^\.\/+/, '').replace(/\\/g, '/').trim();
+      if (rel && !rel.includes('..') && !rel.startsWith('/')) {
+        curRel = rel;
+      }
+      continue;
+    }
+    if (curRel) curBuf.push(ln);
+  }
+  flushUnfenced();
+  if (unfencedSections.length > 0) {
+    for (const [rel, body] of unfencedSections) {
+      nextFiles[rel] = healIfEnabled(rel, body);
+    }
+    return nextFiles;
+  }
 
   // 3. Single-file fallback if project has only 1 file and model returned a single fenced code block
   if (existingKeys.length === 1) {
@@ -1000,6 +1569,125 @@ async function main() {
       const diagB = buildConditionBDiagnostics(p);
       if (diagB.trace_tokens > maxTok) maxTok = diagB.trace_tokens;
     }
+
+    // Deterministic self-test assertions for inspectDeadwireTscnAndDatalogInvariants
+    const badSigFindings = inspectDeadwireTscnAndDatalogInvariants(
+      { 'scenes/main.tscn': '[gd_scene format=3]\n[node name="Main" type="Node3D"]\n' },
+      { 'scenes/main.tscn': '[gd_scene load_steps=9 format=3]\n[ext_resource type="Script" id="1_p"]\n[node name="Main" type="Node3D"]\n[node name="CoinHandler" type="SignalConnection" parent="."]\nscript = ExtResource("9_missing")\nmat = SubResource("MissingSub")\n' },
+    ).join('\n');
+    for (const tag of ['TSCN-INVALID-NODE-CLASS', 'TSCN-EXTRES-MISSING-PATH', 'TSCN-LOAD-STEPS-MISMATCH', 'TSCN-UNDECLARED-EXTRES', 'TSCN-UNDECLARED-SUBRES']) {
+      if (!badSigFindings.includes(tag)) throw new Error(`Self-test failed to flag ${tag}: ${badSigFindings}`);
+    }
+
+    const delEmitFindings = inspectDeadwireTscnAndDatalogInvariants(
+      { 'scripts/altar.gd': 'extends Node3D\nsignal relic_awakened\nfunc _ready() -> void:\n    relic_awakened.emit()\n' },
+      { 'scripts/altar.gd': 'extends Node3D\nfunc _ready() -> void:\n    visible = true\n' },
+    ).join('\n');
+    if (!delEmitFindings.includes('DELETED-GD-SIGNAL') || !delEmitFindings.includes('DELETED-GD-EMIT')) {
+      throw new Error(`Self-test failed to flag deleted signal/emit: ${delEmitFindings}`);
+    }
+
+    const badDatalogFindings = inspectDeadwireTscnAndDatalogInvariants(
+      {
+        'data/datalog_graph.json': JSON.stringify({
+          room: [['hall'], ['vault']],
+          start_room: [['hall']],
+          portal: [['hall', 'vault', 'vault_door']],
+          door_requires_key: [['vault_door', 'vault_key']],
+          key_in_room: [['vault_key', 'vault']],
+        }),
+      },
+      {
+        'data/datalog_graph.json': JSON.stringify({
+          room: [['hall'], ['hall', 'vault']],
+          start_room: [['hall']],
+          portal: [['hall', 'vault', 'vault_door']],
+          door_requires_key: [['vault_door', 'vault_key']],
+          key_in_room: [['hall', 'vault_key']],
+        }),
+      },
+    ).join('\n');
+    for (const tag of ['DATALOG-INVALID-ROOM-ENTRY', 'DATALOG-DELETED-ROOM', 'DATALOG-KEY-TUPLE-ORDER']) {
+      if (!badDatalogFindings.includes(tag)) throw new Error(`Self-test failed to flag ${tag}: ${badDatalogFindings}`);
+    }
+
+    const trappedKeyFindings = inspectDeadwireTscnAndDatalogInvariants(
+      {
+        'data/datalog_graph.json': JSON.stringify({
+          room: [['hall'], ['vault']],
+          start_room: [['hall']],
+          portal: [['hall', 'vault', 'vault_door']],
+          door_requires_key: [['vault_door', 'vault_key']],
+          key_in_room: [['vault_key', 'vault']],
+        }),
+      },
+      {
+        'data/datalog_graph.json': JSON.stringify({
+          room: [['hall'], ['vault']],
+          start_room: [['hall']],
+          portal: [['hall', 'vault', 'vault_door']],
+          door_requires_key: [['vault_door', 'vault_key']],
+          key_in_room: [['vault_key', 'vault']],
+        }),
+      },
+    ).join('\n');
+    if (!trappedKeyFindings.includes('DATALOG-BFS-UNREACHABLE') || !trappedKeyFindings.includes('DATALOG-TRAPPED-KEY')) {
+      throw new Error(`Self-test failed to flag BFS unreachable / trapped key: ${trappedKeyFindings}`);
+    }
+
+    const cleanDatalogFindings = inspectDeadwireTscnAndDatalogInvariants(
+      {
+        'data/datalog_graph.json': JSON.stringify({
+          room: [['hall'], ['vault']],
+          start_room: [['hall']],
+          portal: [['hall', 'vault', 'vault_door']],
+          door_requires_key: [['vault_door', 'vault_key']],
+          key_in_room: [['vault_key', 'vault']],
+        }),
+      },
+      {
+        'data/datalog_graph.json': JSON.stringify({
+          room: [['hall'], ['vault']],
+          start_room: [['hall']],
+          portal: [['hall', 'vault', 'vault_door']],
+          door_requires_key: [['vault_door', 'vault_key']],
+          key_in_room: [['vault_key', 'hall']],
+        }),
+      },
+    );
+    if (cleanDatalogFindings.length !== 0) {
+      throw new Error(`Self-test expected 0 findings on clean datalog fix, got: ${cleanDatalogFindings.join('\n')}`);
+    }
+
+    const changedStartFindings = inspectDeadwireTscnAndDatalogInvariants(
+      {
+        'data/datalog_graph.json': JSON.stringify({
+          room: [['dock'], ['lighthouse'], ['sky_island']],
+          start_room: [['dock']],
+          portal: [['dock', 'lighthouse']],
+        }),
+      },
+      {
+        'data/datalog_graph.json': JSON.stringify({
+          room: [['dock'], ['lighthouse'], ['sky_island']],
+          start_room: [['sky_island']],
+          portal: [['dock', 'lighthouse'], ['lighthouse', 'sky_island']],
+        }),
+      },
+    ).join('\n');
+    if (!changedStartFindings.includes('DATALOG-CHANGED-START-ROOM')) {
+      throw new Error(`Self-test failed to flag DATALOG-CHANGED-START-ROOM: ${changedStartFindings}`);
+    }
+
+    const unfencedApplied = applyModelPatchToFiles(
+      { 'scenes/main.tscn': 'old\n', 'scripts/player.gd': 'old\n' },
+      'FILE: scenes/main.tscn\n[gd_scene format=3]\n\nFILE: scripts/player.gd\nextends Node3D\n',
+      { useMpatch: true },
+    );
+    if (!unfencedApplied['scenes/main.tscn'].includes('[gd_scene format=3]') || !unfencedApplied['scripts/player.gd'].includes('extends Node3D')) {
+      throw new Error(`Self-test failed to apply unfenced FILE blocks: ${JSON.stringify(unfencedApplied)}`);
+    }
+
     console.log('AB_39BUG_SELFTEST_OK', JSON.stringify({ projects: projects.length, max_4d_trace_tokens: maxTok }));
     return;
   }
@@ -1065,41 +1753,99 @@ async function main() {
     let condBElapsed = replyB.elapsedSec;
     let condBTokens = replyB.completionTokens;
 
+    const applyRetryPatch = (prevFiles, origFiles, replyText) => {
+      const next = applyModelPatchToFiles(prevFiles, replyText, { useMpatch: true });
+      if (JSON.stringify(next) !== JSON.stringify(prevFiles)) return next;
+      const fromOrig = applyModelPatchToFiles(origFiles, replyText, { useMpatch: true });
+      return JSON.stringify(fromOrig) !== JSON.stringify(origFiles) ? fromOrig : next;
+    };
+
     if (!verdictB.repaired) {
       // Turn-2 Execution Sieve feedback (real Godot 4.4.1 / 180-tick / Datalog verifier error -> LLM retry with cache_prompt:false)
       const remainingInvariants = proj.category === 'physics_4d_mutant'
         ? [...inspectOp3SectorAndGjkDiagnostics(patchedB), ...inspectOp5DtAndMassInvariants(patchedB)]
-        : [];
-      const turn2PromptB = [
-        promptB,
-        '',
-        '--- TURN-1 EXECUTION SIEVE REJECTION ---',
-        `Your Turn-1 patch FAILED verification with: ${verdictB.reason}`,
-        ...(remainingInvariants.length > 0 ? ['Remaining static/geometric violations in your patched files:', ...remainingInvariants] : []),
-        '',
-        'Current Patched Files After Turn-1:',
-        formatProjectFiles(patchedB),
-        '',
-        'Fix the exact failure reported above and output the COMPLETE corrected FILE: block(s) (no SEARCH/REPLACE hunks, full valid file contents only).',
-      ].join('\n');
+        : inspectDeadwireTscnAndDatalogInvariants(proj.files, patchedB);
+      const turn2PromptB = proj.category === 'physics_4d_mutant'
+        ? [
+            promptB,
+            '',
+            '--- TURN-1 EXECUTION SIEVE REJECTION ---',
+            `Your Turn-1 patch FAILED verification with: ${verdictB.reason}`,
+            ...(remainingInvariants.length > 0 ? ['Remaining static/geometric violations in your patched files:', ...remainingInvariants] : []),
+            '',
+            'Current Patched Files After Turn-1:',
+            formatProjectFiles(patchedB),
+            '',
+            'Fix the exact failure reported above and output the COMPLETE corrected FILE: block(s) (no SEARCH/REPLACE hunks, full valid file contents only).',
+          ].join('\n')
+        : [
+            promptB,
+            '',
+            '--- TURN-1 EXECUTION SIEVE REJECTION ---',
+            `Your Turn-1 patch FAILED verification with: ${verdictB.reason}`,
+            '',
+            'Current Patched Files After Turn-1:',
+            formatProjectFiles(patchedB),
+            ...(remainingInvariants.length > 0 ? ['', 'Remaining static/geometric/wiring violations to fix NOW:', ...remainingInvariants] : []),
+            '',
+            'Fix the exact failure reported above and output the COMPLETE corrected FILE: block(s) (no SEARCH/REPLACE hunks, full valid file contents only).',
+          ].join('\n');
       const replyB2 = await callLiveRepairLlm(
         { ...opts, temp: Math.max(opts.temp, 0.15) },
         turn2PromptB,
         proj.engine,
         { condition: 'B', category: proj.category, projId: `${proj.id}_B_t2`, trainedSlots },
       );
-      const patchedB2 = applyModelPatchToFiles(patchedB, replyB2.text, { useMpatch: true });
+      const patchedB2 = proj.category === 'physics_4d_mutant'
+        ? applyModelPatchToFiles(patchedB, replyB2.text, { useMpatch: true })
+        : applyRetryPatch(patchedB, proj.files, replyB2.text);
       const verdictB2 = verifyPatchedProjectInSieve(proj, patchedB2, opts.godot);
       condBTurns = 2;
       condBElapsed += replyB2.elapsedSec;
       condBTokens += replyB2.completionTokens;
       if (replyB2.decodeTokPerSec > 0) decodeRates.push(replyB2.decodeTokPerSec);
-      if (verdictB2.repaired) {
+      if (proj.category === 'physics_4d_mutant') {
+        if (verdictB2.repaired) {
+          patchedB = patchedB2;
+          verdictB = verdictB2;
+        } else {
+          verdictB = verdictB2;
+        }
+      } else {
         patchedB = patchedB2;
         verdictB = verdictB2;
-      } else {
-        verdictB = verdictB2;
       }
+    }
+
+    if (!verdictB.repaired && proj.category === 'deadwired_module') {
+      // Turn-3 Execution Sieve final retry for deadwired_module (`temp: 0.22`, `cache_prompt: false`)
+      const remainingInvariants3 = inspectDeadwireTscnAndDatalogInvariants(proj.files, patchedB);
+      const turn3PromptB = [
+        promptB,
+        '',
+        '--- TURN-2 EXECUTION SIEVE REJECTION (FINAL RETRY) ---',
+        `Your Turn-2 patch STILL FAILED verification with: ${verdictB.reason}`,
+        '',
+        'Current Patched Files After Turn-2:',
+        formatProjectFiles(patchedB),
+        ...(remainingInvariants3.length > 0 ? ['', 'Remaining static/wiring/datalog violations to fix NOW:', ...remainingInvariants3] : []),
+        '',
+        'Fix EVERY violation listed above. Restore any accidentally deleted original lines/entries, do NOT invent Godot node classes, and output ONLY the COMPLETE corrected FILE: block(s) (no SEARCH/REPLACE hunks, full valid file contents only).',
+      ].join('\n');
+      const replyB3 = await callLiveRepairLlm(
+        { ...opts, temp: Math.max(opts.temp, 0.22) },
+        turn3PromptB,
+        proj.engine,
+        { condition: 'B', category: proj.category, projId: `${proj.id}_B_t3`, trainedSlots },
+      );
+      const patchedB3 = applyRetryPatch(patchedB, proj.files, replyB3.text);
+      const verdictB3 = verifyPatchedProjectInSieve(proj, patchedB3, opts.godot);
+      condBTurns = 3;
+      condBElapsed += replyB3.elapsedSec;
+      condBTokens += replyB3.completionTokens;
+      if (replyB3.decodeTokPerSec > 0) decodeRates.push(replyB3.decodeTokPerSec);
+      patchedB = patchedB3;
+      verdictB = verdictB3;
     }
 
     totalTokens += replyA.completionTokens + condBTokens;
